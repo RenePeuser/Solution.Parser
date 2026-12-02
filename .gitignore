@@ -435,3 +435,7 @@ $RECYCLE.BIN/
 !.vscode/extensions.json
 /src/New
 /src/Solution.Parser/CSharp/Extensions/MethodDeclarationSyntaxExtensions.cs
+
+# graft index (local code search, not part of the repo)
+.ignore
+graft/
