@@ -54,6 +54,12 @@ namespace Solution.Parser.CSharp
 
         public bool IsConst { get; init; }
 
+        /// <summary>
+        /// Where the name starts in the file. <see cref="CodeElement.Location"/> is the whole declaration, shared by every variable of
+        /// <c>var (a, b)</c> or <c>int a, b;</c>; the body index needs a position of its own per variable.
+        /// </summary>
+        internal int NameStart { get; init; }
+
         /// <summary>True when the type is <c>var</c> and the compiler infers it.</summary>
         public bool IsVar => TypeReference.IsVar;
 

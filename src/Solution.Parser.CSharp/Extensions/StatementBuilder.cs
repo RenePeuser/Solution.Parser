@@ -21,7 +21,7 @@ namespace Solution.Parser.CSharp
         // Both lists are in source order; arrays make the binary search in InSpan cheap.
         private readonly Invocation[] _invocations = invocations.ToArray();
 
-        private readonly LocalVariable[] _variables = localVariables.OrderBy(v => v.Location.SpanStart).ToArray();
+        private readonly LocalVariable[] _variables = localVariables.OrderBy(v => v.NameStart).ToArray();
 
         /// <summary>Shared by every statement built here, so each can cut out what lies inside it; see <see cref="Complete"/>.</summary>
         private readonly BodyIndex _index = new();
@@ -358,7 +358,7 @@ namespace Solution.Parser.CSharp
         /// <summary>The variables a statement declares in its head, before its body starts.</summary>
         private ImmutableList<LocalVariable> VariablesBefore(SyntaxNode statement, SyntaxNode body)
         {
-            return SpanSearch.InSpan(_variables, v => v.Location.SpanStart, statement.SpanStart, body.SpanStart);
+            return SpanSearch.InSpan(_variables, v => v.NameStart, statement.SpanStart, body.SpanStart);
         }
 
         /// <summary>
@@ -369,8 +369,8 @@ namespace Solution.Parser.CSharp
         {
             var declarators = declaration.Variables.Select(v => v.SpanStart).ToHashSet();
 
-            return SpanSearch.InSpan(_variables, v => v.Location.SpanStart, declaration.SpanStart, declaration.Span.End)
-                .Where(v => declarators.Contains(v.Location.SpanStart))
+            return SpanSearch.InSpan(_variables, v => v.NameStart, declaration.SpanStart, declaration.Span.End)
+                .Where(v => declarators.Contains(v.NameStart))
                 .ToImmutableList();
         }
 

@@ -53,8 +53,8 @@ namespace Solution.Parser.CSharp.Test
 
             Assert.That.AreEqual(5,
                                  count.Location.StartLine,
-                                 because: "a finding must point at the variable",
-                                 fix: "Give the variable the location of its declarator");
+                                 because: "a finding must point at the declaration of the variable",
+                                 fix: "Give the variable the location of the statement its SourceCode is cut from");
 
             Assert.That.IsTrue(method.LocalVariables[1].IsNullable,
                                because: "string? is a nullable declaration",

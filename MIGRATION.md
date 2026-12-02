@@ -13,6 +13,8 @@ migration further down first.
 - A `tree.Classes.Single()` that throws now found a nested class next to the one it meant, see 7.4.
 - Drop the parentheses from the state checks, see 7.5: `type.IsSealed()` becomes `type.IsSealed`. The
   compiler finds every call site; nothing changes in meaning.
+- A finding on a field or a local variable now points at the whole declaration, see 7.6. A rule that worked
+  around the old declarator location (own span helpers, a second parse) can drop the workaround.
 
 ## 7.1 Removed: `IsAsync()` and `UseCorrectAsyncNaming()`
 
@@ -180,7 +182,28 @@ whether the `async` modifier is written. A `Task<int> Load() => ...` is the firs
 
 ---
 
-# Migrating to Solution.Parser 6.0
+## 7.6 Fields and local variables point at their declaration
+
+`Location` and `SourceCode` of a `Field` or a `LocalVariable` used to describe different text: `SourceCode`
+was the whole declaration (`private static int _count = 0;`), `Location` only the declarator (`_count = 0`)
+or the name. Every other element points at the text it quotes, so a rule that showed `SourceCode` at
+`Location`, or a fix that replaced that span, quoted or replaced the wrong code.
+
+Now `Location` is always the place of `SourceCode`:
+
+| Kind | `SourceCode` (unchanged) | `Location` before | `Location` now |
+|---|---|---|---|
+| field | `private int _count = 0;` | `_count = 0` | the declaration, attributes included |
+| local declaration | `var x = Load();` | `x = Load()` | the statement |
+| `using (...)`, `for`, `fixed` | `var x = Open()` | `x = Open()` | the declaration part |
+| foreach, catch | `var item`, `Exception ex` | `item`, `ex` | `var item`, `Exception ex` |
+| `out var`, pattern, deconstruction | `var x`, `Foo x`, `var (a, b)` | `x` | the whole expression |
+
+The variables of one declaration share its location: `_a` and `_b` of `private int _a, _b;` both point at
+the declaration, `left` and `right` of `var (left, right) = ...` both at `var (left, right)`. `Name` tells
+them apart. The start line stays the same for a declaration on one line; only the column and the end move.
+
+
 
 6.0 makes the API shorter: fewer wrapper types, fewer `.Value` hops, names that read the way .NET
 names read. Nothing here changes what a rule reports. Every change is a rename or a removed

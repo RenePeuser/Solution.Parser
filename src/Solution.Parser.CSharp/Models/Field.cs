@@ -29,7 +29,8 @@ namespace Solution.Parser.CSharp
 
         /// <summary>
         /// True when the field shares its declaration with others, as <c>_a</c> and <c>_b</c> do in
-        /// <c>private int _a, _b;</c>. Each of them is reported as its own field.
+        /// <c>private int _a, _b;</c>. Each of them is reported as its own field; all of them have the
+        /// declaration as <see cref="CodeElement.SourceCode"/> and <see cref="CodeElement.Location"/>.
         /// </summary>
         public bool IsPartOfMultiVariableDeclaration { get; init; }
     }

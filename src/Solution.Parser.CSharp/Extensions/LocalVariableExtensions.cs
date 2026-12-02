@@ -66,7 +66,8 @@ namespace Solution.Parser.CSharp
                           declaration.Type.ToTypeReference(filePath),
                           kind,
                           source.ToSourceCode(),
-                          declarator.ToCodeLocation(filePath),
+                          source.ToCodeLocation(filePath),
+                          declarator.SpanStart,
                           filePath) with
             {
                 Initializer = initializer?.ToSourceCode(),
@@ -85,21 +86,27 @@ namespace Solution.Parser.CSharp
 
         private static LocalVariable ToLocalVariable(this ForEachStatementSyntax forEach, string filePath)
         {
+            var span = TextSpan.FromBounds(forEach.Type.Span.Start, forEach.Identifier.Span.End);
+
             return Create(forEach.Identifier.ValueText,
                           forEach.Type.ToTypeReference(filePath),
                           LocalVariableKind.ForEach,
-                          forEach.SourceBetween(forEach.Type.Span.Start, forEach.Identifier.Span.End),
-                          forEach.Identifier.ToCodeLocation(filePath),
+                          forEach.SourceBetween(span.Start, span.End),
+                          forEach.SyntaxTree.ToCodeLocation(span, filePath),
+                          forEach.Identifier.SpanStart,
                           filePath);
         }
 
         private static LocalVariable ToLocalVariable(this CatchDeclarationSyntax catchDeclaration, string filePath)
         {
+            var span = TextSpan.FromBounds(catchDeclaration.Type.Span.Start, catchDeclaration.Identifier.Span.End);
+
             return Create(catchDeclaration.Identifier.ValueText,
                           catchDeclaration.Type.ToTypeReference(filePath),
                           LocalVariableKind.Catch,
-                          catchDeclaration.SourceBetween(catchDeclaration.Type.Span.Start, catchDeclaration.Identifier.Span.End),
-                          catchDeclaration.Identifier.ToCodeLocation(filePath),
+                          catchDeclaration.SourceBetween(span.Start, span.End),
+                          catchDeclaration.SyntaxTree.ToCodeLocation(span, filePath),
+                          catchDeclaration.Identifier.SpanStart,
                           filePath);
         }
 
@@ -129,10 +136,10 @@ namespace Solution.Parser.CSharp
                 return null;
             }
 
-            return Create(designation.Identifier.ValueText, type, kind, holder.ToSourceCode(), designation.ToCodeLocation(filePath), filePath);
+            return Create(designation.Identifier.ValueText, type, kind, holder.ToSourceCode(), holder.ToCodeLocation(filePath), designation.SpanStart, filePath);
         }
 
-        private static LocalVariable Create(string name, TypeReference type, LocalVariableKind kind, string source, CodeLocation location, string filePath)
+        private static LocalVariable Create(string name, TypeReference type, LocalVariableKind kind, string source, CodeLocation location, int nameStart, string filePath)
         {
             return new LocalVariable
             {
@@ -143,7 +150,8 @@ namespace Solution.Parser.CSharp
                 Kind = kind,
                 SourceCode = source,
                 FilePath = filePath,
-                Location = location
+                Location = location,
+                NameStart = nameStart
             };
         }
 

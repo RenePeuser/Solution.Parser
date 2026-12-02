@@ -23,6 +23,9 @@ namespace Solution.Parser.CSharp
             var documentation = fieldDeclarationSyntax.ToDocumentation();
             var isMultiVariable = declaration.Variables.Count > 1;
 
+            // Location and SourceCode describe the same text: the whole declaration, shared by every field of 'int _a, _b;'
+            var location = fieldDeclarationSyntax.ToCodeLocation(filePath);
+
             return declaration.Variables.Select(variable => new Field
                               {
                                   Name = variable.Identifier.Text,
@@ -39,7 +42,7 @@ namespace Solution.Parser.CSharp
                                   IsPartOfMultiVariableDeclaration = isMultiVariable,
                                   SourceCode = fieldDeclarationSyntax.ToSourceCode(),
                                   FilePath = filePath,
-                                  Location = variable.ToCodeLocation(filePath)
+                                  Location = location
                               })
                               .ToImmutableList();
         }
