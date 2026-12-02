@@ -3,7 +3,7 @@
     <PropertyGroup>
         <Description>Shared contracts and helpers for the Solution.Parser packages. Referenced by the other packages rather than used on its own.</Description>
         <PackageTags>Solution;Parser;CodeRules</PackageTags>
-        <!-- Shipped inside the Solution.Parser package, not published on its own. -->
+        <!-- Shipped inside the Solution.Parser package, not published on its own.  -->
         <IsPackable>false</IsPackable>
         <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
     </PropertyGroup>
