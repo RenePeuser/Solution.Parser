@@ -1,4 +1,40 @@
-﻿# Migrating to Solution.Parser 6.2
+﻿# Migrating to Solution.Parser 6.3
+
+6.3 adds three things and keeps every API of 6.2. The only name that moves is `member.Statements`, which was
+the statements as text and is now `member.StatementsAsText`; the old name still compiles and is marked obsolete.
+
+## For the AI assistant doing this migration
+
+- Nothing has to change to compile. Replace hand written helpers with the shortcuts of 6.3.2 and 6.3.3, and read
+  `member.Statements` as 6.3.1 says.
+- `member.Statements` is the **text** of the statements, not the typed ones: a rule that meant the typed statements
+  has been reading strings. They are `member.BodyStatements` (nested) and `member.AllStatements` (flat).
+
+## 6.3.1 `member.StatementsAsText` instead of `member.Statements`
+
+`method.Statements` was a list of strings while the typed statements are `BodyStatements`, so the obvious name gave
+the wrong thing. The text is now `StatementsAsText`; `Statements` stays as an `[Obsolete]` alias (so does
+`StatementTexts`, the name 6.3.0 shipped for a moment).
+
+| 6.2 | 6.3 |
+|---|---|
+| `method.Statements` for the text | `method.StatementsAsText` |
+| `method.Statements` meant as typed statements | `method.BodyStatements` |
+
+## 6.3.2 The namespace declaration as a part
+
+`type.Namespace.Declaration` and `tree.Namespace.Declaration` are `CodePart`s: `namespace Shop.Orders` with its own
+`SourceCode` and `Location`, without the body or the semicolon of a file scoped namespace. For a namespace nested in
+another it is the innermost declaration; code in no namespace has an empty one. It replaces a regex over the source
+that searched for `namespace X`. Two `Namespace` values are still equal when their names are.
+
+## 6.3.3 A call on a static member of a type
+
+`call.CallsOnMemberOf(typeof(Console))` is true for `Console.Out.WriteLine(x)` and `Console.Error.Write(x)`, written
+with or without `System.` and `global::`; names narrow it like in `Calls`. `call.Calls(typeof(Console))` stays for a
+call on the type itself, `Console.WriteLine(x)`. A call on a variable that holds `Console.Out` needs symbols.
+
+# Migrating to Solution.Parser 6.2
 
 6.2 adds features and keeps every API of 6.1. The parser reads the MSBuild and repository files around the
 projects, gives parts of a declaration their own location, and lets the file wide lists see all code of a

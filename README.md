@@ -407,7 +407,16 @@ property.Header      // public string Name
 method.Identifier    // GetAsync, the name alone
 call.Segment         // .Produces<User>(401) of app.MapGet(...).Produces<User>(401)
 call.ReceiverName    // _client for this._client!.GetAsync()
+parameter.Header     // DateTime created, without attributes and default value
+statement.Header     // lock (_sync), switch (state), using (...), if (...), the head up to the body
+switchExpression.Header   // order.State switch, up to the arms
+attribute.ArgumentList    // x, token: t of [Retry(x, token: t)], as written
+type.Namespace.Declaration  // namespace Shop.Orders, without the body or the semicolon
 ```
+
+Statements as text are `member.StatementsAsText`; `member.BodyStatements` are the typed ones.
+`call.CallsOnMemberOf(typeof(Console))` finds `Console.Out.WriteLine(x)`, a call on a static member of a type;
+`call.Calls(typeof(Console))` is for a call on the type itself.
 
 ### All code of the file
 
@@ -840,7 +849,7 @@ Upgrading from an older major? See **[MIGRATION.md](MIGRATION.md)** — it cover
 renames and, more importantly, the changes that still compile but report something different. It is
 written so you can hand it to an AI assistant along with your rule suite.
 
-6.2 only adds: see the MIGRATION.md sections 6.2.1 to 6.2.4 for the hand written helpers it replaces.
+6.2 and 6.3 only add: see the MIGRATION.md sections 6.2.1 to 6.2.4 and 6.3.1 to 6.3.3 for the hand written helpers they replace.
 
 The short version for 6.1:
 
