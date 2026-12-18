@@ -143,7 +143,7 @@ namespace Solution.Parser.Sln.Test
             var nullable = project.Property("Nullable")!;
 
             Assert.AreEqual($"{props.FullName}(3,6)", nullable.Location.ToString());
-            Assert.AreEqual("<Nullable>enable</Nullable>", nullable.ToString());
+            Assert.AreEqual("Nullable=enable", $"{nullable.Name}={nullable.Value}");
         }
 
         [TestMethod]

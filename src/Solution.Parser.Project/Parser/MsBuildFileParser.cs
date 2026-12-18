@@ -16,48 +16,41 @@ namespace Solution.Parser.Project
         internal static MsBuildFile Parse(FileInfo fileInfo,
                                           XDocument document)
         {
-            var path = fileInfo.FullName;
-
             var elements = document.Root is null
                                ? ImmutableList<XElement>.Empty
                                : document.Root.Descendants().Where(element => !IsInTarget(element)).ToImmutableList();
 
             return new MsBuildFile(fileInfo,
-                                   document,
                                    document.Root?.Attribute("Sdk")?.Value ?? string.Empty,
-                                   file => new MsBuildContent(PropertiesOf(elements, file, path),
-                                                              ItemsOf(elements, file, path),
-                                                              ImportsOf(elements, fileInfo.Directory)));
+                                   PropertiesOf(elements, fileInfo),
+                                   ItemsOf(elements, fileInfo),
+                                   ImportsOf(elements, fileInfo.Directory));
         }
 
         private static ImmutableList<MsBuildProperty> PropertiesOf(ImmutableList<XElement> elements,
-                                                                   MsBuildFile file,
-                                                                   string path)
+                                                                   FileInfo file)
         {
             return elements.Where(element => element.Parent?.Name.LocalName == "PropertyGroup")
-                           .Select(element => new MsBuildProperty(element,
-                                                                  file,
-                                                                  element.Name.LocalName,
+                           .Select(element => new MsBuildProperty(element.Name.LocalName,
                                                                   element.Value.Trim(),
                                                                   ConditionOf(element),
-                                                                  LocationOf(element, path)))
+                                                                  LocationOf(element, file.FullName),
+                                                                  file))
                            .ToImmutableList();
         }
 
         private static ImmutableList<MsBuildItem> ItemsOf(ImmutableList<XElement> elements,
-                                                          MsBuildFile file,
-                                                          string path)
+                                                          FileInfo file)
         {
             return elements.Where(element => element.Parent?.Name.LocalName == "ItemGroup")
-                           .Select(element => new MsBuildItem(element,
-                                                              file,
-                                                              element.Name.LocalName,
+                           .Select(element => new MsBuildItem(element.Name.LocalName,
                                                               element.Attribute("Include")?.Value,
                                                               element.Attribute("Update")?.Value,
                                                               element.Attribute("Remove")?.Value,
                                                               MetadataOf(element),
                                                               ConditionOf(element),
-                                                              LocationOf(element, path)))
+                                                              LocationOf(element, file.FullName),
+                                                              file))
                            .ToImmutableList();
         }
 
@@ -160,9 +153,4 @@ namespace Solution.Parser.Project
                        : new MsBuildLocation(filePath, 0, 0);
         }
     }
-
-    /// <summary>What the parser found in a file, handed to the file once it exists so each entry can point back at it.</summary>
-    internal sealed record MsBuildContent(ImmutableList<MsBuildProperty> Properties,
-                                          ImmutableList<MsBuildItem> Items,
-                                          ImmutableList<Import> Imports);
 }
