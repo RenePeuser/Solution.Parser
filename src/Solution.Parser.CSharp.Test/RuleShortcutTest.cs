@@ -96,19 +96,19 @@ namespace Solution.Parser.CSharp.Test
                 return Loads.LocalVariables.Single(v => v.Name == variable).InitializerExpression!.Target!;
             }
 
-            Assert.That.IsTrue(TargetOf("now").NamesType<DateTime>(),
+            Assert.That.IsTrue(TargetOf("now").IsTypeNameOf<DateTime>(),
                                because: "DateTime in DateTime.Now names the type",
                                fix: "Parse the expression as type name and match it");
 
-            Assert.That.IsTrue(TargetOf("utc").NamesType<DateTimeOffset>(),
+            Assert.That.IsTrue(TargetOf("utc").IsTypeNameOf<DateTimeOffset>(),
                                because: "global:: and the namespace are spellings of the same type",
                                fix: "Drop global:: before matching");
 
-            Assert.That.IsTrue(TargetOf("empty").NamesType<string>(),
+            Assert.That.IsTrue(TargetOf("empty").IsTypeNameOf<string>(),
                                because: "a keyword equals its framework name",
                                fix: "Let TypeReference.Is compare keyword and framework name");
 
-            Assert.That.IsFalse(TargetOf("now").NamesType<DateTimeOffset>(),
+            Assert.That.IsFalse(TargetOf("now").IsTypeNameOf<DateTimeOffset>(),
                                 because: "DateTime is not DateTimeOffset",
                                 fix: "Compare the whole name");
         }

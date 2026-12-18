@@ -47,7 +47,7 @@ namespace Solution.Parser.CSharp
         /// <c>System.DateTime.Now</c> or <c>global::System.DateTime.Now</c> for
         /// <c>access.Is&lt;DateTime&gt;(nameof(DateTime.Now), nameof(DateTime.UtcNow))</c>. Without names any member of the type counts.
         /// </summary>
-        /// <remarks>Goes by what is written, matching like <see cref="Expression.NamesType{T}"/>: a member read on a variable of the type needs symbols.</remarks>
+        /// <remarks>Goes by what is written, matching like <see cref="Expression.IsTypeNameOf{T}"/>: a member read on a variable of the type needs symbols.</remarks>
         public bool Is<T>(params string[] names)
         {
             return Is(ClrTypeName.Of<T>(), names);

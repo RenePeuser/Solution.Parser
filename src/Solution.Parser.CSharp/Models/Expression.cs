@@ -156,24 +156,35 @@ namespace Solution.Parser.CSharp
                                       or ExpressionKind.CharLiteral or ExpressionKind.NullLiteral or ExpressionKind.DefaultLiteral;
 
         /// <summary>
-        /// True when the expression is a type name: <c>DateTime</c> in <c>DateTime.Now</c>, written as
-        /// <c>DateTime</c>, <c>System.DateTime</c> or <c>global::System.DateTime</c>. A keyword equals its framework
-        /// name, so <c>string</c> names <c>String</c>. Matches the way <see cref="TypeReference.Is{T}"/> does.
+        /// True when the expression is the name of the type <typeparamref name="T"/> written in the code, not a value
+        /// of it: the <c>DateTime</c> left of the dot in <c>DateTime.Now</c>, written as <c>DateTime</c>,
+        /// <c>System.DateTime</c> or <c>global::System.DateTime</c>. A keyword is the name of its framework type, so
+        /// <c>string</c> is the type name of <c>String</c>.
         /// </summary>
-        /// <example><c>access.Name is "Now" or "UtcNow" &amp;&amp; access.Target?.NamesType&lt;DateTime&gt;() == true</c></example>
-        public bool NamesType<T>()
+        /// <remarks>
+        /// Only the name counts: <c>order.Created</c> is no type name, even when <c>Created</c> is a <c>DateTime</c>,
+        /// because which type a value has needs symbols. The name matches the way <see cref="TypeReference.Is{T}"/> does.
+        /// </remarks>
+        /// <example><c>access.Name is "Now" or "UtcNow" &amp;&amp; access.Target?.IsTypeNameOf&lt;DateTime&gt;() == true</c></example>
+        public bool IsTypeNameOf<T>()
         {
-            return NamesType(ClrTypeName.Of<T>());
+            return IsTypeNameOf(ClrTypeName.Of<T>());
         }
 
-        /// <summary><see cref="NamesType{T}"/> for a static class, which cannot be a type argument: <c>NamesType(typeof(Console))</c>.</summary>
-        public bool NamesType(System.Type type)
+        /// <summary>
+        /// <see cref="IsTypeNameOf{T}"/> for a static class, which cannot be a type argument: true when the expression is the
+        /// written name of the type, as <c>Console</c> in <c>Console.WriteLine()</c> for <c>IsTypeNameOf(typeof(Console))</c>.
+        /// </summary>
+        public bool IsTypeNameOf(System.Type type)
         {
-            return NamesType(ClrTypeName.Of(type));
+            return IsTypeNameOf(ClrTypeName.Of(type));
         }
 
-        /// <summary><see cref="NamesType{T}"/> by name, as in <c>NamesType("DateTimeOffset")</c>; a namespace only has to agree when both sides write one.</summary>
-        public bool NamesType(string typeName)
+        /// <summary>
+        /// <see cref="IsTypeNameOf{T}"/> by name: true when the expression is the written name of the type, as in
+        /// <c>IsTypeNameOf("DateTimeOffset")</c>. A namespace only has to agree when both sides write one.
+        /// </summary>
+        public bool IsTypeNameOf(string typeName)
         {
             Argument.Check.Throw.IfNullOrWhiteSpace(typeName);
 

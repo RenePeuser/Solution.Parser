@@ -165,7 +165,7 @@ expression.StringValue                         // text without quotes
 expression.Left / Right / Operator / Name / Target / Arguments / Condition / WhenTrue / WhenFalse / Pattern
 expression.Children / DescendantsAndSelf()
 expression.ConstantValue                       // folds 1 << 4, 0x0C00 | 0x3000, "a" + "b"
-expression.NamesType<DateTime>()               // also System.DateTime and global::
+expression.IsTypeNameOf<DateTime>()               // also System.DateTime and global::
 expression.ValueExpression.TypeReference       // Foo in typeof(Foo)
 literal.HasHoles / TextWithHoles()             // "v{}/users" for $"v{version}/users"
 attribute.PositionalExpressions / NamedArguments[i].ValueExpression / TypeReference

@@ -436,7 +436,7 @@ where clients.Contains(call.ReceiverName ?? "") && call.Name == "GetAsync"
 select $"{call.Segment.Location}: use the typed client";
 ```
 
-Smaller helpers: `expression.NamesType<DateTime>()` (also for `System.DateTime` and `global::`),
+Smaller helpers: `expression.IsTypeNameOf<DateTime>()` (also for `System.DateTime` and `global::`),
 `expression.ConstantValue` (folds `1 << 4`, `0x0C00 | 0x3000`, `"a" + "b"`), `call.TypeArgumentTypes`,
 `attribute.TypeReference`, `method.IsTest` and `type.IsTestClass` (MSTest, xUnit, NUnit),
 `type.InheritsFromAny(names)`, `literal.HasHoles`, `literal.TextWithHoles()` and `location.Contains(other)`.

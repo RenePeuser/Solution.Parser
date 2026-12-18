@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace Solution.Parser.CSharp
 {
-    /// <summary>Whether a piece of code, as written, names a type: the one place the matching of <c>Calls&lt;T&gt;</c>, <c>Is&lt;T&gt;</c> and <c>NamesType&lt;T&gt;</c> lives.</summary>
+    /// <summary>Whether a piece of code, as written, names a type: the one place the matching of <c>Calls&lt;T&gt;</c>, <c>Is&lt;T&gt;</c> and <c>IsTypeNameOf&lt;T&gt;</c> lives.</summary>
     internal static class TypeNames
     {
         /// <summary>

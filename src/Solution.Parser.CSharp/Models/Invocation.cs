@@ -62,7 +62,7 @@ namespace Solution.Parser.CSharp
         /// for <c>call.Calls&lt;Thread&gt;(nameof(Thread.Sleep))</c>. Without names any method of the type counts.
         /// </summary>
         /// <remarks>
-        /// Goes by what is written, matching like <see cref="Expression.NamesType{T}"/>: a call on a variable of
+        /// Goes by what is written, matching like <see cref="Expression.IsTypeNameOf{T}"/>: a call on a variable of
         /// the type, <c>thread.Join()</c>, or a call through <c>using static</c> needs symbols.
         /// </remarks>
         public bool Calls<T>(params string[] names)
