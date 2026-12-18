@@ -1,6 +1,80 @@
-﻿# Migrating to Solution.Parser 7.0
+﻿# Migrating to Solution.Parser 6.2
 
-7.0 removes the guessing async helpers and the code generator leftovers, and lets rules see code they could not see before: accessor
+6.2 adds features and keeps every API of 6.1. The parser reads the MSBuild and repository files around the
+projects, gives parts of a declaration their own location, and lets the file wide lists see all code of a
+file. Coming from 6.0 or older, do the 6.1 migration further down first.
+
+## For the AI assistant doing this migration
+
+- Nothing has to change to compile. Replace hand written helpers with the shortcuts of 6.2.2 to 6.2.4.
+- One list sees more than before, see 6.2.1: `tree.Invocations` includes the top level statements and the
+  code outside bodies. A rule that concatenated the top level calls itself now counts them twice.
+
+## 6.2.1 The file wide lists hold all code of the file
+
+`tree.Invocations` (and `trees.Invocations`) used to hold the calls of the type members only. Now they hold
+every call of the file: those of the top level statements and those outside any body, in field and property
+initializers, parameter defaults, attribute arguments and `base(...)` arguments. The same goes for the new
+file wide `StringLiterals`, `ObjectCreations`, `MemberAccesses`, `Lambdas` and `AllExpressions`.
+
+The top level statements are a member now, `tree.TopLevelStatements`, and part of `tree.MembersWithBody`.
+`tree.Statements` stays as it was.
+
+| 6.1 | 6.2 |
+|---|---|
+| `tree.Statements.SelectMany(s => s.Invocations).Concat(tree.Invocations)` | `tree.Invocations` |
+| `tree.FileName.EndsWith("Program.cs")` to find the entry file | `tree.HasTopLevelStatements` |
+| a Roslyn re-parse to get every string literal of a file | `tree.StringLiterals` |
+| `(Owner, call)` tuples built by walking types and members | `tree.MemberContaining(call)`, `tree.TypeContaining(call)` |
+| attributes collected from each kind of declaration | `from d in tree.Declarations from a in d.Attributes` |
+
+A rule that concatenated the top level calls itself now sees them twice; drop the concatenation.
+
+## 6.2.2 Parts of a declaration with their own location
+
+`declaration.Header` (the signature of a method, `public sealed class Foo<T>` of a type, `public string Name`
+of a property), `declaration.Identifier` (the name alone) and `call.Segment` (one call of a fluent chain,
+`.Produces<T>(401)`) are `CodePart`s with `SourceCode` and `Location`. They replace span helpers that searched
+the text of the element (`SourceCode.Split('\n')[0]`, regex over the source). `call.ReceiverName` replaces
+`Target.Split('.').Last().TrimEnd('!', '?')`.
+
+## 6.2.3 New shortcuts for what rule packs wrote by hand
+
+Nothing changes in meaning; prefer these where the long form is spelled out.
+
+| By hand | 6.2 |
+|---|---|
+| parameters, ctor parameters, primary ctor parameters, fields, properties and locals of a type, collected one by one | `tree.NamesOfType<HttpClient>()`, `tree.NamedValues` |
+| `TypeReference.Parse(call.TypeArguments[0])` | `call.TypeArgumentTypes[0]` |
+| `TypeReference.Parse(attribute.Name)` | `attribute.TypeReference` |
+| `TypeReference.Parse(baseType.TypeName)` | `baseType.TypeReference` (was there before) |
+| `IsType(target, "DateTime")` helpers, `System.` stripped by hand | `target.NamesType<DateTime>()` |
+| folding `| & << ~` over literals on Roslyn | `expression.ConstantValue` |
+| a Roslyn re-parse for `{ "k", v }` and `["k"] = v` in initializers | `ExpressionKind.ElementInitializer`, `ElementAccess` on the left of the assignment |
+| `HasAttribute("TestClass") \|\| HasAttribute("TestMethod") ...` | `type.IsTestClass`, `method.IsTest` |
+| a fix point loop over interfaces deriving from a rule interface | `trees.TypesImplementing("IRule")` |
+| `BaseTypes.Any(b => set.Contains(...))` | `type.InheritsFromAny(set)` |
+| `Block.SourceCode.Contains("//")` | `tree.CommentsIn(block)` |
+| `Location.ToString()` as key, span arithmetic | `Location` itself (a value), `location.Contains(other)` |
+
+## 6.2.4 MSBuild and repository files
+
+The files around the projects come with the solution; nothing is evaluated, conditions are reported.
+
+| By hand | 6.2 |
+|---|---|
+| `new FileInfo(Path.Combine(dir, "Directory.Packages.props"))` and `XDocument.Load` | `solution.DirectoryPackagesProps`, `project.DirectoryPackagesProps` |
+| finding the nearest Directory.Build.props/.targets upwards | `project.DirectoryBuildProps`, `project.DirectoryBuildTargets` |
+| the effective value of a property over targets, csproj and props | `project.Property("IsPackable")` with `Value` and `DeclaredIn`, `project.IsTrue(...)` |
+| comparing a csproj element with the same one in the props | `project.DeclarationsOf("Nullable")` |
+| the version of a package under central package management | `project.PackageVersionOf("Serilog")` |
+| walking a project folder for `appsettings*.json`, skipping bin/obj | `project.Files("appsettings*.json")` |
+| `global.json`, `.editorconfig`, `nuget.config` next to the solution | `solution.GlobalJson`, `solution.EditorConfig`, `solution.NuGetConfig` |
+
+
+# Migrating to Solution.Parser 6.1
+
+6.1 removes the guessing async helpers and the code generator leftovers, and lets rules see code they could not see before: accessor
 bodies, extension blocks, expressions as trees and patterns. Coming from 5.x or older, do the 6.0
 migration further down first.
 
@@ -8,21 +82,21 @@ migration further down first.
 
 - Replace the removed helpers with the table below. Pick per call site which question the rule asks:
   the `async` modifier or an awaitable return type. Do not replace one with the other blindly.
-- Rules may report more findings afterwards, see 7.3 and 7.4. That is code they were blind to, not a
+- Rules may report more findings afterwards, see 6.1.3 and 6.1.4. That is code they were blind to, not a
   regression; say which rules changed and by how much.
-- A `tree.Classes.Single()` that throws now found a nested class next to the one it meant, see 7.4.
-- Drop the parentheses from the state checks, see 7.5: `type.IsSealed()` becomes `type.IsSealed`. The
+- A `tree.Classes.Single()` that throws now found a nested class next to the one it meant, see 6.1.4.
+- Drop the parentheses from the state checks, see 6.1.5: `type.IsSealed()` becomes `type.IsSealed`. The
   compiler finds every call site; nothing changes in meaning.
-- A finding on a field or a local variable now points at the whole declaration, see 7.6. A rule that worked
+- A finding on a field or a local variable now points at the whole declaration, see 6.1.6. A rule that worked
   around the old declarator location (own span helpers, a second parse) can drop the workaround.
 
-## 7.1 Removed: `IsAsync()` and `UseCorrectAsyncNaming()`
+## 6.1.1 Removed: `IsAsync()` and `UseCorrectAsyncNaming()`
 
 `MethodExtensions` and `LocalFunctionExtensions` are gone. `method.IsAsync()` with parentheses guessed
 from `ReturnParameter.Contains("Task")`, so it matched `TaskScheduler` and `ITaskItem`, while
 `method.IsAsync` without them reads the modifier: one name, two answers.
 
-| 6.x | 7.0 |
+| 6.0 | 6.1 |
 |---|---|
 | `method.IsAsync()`, meaning "has the `async` modifier" | `method.IsAsync` |
 | `method.IsAsync()`, meaning "returns something awaitable" | `method.ReturnType.IsTask` (`Task`, `Task<T>`, `ValueTask`, `ValueTask<T>`) |
@@ -31,19 +105,19 @@ from `ReturnParameter.Contains("Task")`, so it matched `TaskScheduler` and `ITas
 
 A typical naming rule reads `where method.ReturnType.IsTask && !method.Name.EndsWith("Async")`.
 
-## 7.2 Removed: the code generator helpers
+## 6.1.2 Removed: the code generator helpers
 
 They generated code rather than parsed it, and nothing in the parser used them. Should a rule suite still
 call one, copy the few lines it needs into the suite.
 
-| 6.x | 7.0 |
+| 6.0 | 6.1 |
 |---|---|
 | `record.ToPropertyDeclaration()`, `record.Normalize()`, `record.ToImmutableListProperties()`, `RecordExtensions.ForbiddenListTypes` | gone; for the check behind `ForbiddenListTypes` use `property.TypeReference.IsMutableCollection` |
 | `@class.BuildServiceRegistration(classes)` | gone |
 | `services.AddCodeFormatter()`, `ICodeFormatter` | gone; `CSharpSyntaxTree.ParseText(code).GetRoot().NormalizeWhitespace().ToFullString()` formats code |
 | `code.FormatSyntaxTree()`, `declaration.FormatSyntaxTree()` | the same |
 
-## 7.3 Accessors with a body, expression trees, patterns
+## 6.1.3 Accessors with a body, expression trees, patterns
 
 
 Constructing an `Accessor` yourself breaks the build: it was a positional record and is a
@@ -52,7 +126,7 @@ Constructing an `Accessor` yourself breaks the build: it was a positional record
 
 Rules may report more than before, because they now see code they could not see:
 
-- `MembersWithBody`, and with it `Invocations` and `LocalVariables` (see 7.4 for the names), include the accessors of
+- `MembersWithBody`, and with it `Invocations` and `LocalVariables` (see 6.1.4 for the names), include the accessors of
   properties, indexers and events, and the members of C# 14 extension blocks. A call in
   `get { return Load(); }` is found now.
 - `Methods` and `Properties` include the members of extension blocks. An extension block used to
@@ -62,7 +136,7 @@ Rules may report more than before, because they now see code they could not see:
   that is not `readonly`). A property the record declares itself wins over its parameter. Rules over
   `Properties` see them now; `Parameters` still lists the parameters as before.
 - New lists over several files: `trees.Methods`, `Properties`, `Fields`, `MembersWithBody` and the
-  others of 7.4, next to the `AllTypes()` there was.
+  others of 6.1.4, next to the `AllTypes()` there was.
 - New on `IfStatement`: `IsElseIf`, `ElseIfs` and `ElseCount`; on every statement `EndsWithJump`.
 - New on `TypeReference`: `IsImmutableCollection`, `IsReadOnlyCollection`, `IsMutableCollection`,
   `IsImmutable` and `IsImmutableWith(...)`; a rule that kept its own list of immutable type names can use them.
@@ -71,14 +145,14 @@ Rules may report more than before, because they now see code they could not see:
 - A local function or an attribute inside an accessor, an indexer or an event is named below them,
   as it always was below a property: `Shop.Cart.Total.get.Local`, `Shop.Cart.this[].Range`.
 
-## 7.4 `tree.Classes` and its siblings hold nested types; read the code like code
+## 6.1.4 `tree.Classes` and its siblings hold nested types; read the code like code
 
 This compiles unchanged and may report more. `tree.Classes`, `Records`, `Structs`, `Interfaces` and
 `Enums` held only the types at file level since 5.0, so a class nested in another was missing from them
 and a rule over `tree.Classes` silently skipped it. They hold every type of the file now, nested ones
 included, the way a developer reads the file.
 
-| 6.x | 7.0 |
+| 6.0 | 6.1 |
 |---|---|
 | `tree.Classes`, meaning the classes at file level | `tree.Types.OfType<Class>()`; `tree.Types` is still the file level |
 | `tree.Classes`, meant as every class (and missing the nested ones) | `tree.Classes`, unchanged, now right |
@@ -127,7 +201,7 @@ A `partial` type written in several files is in `trees.Classes` once per part, a
 `type.Parts`, `type.Methods` of every part, `type.Location` of the first. Only types declared `partial`
 are joined, by kind, fully qualified name and number of type parameters.
 
-The top level statements in `tree.Statements` answer the questions of 7.4 like any statement:
+The top level statements in `tree.Statements` answer the questions of 6.1.4 like any statement:
 `statement.Loops`, `Awaits`, `ObjectCreations` and the rest. Their calls are unchanged.
 
 `solution.AllTrees`, `ProductionTrees`, `UnitTestTrees` and `project.Trees` hand out the same list on
@@ -136,7 +210,7 @@ every call instead of a new one; a rule that compared two of them by reference s
 `Solution.Parser.AspNet` looked up data types through `tree.Classes` and the like, so a nested data type
 of a controller was not found since 5.0; it is found again.
 
-## 7.5 Every state is a property
+## 6.1.5 Every state is a property
 
 A state check is a question about the declaration, not an operation on it, so it reads like one:
 `method.IsAsync`, `method.IsStatic`, `type.IsSealed`. It used to be a mix of properties and extension
@@ -146,7 +220,7 @@ had a property of that name and a property hides an extension method.
 The extension methods are gone; each is a property on `DeclarationWithModifiers` now, so every type,
 member and accessor has it. The compiler finds every call site.
 
-| 6.x | 7.0 |
+| 6.0 | 6.1 |
 |---|---|
 | `declaration.IsPublic()`, `IsInternal()`, `IsPrivate()` | `declaration.IsPublic`, `IsInternal`, `IsPrivate` |
 | `declaration.IsStatic()`, `IsAbstract()`, `IsVirtual()`, `IsOverride()`, `IsSealed()`, `IsPartial()` | the same without parentheses |
@@ -182,7 +256,7 @@ whether the `async` modifier is written. A `Task<int> Load() => ...` is the firs
 
 ---
 
-## 7.6 Fields and local variables point at their declaration
+## 6.1.6 Fields and local variables point at their declaration
 
 `Location` and `SourceCode` of a `Field` or a `LocalVariable` used to describe different text: `SourceCode`
 was the whole declaration (`private static int _count = 0;`), `Location` only the declarator (`_count = 0`)
@@ -203,54 +277,7 @@ The variables of one declaration share its location: `_a` and `_b` of `private i
 the declaration, `left` and `right` of `var (left, right) = ...` both at `var (left, right)`. `Name` tells
 them apart. The start line stays the same for a declaration on one line; only the column and the end move.
 
-
-## 7.7 The file wide lists hold all code of the file
-
-`tree.Invocations` (and `trees.Invocations`) used to hold the calls of the type members only. Now they hold
-every call of the file: those of the top level statements and those outside any body, in field and property
-initializers, parameter defaults, attribute arguments and `base(...)` arguments. The same goes for the new
-file wide `StringLiterals`, `ObjectCreations`, `MemberAccesses`, `Lambdas` and `AllExpressions`.
-
-The top level statements are a member now, `tree.TopLevelStatements`, and part of `tree.MembersWithBody`.
-`tree.Statements` stays as it was.
-
-| 6.x | 7.0 |
-|---|---|
-| `tree.Statements.SelectMany(s => s.Invocations).Concat(tree.Invocations)` | `tree.Invocations` |
-| `tree.FileName.EndsWith("Program.cs")` to find the entry file | `tree.HasTopLevelStatements` |
-| a Roslyn re-parse to get every string literal of a file | `tree.StringLiterals` |
-| `(Owner, call)` tuples built by walking types and members | `tree.MemberContaining(call)`, `tree.TypeContaining(call)` |
-| attributes collected from each kind of declaration | `from d in tree.Declarations from a in d.Attributes` |
-
-A rule that concatenated the top level calls itself now sees them twice; drop the concatenation.
-
-## 7.8 Parts of a declaration with their own location
-
-`declaration.Header` (the signature of a method, `public sealed class Foo<T>` of a type, `public string Name`
-of a property), `declaration.Identifier` (the name alone) and `call.Segment` (one call of a fluent chain,
-`.Produces<T>(401)`) are `CodePart`s with `SourceCode` and `Location`. They replace span helpers that searched
-the text of the element (`SourceCode.Split('\n')[0]`, regex over the source). `call.ReceiverName` replaces
-`Target.Split('.').Last().TrimEnd('!', '?')`.
-
-## 7.9 New shortcuts for what rule packs wrote by hand
-
-Nothing changes in meaning; prefer these where the long form is spelled out.
-
-| By hand | 7.0 |
-|---|---|
-| parameters, ctor parameters, primary ctor parameters, fields, properties and locals of a type, collected one by one | `tree.NamesOfType<HttpClient>()`, `tree.NamedValues` |
-| `TypeReference.Parse(call.TypeArguments[0])` | `call.TypeArgumentTypes[0]` |
-| `TypeReference.Parse(attribute.Name)` | `attribute.TypeReference` |
-| `TypeReference.Parse(baseType.TypeName)` | `baseType.TypeReference` (was there before) |
-| `IsType(target, "DateTime")` helpers, `System.` stripped by hand | `target.NamesType<DateTime>()` |
-| folding `| & << ~` over literals on Roslyn | `expression.ConstantValue` |
-| a Roslyn re-parse for `{ "k", v }` and `["k"] = v` in initializers | `ExpressionKind.ElementInitializer`, `ElementAccess` on the left of the assignment |
-| `HasAttribute("TestClass") \|\| HasAttribute("TestMethod") ...` | `type.IsTestClass`, `method.IsTest` |
-| a fix point loop over interfaces deriving from a rule interface | `trees.TypesImplementing("IRule")` |
-| `BaseTypes.Any(b => set.Contains(...))` | `type.InheritsFromAny(set)` |
-| `Block.SourceCode.Contains("//")` | `tree.CommentsIn(block)` |
-| `Location.ToString()` as key, span arithmetic | `Location` itself (a value), `location.Contains(other)` |
-
+# Migrating to Solution.Parser 6.0
 
 6.0 makes the API shorter: fewer wrapper types, fewer `.Value` hops, names that read the way .NET
 names read. Nothing here changes what a rule reports. Every change is a rename or a removed
@@ -264,7 +291,7 @@ below. Coming from 4.x or older, do the 5.0 migration further down first.
 - Prefer the new shortcuts where the old chain is spelled out by hand (`SolutionFile.Find`,
   `solution.Project(name)`, `call.Passes`, `ShouldBeEmpty`), but do not restructure rules beyond that.
 
-## 6.1 Renames
+## 6.0.1 Renames
 
 | 5.x | 6.0 |
 |---|---|
@@ -280,9 +307,9 @@ below. Coming from 4.x or older, do the 5.0 migration further down first.
 `SyntaxTree` became `SourceCode` because the string was easily mistaken for Roslyn's `SyntaxTree`,
 which `call.Roslyn` hands out for real. `Method.MethodValue` and `Method.MethodBody` keep working.
 
-## 6.2 No more `.Value`
+## 6.0.2 No more `.Value`
 
-The `ImmutableSemanticType` wrappers are gone. A file is a plain `System.IO.FileInfo` (see 6.6), and
+The `ImmutableSemanticType` wrappers are gone. A file is a plain `System.IO.FileInfo` (see 6.0.6), and
 the package types are plain strings.
 
 | 5.x | 6.0 |
@@ -300,7 +327,7 @@ the package types are plain strings.
 | `field.Initializer?.Value` (also on properties and event fields) | `field.Initializer`, a `string?` |
 | `IXamlFileInfo`, `ISpecificFileInfo` | `FileInfo` |
 
-## 6.3 Finding a solution: `SolutionFile.Find`
+## 6.0.3 Finding a solution: `SolutionFile.Find`
 
 `SolutionFileName` and `FindSolutionFileReverseFrom` are internal now; `SolutionFile.Find` does both
 steps and parses the result.
@@ -312,15 +339,15 @@ steps and parses the result.
 | `...FindSolutionFileReverseFrom(dir).Parse(ParseMode.WithSymbols)` | `SolutionFile.Find("X.sln", ParseMode.WithSymbols, dir)` |
 | `new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory)` as start | leave `dir` out, that is the default |
 
-For a solution whose path is already known, `SolutionFile.Parse(path)`, see 6.6.
+For a solution whose path is already known, `SolutionFile.Parse(path)`, see 6.0.6.
 
-## 6.4 `Named` returns a list everywhere
+## 6.0.4 `Named` returns a list everywhere
 
 `attributes.Named("Obsolete")` returned the first match; it now returns every match, like `Named` on
 any other list. For a single attribute use `declaration.Attribute("Obsolete")`. `Named` works on every
 declaration list now, `tree.AllMethods().Named("Dispose")` included.
 
-## 6.5 New shortcuts
+## 6.0.5 New shortcuts
 
 ```csharp
 var solution = SolutionFile.Find("MySolution.sln");                          // was: new SolutionFileName(..).FindSolutionFileReverseFrom(new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory)).Parse()
@@ -331,7 +358,7 @@ var code     = CodeBase.FromSource(code).WithSymbols();                      // 
 findings.ShouldBeEmpty("Properties must be immutable");                      // using Solution.Parser.Core
 ```
 
-## 6.6 Plain `FileInfo`, parsed by the type you get
+## 6.0.6 Plain `FileInfo`, parsed by the type you get
 
 The typed file infos are gone: `CSharpFileInfo`, `XamlFileInfo`, `ProjectFileInfo`, `SolutionFileInfo`,
 `NuspecFileInfo`, their base `SpecificFileInfo`, as well as `AssemblyFileInfo`, `StyleCopSettingsFileInfo`
@@ -551,7 +578,7 @@ Any rule filtering on those now sees declarations it never saw before. Predicate
 declaration.IsSealed() / IsVirtual() / IsOverride() / IsAbstract() / IsStatic() / IsPartial()
 ```
 
-Since 7.0 they are properties, written without parentheses; see 7.5.
+Since 6.1 they are properties, written without parentheses; see 6.1.5.
 
 ### 3.5 `IsNullable` reads the type, not the text
 

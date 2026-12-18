@@ -811,9 +811,11 @@ Upgrading from an older major? See **[MIGRATION.md](MIGRATION.md)** — it cover
 renames and, more importantly, the changes that still compile but report something different. It is
 written so you can hand it to an AI assistant along with your rule suite.
 
-The short version for 7.0:
+6.2 only adds: see the MIGRATION.md sections 6.2.1 to 6.2.4 for the hand written helpers it replaces.
 
-| 6.x | 7.0 |
+The short version for 6.1:
+
+| 6.0 | 6.1 |
 |---|---|
 | `method.IsAsync()`, guessed from the return type's name | `method.IsAsync` for the `async` modifier, `method.ReturnType.IsTask` for an awaitable return |
 | `method.UseCorrectAsyncNaming()` | `method.Name.EndsWith("Async")` |
@@ -843,7 +845,7 @@ And for 5.0:
 | Before | Now |
 |---|---|
 | `type.Methods` returned nested types' methods too | `type.AllMethods()` |
-| `tree.Classes` contained nested classes | `tree.Types` for the types at file level; since 7.0 `tree.Classes` holds every class of the file again |
+| `tree.Classes` contained nested classes | `tree.Types` for the types at file level; since 6.1 `tree.Classes` holds every class of the file again |
 | `type.NestedClasses` contained grandchildren | `type.DescendantTypes()` |
 | `Record : Class : Interface` | all siblings below `TypeDeclaration`, with `Kind` |
 | `class.Interfaces` (was a duplicate of `NestedInterfaces`) | `BaseTypes`, or `Implements(name)` |
