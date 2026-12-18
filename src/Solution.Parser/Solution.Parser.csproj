@@ -24,7 +24,7 @@
     </PropertyGroup>
 
     <PropertyGroup>
-        <PackageReleaseNotes>Major release with breaking changes. Full migration guide in MIGRATION.md. New: .NET 10 support, slnx solution format, Location on all declarations (clickable path(line,column)), complete modifier support (sealed/virtual/override/async), indexers/operators/finalizers, XML documentation, TypeKind, better XAML element tree. Breaking: Namespaces renamed (XAML→Xaml, Solution→Sln, Common→Core), member lists now non-recursive (use AllTypes()/AllMethods()), type hierarchy changed (Class/Record/Struct/Interface are siblings), XAML Controls→Children, project.CSharpFileInfos→SourceFiles.CSharpFiles(). Fixes: SyntaxTree scope, shared field declarations, IsNullable/IsReadOnly/IsAsync accuracy, XAML Parent/nesting/property elements.</PackageReleaseNotes>
+        <PackageReleaseNotes>6.2: the parser reads MSBuild and repository files (Directory.Build.props/.targets, Directory.Packages.props, global.json, .editorconfig, nuget.config), parts of a declaration have their own location (Header, Identifier, call.Segment), the file wide lists hold all code of the file incl. top level statements, and new shortcuts replace hand written helpers. New: the package ships the skill 'solution-parser' for AI agents (Claude Code, Codex, GitHub Copilot). On build it is copied to .claude/skills/solution-parser and .agents/skills/solution-parser; set ClaudeSkillsRoot in your Directory.Build.props (default: the solution folder when a solution is built), CopyAgentsSkills=false skips the .agents copy, CopyClaudeSkills=false switches the copy off. Ignore the copies in git. Details in MIGRATION.md 6.2.5. Migration from older majors in MIGRATION.md.</PackageReleaseNotes>
     </PropertyGroup>
 
     <!--
@@ -56,6 +56,15 @@
         <PackageReference Include="Microsoft.VisualStudio.SolutionPersistence" />
         <PackageReference Include="NuGet.Configuration" />
         <PackageReference Include="NuGet.Versioning" />
+    </ItemGroup>
+
+    <!--
+      The skill that explains the package to an AI agent travels inside it, so it always matches the
+      version a consumer references. The source is .claude/skills/solution-parser of this repository;
+      a build of the consumer copies it to .claude/skills and .agents/skills (build/ClaudeSkills).
+    -->
+    <ItemGroup>
+        <ClaudeSkill Include="solution-parser" />
     </ItemGroup>
 
     <Target Name="AddReferencedAssembliesToPackage" DependsOnTargets="ResolveReferences">

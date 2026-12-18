@@ -1,0 +1,114 @@
+<Project>
+
+    <!--
+        Solution.Parser Claude Code skills. Packed into the Solution.Parser package, as
+        build/<PackageId>.targets and buildTransitive/<PackageId>.targets, and imported by NuGet into the consumer project.
+
+        On build it copies the package's skills (claude-skills/** next to this file) to <ClaudeSkillsRoot>/.claude/skills/
+        (Claude Code, GitHub Copilot) and to <ClaudeSkillsRoot>/.agents/skills/ (Codex, GitHub Copilot), where the agents
+        find them. Each package adds one item; the target below is the same in every package, so it can be defined several
+        times without one package hiding the skills of another.
+
+        Consumer settings (e.g. in Directory.Build.props):
+            ClaudeSkillsRoot   folder that holds .claude/ – usually the repository root:
+                                   <ClaudeSkillsRoot>$(MSBuildThisFileDirectory)</ClaudeSkillsRoot>
+                               not set: the solution folder when a solution is built, otherwise nothing is copied
+            ClaudeSkillsDir    full target folder, overrides ClaudeSkillsRoot (default <ClaudeSkillsRoot>.claude/skills/)
+            AgentsSkillsDir    full target folder of the second copy (default <ClaudeSkillsRoot>.agents/skills/)
+            CopyAgentsSkills   false switches the second copy (.agents/skills) off
+            CopyClaudeSkills   false switches the whole copy off
+
+        Files a newer package version no longer contains are deleted on the next build (manifest in obj/).
+        The skill folder is called solution-parser, like the package: add .claude/skills/solution-parser/ and .agents/skills/solution-parser/ to the .gitignore.
+    -->
+
+    <ItemGroup>
+        <SolutionParserClaudeSkillPackage Include="$(MSBuildThisFileName)"
+                                   SkillsDirectory="$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'claude-skills'))" />
+    </ItemGroup>
+
+    <Target Name="CopySolutionParserClaudeSkills"
+            BeforeTargets="Build"
+            Condition="'$(CopyClaudeSkills)' != 'false' and '$(DesignTimeBuild)' != 'true' and '@(SolutionParserClaudeSkillPackage)' != ''">
+
+        <PropertyGroup>
+            <_SolutionParserClaudeSkillsRoot>$(ClaudeSkillsRoot)</_SolutionParserClaudeSkillsRoot>
+            <_SolutionParserClaudeSkillsRoot Condition="'$(_SolutionParserClaudeSkillsRoot)' == '' and '$(SolutionDir)' != '' and '$(SolutionDir)' != '*Undefined*'">$(SolutionDir)</_SolutionParserClaudeSkillsRoot>
+            <_SolutionParserClaudeSkillsDir>$(ClaudeSkillsDir)</_SolutionParserClaudeSkillsDir>
+            <_SolutionParserClaudeSkillsDir Condition="'$(_SolutionParserClaudeSkillsDir)' == '' and '$(_SolutionParserClaudeSkillsRoot)' != ''">$([MSBuild]::NormalizeDirectory('$(_SolutionParserClaudeSkillsRoot)', '.claude', 'skills'))</_SolutionParserClaudeSkillsDir>
+            <_SolutionParserClaudeSkillsDir Condition="'$(_SolutionParserClaudeSkillsDir)' != ''">$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(_SolutionParserClaudeSkillsDir)'))</_SolutionParserClaudeSkillsDir>
+            <_SolutionParserAgentsSkillsDir Condition="'$(CopyAgentsSkills)' != 'false'">$(AgentsSkillsDir)</_SolutionParserAgentsSkillsDir>
+            <_SolutionParserAgentsSkillsDir Condition="'$(CopyAgentsSkills)' != 'false' and '$(_SolutionParserAgentsSkillsDir)' == '' and '$(_SolutionParserClaudeSkillsRoot)' != ''">$([MSBuild]::NormalizeDirectory('$(_SolutionParserClaudeSkillsRoot)', '.agents', 'skills'))</_SolutionParserAgentsSkillsDir>
+            <_SolutionParserAgentsSkillsDir Condition="'$(_SolutionParserAgentsSkillsDir)' != ''">$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(_SolutionParserAgentsSkillsDir)'))</_SolutionParserAgentsSkillsDir>
+            <_SolutionParserSkillsEnabled Condition="'$(_SolutionParserClaudeSkillsDir)' != '' or '$(_SolutionParserAgentsSkillsDir)' != ''">true</_SolutionParserSkillsEnabled>
+            <_SolutionParserClaudeSkillsManifestDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'claude-skills'))</_SolutionParserClaudeSkillsManifestDir>
+        </PropertyGroup>
+
+        <Message Condition="'$(_SolutionParserSkillsEnabled)' != 'true'"
+                 Importance="normal"
+                 Text="Solution.Parser skills of @(SolutionParserClaudeSkillPackage, ', ') not copied: set ClaudeSkillsRoot (e.g. in Directory.Build.props) or build the solution. Switch off with CopyClaudeSkills=false." />
+
+        <ItemGroup Condition="'$(_SolutionParserSkillsEnabled)' == 'true'">
+            <_SolutionParserClaudeSkillFile Include="%(SolutionParserClaudeSkillPackage.SkillsDirectory)**/*"
+                                     Package="%(SolutionParserClaudeSkillPackage.Identity)" />
+            <_SolutionParserClaudeSkillFile>
+                <Destination Condition="'$(_SolutionParserClaudeSkillsDir)' != ''">$(_SolutionParserClaudeSkillsDir)%(RecursiveDir)%(Filename)%(Extension)</Destination>
+                <AgentsDestination Condition="'$(_SolutionParserAgentsSkillsDir)' != ''">$(_SolutionParserAgentsSkillsDir)%(RecursiveDir)%(Filename)%(Extension)</AgentsDestination>
+            </_SolutionParserClaudeSkillFile>
+            <_SolutionParserClaudeSkillDestination Include="@(_SolutionParserClaudeSkillFile->'%(Destination)')" Condition="'$(_SolutionParserClaudeSkillsDir)' != ''" />
+            <_SolutionParserClaudeSkillDestination Include="@(_SolutionParserClaudeSkillFile->'%(AgentsDestination)')" Condition="'$(_SolutionParserAgentsSkillsDir)' != ''" />
+        </ItemGroup>
+
+        <Copy Condition="'$(_SolutionParserClaudeSkillsDir)' != ''"
+              SourceFiles="@(_SolutionParserClaudeSkillFile)"
+              DestinationFiles="@(_SolutionParserClaudeSkillFile->'%(Destination)')"
+              SkipUnchangedFiles="true"
+              Retries="3"
+              RetryDelayMilliseconds="200" />
+
+        <Copy Condition="'$(_SolutionParserAgentsSkillsDir)' != ''"
+              SourceFiles="@(_SolutionParserClaudeSkillFile)"
+              DestinationFiles="@(_SolutionParserClaudeSkillFile->'%(AgentsDestination)')"
+              SkipUnchangedFiles="true"
+              Retries="3"
+              RetryDelayMilliseconds="200" />
+
+        <!-- Stale files: copied by an older version of a package that is still referenced, no longer in the current one. -->
+        <ReadLinesFromFile Condition="'$(_SolutionParserSkillsEnabled)' == 'true' and Exists('$(_SolutionParserClaudeSkillsManifestDir)%(SolutionParserClaudeSkillPackage.Identity).files')"
+                           File="$(_SolutionParserClaudeSkillsManifestDir)%(SolutionParserClaudeSkillPackage.Identity).files">
+            <Output TaskParameter="Lines" ItemName="_SolutionParserClaudeSkillPreviousFile" />
+        </ReadLinesFromFile>
+
+        <ItemGroup Condition="'$(_SolutionParserSkillsEnabled)' == 'true'">
+            <_SolutionParserClaudeSkillStaleFile Include="@(_SolutionParserClaudeSkillPreviousFile)" Exclude="@(_SolutionParserClaudeSkillDestination)" />
+        </ItemGroup>
+
+        <Delete Condition="'@(_SolutionParserClaudeSkillStaleFile)' != ''" Files="@(_SolutionParserClaudeSkillStaleFile)" />
+
+        <!-- A skill folder left without any file (skill removed from the package) goes too; folders with own files stay. -->
+        <ItemGroup Condition="'@(_SolutionParserClaudeSkillStaleFile)' != ''">
+            <_SolutionParserClaudeSkillStaleFile>
+                <RelativePath Condition="'$(_SolutionParserClaudeSkillsDir)' != ''">$([MSBuild]::MakeRelative('$(_SolutionParserClaudeSkillsDir)', '%(FullPath)').Replace('\', '/'))</RelativePath>
+                <AgentsRelativePath Condition="'$(_SolutionParserAgentsSkillsDir)' != ''">$([MSBuild]::MakeRelative('$(_SolutionParserAgentsSkillsDir)', '%(FullPath)').Replace('\', '/'))</AgentsRelativePath>
+            </_SolutionParserClaudeSkillStaleFile>
+            <_SolutionParserClaudeSkillStaleDirectory Include="@(_SolutionParserClaudeSkillStaleFile->'%(RootDir)%(Directory)')" />
+            <_SolutionParserClaudeSkillStaleDirectory Include="$(_SolutionParserClaudeSkillsDir)$([System.String]::Copy('%(_SolutionParserClaudeSkillStaleFile.RelativePath)').Substring(0, $([System.String]::Copy('%(_SolutionParserClaudeSkillStaleFile.RelativePath)').IndexOf('/'))))"
+                                               Condition="'%(_SolutionParserClaudeSkillStaleFile.RelativePath)' != '' and !$([System.String]::Copy('%(_SolutionParserClaudeSkillStaleFile.RelativePath)').StartsWith('..')) and $([System.String]::Copy('%(_SolutionParserClaudeSkillStaleFile.RelativePath)').Contains('/'))" />
+            <_SolutionParserClaudeSkillStaleDirectory Include="$(_SolutionParserAgentsSkillsDir)$([System.String]::Copy('%(_SolutionParserClaudeSkillStaleFile.AgentsRelativePath)').Substring(0, $([System.String]::Copy('%(_SolutionParserClaudeSkillStaleFile.AgentsRelativePath)').IndexOf('/'))))"
+                                               Condition="'%(_SolutionParserClaudeSkillStaleFile.AgentsRelativePath)' != '' and !$([System.String]::Copy('%(_SolutionParserClaudeSkillStaleFile.AgentsRelativePath)').StartsWith('..')) and $([System.String]::Copy('%(_SolutionParserClaudeSkillStaleFile.AgentsRelativePath)').Contains('/'))" />
+        </ItemGroup>
+
+        <RemoveDir Condition="'@(_SolutionParserClaudeSkillStaleDirectory)' != '' and Exists('%(_SolutionParserClaudeSkillStaleDirectory.FullPath)') and $([System.IO.Directory]::GetFiles('%(_SolutionParserClaudeSkillStaleDirectory.FullPath)', '*', System.IO.SearchOption.AllDirectories).Length) == 0"
+                   Directories="%(_SolutionParserClaudeSkillStaleDirectory.FullPath)" />
+
+        <MakeDir Condition="'$(_SolutionParserSkillsEnabled)' == 'true'" Directories="$(_SolutionParserClaudeSkillsManifestDir)" />
+
+        <!-- One manifest per package (batched on Package), so a package that is removed from the project keeps its files. -->
+        <WriteLinesToFile Condition="'@(_SolutionParserClaudeSkillDestination)' != ''"
+                          File="$(_SolutionParserClaudeSkillsManifestDir)%(_SolutionParserClaudeSkillDestination.Package).files"
+                          Lines="@(_SolutionParserClaudeSkillDestination)"
+                          Overwrite="true"
+                          WriteOnlyWhenDifferent="true" />
+    </Target>
+
+</Project>

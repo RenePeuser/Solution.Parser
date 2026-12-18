@@ -7,6 +7,7 @@ file. Coming from 6.0 or older, do the 6.1 migration further down first.
 ## For the AI assistant doing this migration
 
 - Nothing has to change to compile. Replace hand written helpers with the shortcuts of 6.2.2 to 6.2.4.
+- 6.2.5: the package brings a skill for AI agents. Set `ClaudeSkillsRoot` once and ignore the copies, nothing else to do.
 - One list sees more than before, see 6.2.1: `tree.Invocations` includes the top level statements and the
   code outside bodies. A rule that concatenated the top level calls itself now counts them twice.
 
@@ -70,6 +71,46 @@ The files around the projects come with the solution; nothing is evaluated, cond
 | the version of a package under central package management | `project.PackageVersionOf("Serilog")` |
 | walking a project folder for `appsettings*.json`, skipping bin/obj | `project.Files("appsettings*.json")` |
 | `global.json`, `.editorconfig`, `nuget.config` next to the solution | `solution.GlobalJson`, `solution.EditorConfig`, `solution.NuGetConfig` |
+
+## 6.2.5 The package ships a skill for AI agents
+
+The package carries the skill `solution-parser`: the rules that prevent most mistakes, the API cheat sheet and a
+cookbook of ready rules. It always matches the package version you reference. On `dotnet build` it is copied to two
+places, because the agents look in different ones:
+
+| Folder | Read by |
+|---|---|
+| `.claude/skills/solution-parser/` | Claude Code, GitHub Copilot |
+| `.agents/skills/solution-parser/` | Codex, GitHub Copilot |
+
+Both are real copies of the same files. Nothing changes for code that does not use it, and nothing is copied
+when no agent folder can be told.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `ClaudeSkillsRoot` | the solution folder, only when a solution is built | the folder that holds `.claude/` and `.agents/`, usually the repository root |
+| `ClaudeSkillsDir` | `$(ClaudeSkillsRoot).claude/skills/` | full target folder of the Claude copy |
+| `AgentsSkillsDir` | `$(ClaudeSkillsRoot).agents/skills/` | full target folder of the second copy |
+| `CopyAgentsSkills` | `true` | `false` skips the `.agents/skills` copy (Copilot lists a skill twice when both exist) |
+| `CopyClaudeSkills` | `true` | `false` switches the whole copy off |
+
+```xml
+<!-- Directory.Build.props at the repository root -->
+<PropertyGroup>
+  <ClaudeSkillsRoot>$(MSBuildThisFileDirectory)</ClaudeSkillsRoot>
+</PropertyGroup>
+```
+
+A single project built on its own (`dotnet build x.csproj`) has no solution folder: without `ClaudeSkillsRoot`
+nothing is copied and the build says so in a message. The copies are build output, so ignore them:
+
+```gitignore
+.claude/skills/solution-parser/
+.agents/skills/solution-parser/
+```
+
+A newer package version replaces the files; files it no longer contains are deleted on the next build. Removing
+the package leaves the skill where it is, delete the folders by hand. Do not call a skill of your own `solution-parser`.
 
 
 # Migrating to Solution.Parser 6.1

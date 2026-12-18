@@ -1,0 +1,6 @@
+<Project>
+
+    <!-- Claude Code skills in the NuGet package: a project ships skills of the root .claude/skills via <ClaudeSkill Include="…" />. -->
+    <Import Project="$(MSBuildThisFileDirectory)build\ClaudeSkills\Pack.targets" />
+
+</Project>

@@ -15,6 +15,15 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Solution.Parser.Sln\Solution.Parser.Sln.csproj" />
+
+        <!-- The assemblies of the package, so SkillTest can check the skill against the API it describes. -->
+        <ProjectReference Include="..\Solution.Parser.Core\Solution.Parser.Core.csproj" />
+        <ProjectReference Include="..\Solution.Parser.CSharp\Solution.Parser.CSharp.csproj" />
+        <ProjectReference Include="..\Solution.Parser.CSharp.Semantic\Solution.Parser.CSharp.Semantic.csproj" />
+        <ProjectReference Include="..\Solution.Parser.Xaml\Solution.Parser.Xaml.csproj" />
+        <ProjectReference Include="..\Solution.Parser.Nuspec\Solution.Parser.Nuspec.csproj" />
+        <ProjectReference Include="..\Solution.Parser.Project\Solution.Parser.Project.csproj" />
+        <ProjectReference Include="..\Solution.Parser.AspNet\Solution.Parser.AspNet.csproj" />
     </ItemGroup>
 
 </Project>

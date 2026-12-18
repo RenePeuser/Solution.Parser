@@ -805,6 +805,22 @@ code rules over it. Two of them are worth reading as examples:
 Each rule is also run against a deliberately broken view parsed from memory, because a rule that
 never fails proves nothing.
 
+## Agent skill
+
+The package ships a skill that explains it to AI agents (Claude Code, Codex, GitHub Copilot), so it always
+matches the version you reference. On `dotnet build` it is copied to `.claude/skills/solution-parser/` and
+`.agents/skills/solution-parser/`. Tell the build where your repository root is, once, in the root
+`Directory.Build.props` (without it, the solution folder is used when you build a solution):
+
+```xml
+<PropertyGroup>
+  <ClaudeSkillsRoot>$(MSBuildThisFileDirectory)</ClaudeSkillsRoot>
+</PropertyGroup>
+```
+
+The copies are build output, so ignore them: `.claude/skills/solution-parser/` and `.agents/skills/solution-parser/`.
+`CopyAgentsSkills=false` skips the `.agents` copy, `CopyClaudeSkills=false` the whole copy.
+
 ## Migrating
 
 Upgrading from an older major? See **[MIGRATION.md](MIGRATION.md)** — it covers the mechanical
