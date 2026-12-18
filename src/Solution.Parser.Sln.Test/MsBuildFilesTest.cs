@@ -147,6 +147,55 @@ namespace Solution.Parser.Sln.Test
         }
 
         [TestMethod]
+        public void A_Property_With_Several_Values_Reads_As_A_List()
+        {
+            var project = Csproj("A/A.csproj", "<PropertyGroup><TargetFrameworks> net8.0;net10.0 ;; </TargetFrameworks></PropertyGroup>");
+
+            Assert.AreEqual("net8.0, net10.0", string.Join(", ", project.Property("TargetFrameworks")!.Values));
+        }
+
+        [TestMethod]
+        public void Items_Are_Found_By_Type_In_Any_Casing_And_Project_References_Have_Their_Own_View()
+        {
+            var project = Csproj("A/A.csproj",
+                                 "<ItemGroup><ProjectReference Include=\"..\\B\\B.csproj\" /><None Include=\"x.txt\" /></ItemGroup>"
+                                 + "<ItemGroup><PackageReference Include=\"Polly\" VersionOverride=\"7.2.4\" /></ItemGroup>");
+
+            var file = project.MsBuildFile;
+
+            Assert.AreEqual("..\\B\\B.csproj", file.ProjectReferences.Single().Identity);
+            Assert.HasCount(1, file.ItemsOf("none"));
+            Assert.IsEmpty(file.ItemsOf("Compile"));
+            Assert.AreEqual("7.2.4", file.PackageReferences.Single().VersionOverride);
+        }
+
+        [TestMethod]
+        public void An_Import_Of_A_File_Beside_It_Is_Resolved_And_Read()
+        {
+            Write("build/common.props", "<Project><PropertyGroup><Shared>yes</Shared></PropertyGroup></Project>");
+
+            var props = Write("build/Directory.Build.props",
+                              "<Project><Import Project=\"common.props\" Condition=\"Exists('common.props')\" />"
+                              + "<Import Project=\"$(MSBuildThisFileDirectory)common.props\" />"
+                              + "<Import Project=\"$([MSBuild]::GetPathOfFileAbove('x'))\" />"
+                              + "<Import Project=\"missing.props\" />"
+                              + "<Import Project=\"Sdk.props\" Sdk=\"Microsoft.NET.Sdk\" /></Project>");
+
+            var file = MsBuildFile.Parse(props);
+
+            Assert.HasCount(5, file.Imports);
+            Assert.AreEqual("Exists('common.props')", file.Imports[0].Condition);
+            Assert.AreEqual("common.props", file.Imports[0].ResolvedFile!.Name);
+            Assert.AreEqual("common.props", file.Imports[1].ResolvedFile!.Name);
+            Assert.IsNull(file.Imports[2].ResolvedFile, "needs evaluation");
+            Assert.IsNull(file.Imports[3].ResolvedFile, "does not exist");
+            Assert.AreEqual("Microsoft.NET.Sdk", file.Imports[4].Sdk);
+
+            Assert.HasCount(2, file.ImportedFiles);
+            Assert.AreEqual("yes", file.ImportedFiles[0].Property("Shared")!.Value);
+        }
+
+        [TestMethod]
         public void Files_Finds_Project_Files_By_Name_Pattern_Without_Build_Output()
         {
             Write("A/appsettings.json", "{}");

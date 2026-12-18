@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Immutable;
 using System.Diagnostics;
+using System.Linq;
 using System.Xml.Linq;
 
 namespace Solution.Parser.Project
@@ -34,6 +36,12 @@ namespace Solution.Parser.Project
 
         /// <summary>True when the value is <c>true</c>, in any casing, the way MSBuild compares booleans.</summary>
         public bool IsTrue => Value.Equals("true", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// The value as a list, for the properties that hold several separated by <c>;</c>
+        /// (<c>TargetFrameworks</c>, <c>NoWarn</c>, <c>DefineConstants</c>): trimmed, without empty entries.
+        /// </summary>
+        public ImmutableList<string> Values => Value.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToImmutableList();
 
         /// <summary>
         /// The condition the declaration depends on: its own, its group's, or a <c>When</c> it sits in. Empty

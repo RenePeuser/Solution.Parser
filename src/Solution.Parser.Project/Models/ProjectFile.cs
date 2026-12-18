@@ -227,7 +227,7 @@ namespace Solution.Parser.Project
                                          .Where(reference => reference.Identity.Equals(packageId, StringComparison.OrdinalIgnoreCase))
                                          .ToList();
 
-            return references.Select(reference => reference.MetadataOf("VersionOverride")).FirstOrDefault(version => version is not null)
+            return references.Select(reference => reference.VersionOverride).FirstOrDefault(version => version is not null)
                    ?? references.Select(reference => reference.Version).FirstOrDefault(version => version is not null)
                    ?? DirectoryPackagesProps?.PackageVersions.LastOrDefault(version => version.Identity.Equals(packageId, StringComparison.OrdinalIgnoreCase))?.Version;
         }

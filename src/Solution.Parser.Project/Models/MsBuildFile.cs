@@ -43,7 +43,19 @@ namespace Solution.Parser.Project
             Properties = found.Properties;
             Items = found.Items;
             Imports = found.Imports;
+
+            // The last unconditional declaration wins, as in MSBuild
+            _unconditionalProperties = Properties.Where(property => !property.IsConditional)
+                                                 .GroupBy(property => property.Name, StringComparer.OrdinalIgnoreCase)
+                                                 .ToImmutableDictionary(group => group.Key, group => group.Last(), StringComparer.OrdinalIgnoreCase);
+
+            _itemsByType = Items.GroupBy(item => item.Type, StringComparer.OrdinalIgnoreCase)
+                                .ToImmutableDictionary(group => group.Key, group => group.ToImmutableList(), StringComparer.OrdinalIgnoreCase);
         }
+
+        private readonly ImmutableDictionary<string, MsBuildProperty> _unconditionalProperties;
+
+        private readonly ImmutableDictionary<string, ImmutableList<MsBuildItem>> _itemsByType;
 
         /// <summary>Parses the MSBuild file at <paramref name="path"/>.</summary>
         public static MsBuildFile Parse(string path)
@@ -110,8 +122,20 @@ namespace Solution.Parser.Project
         {
             Throw.IfNullOrWhiteSpace(type);
 
-            return Items.Where(item => item.Type.Equals(type, StringComparison.OrdinalIgnoreCase)).ToImmutableList();
+            return _itemsByType.GetValueOrDefault(type) ?? ImmutableList<MsBuildItem>.Empty;
         }
+
+        /// <summary>The <c>ProjectReference</c> items; the <see cref="MsBuildItem.Identity"/> is the referenced project path as written.</summary>
+        public ImmutableList<MsBuildItem> ProjectReferences => ItemsOf("ProjectReference");
+
+        /// <summary>
+        /// The files this one imports that can be found without evaluating MSBuild (see
+        /// <see cref="Import.ResolvedFile"/>), read like any other MSBuild file.
+        /// </summary>
+        public ImmutableList<MsBuildFile> ImportedFiles => Imports.Select(import => import.ResolvedFile)
+                                                                  .OfType<FileInfo>()
+                                                                  .Select(Parse)
+                                                                  .ToImmutableList();
 
         /// <summary>
         /// The value this file sets for the property without any condition: the last unconditional
@@ -121,7 +145,7 @@ namespace Solution.Parser.Project
         {
             Throw.IfNullOrWhiteSpace(name);
 
-            return Properties.LastOrDefault(property => !property.IsConditional && property.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+            return _unconditionalProperties.GetValueOrDefault(name);
         }
 
         /// <summary>

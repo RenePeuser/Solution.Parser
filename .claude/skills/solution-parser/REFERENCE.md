@@ -43,7 +43,10 @@ project.Files("appsettings*.json")             // by name, build output excluded
 
 file.Properties / Items                        // every declaration with Condition, IsConditional, Location
 file.Property("Nullable")                      // last unconditional one in this file
-file.PackageReferences / PackageVersions / ItemsOf("InternalsVisibleTo")
+file.PackageReferences / PackageVersions / ProjectReferences / ItemsOf("InternalsVisibleTo")
+file.Property("TargetFrameworks").Values       // a `;` separated value as a list
+file.Imports                                   // Project, Condition, Sdk, ResolvedFile (null when it needs evaluation)
+file.ImportedFiles                             // the resolved imports, read as MsBuildFile
 ```
 
 A Directory.Build file that imports the one above (`GetPathOfFileAbove`) brings it along, as MSBuild does.

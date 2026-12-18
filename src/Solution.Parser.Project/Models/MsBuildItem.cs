@@ -59,6 +59,9 @@ namespace Solution.Parser.Project
         /// <summary>The <c>Version</c> metadata, the one most rules ask for.</summary>
         public string? Version => MetadataOf("Version");
 
+        /// <summary>The <c>VersionOverride</c> metadata of a <c>PackageReference</c> under central package management.</summary>
+        public string? VersionOverride => MetadataOf("VersionOverride");
+
         /// <summary>The condition the item depends on, its own or its group's. Empty when there is none.</summary>
         public string Condition { get; }
 

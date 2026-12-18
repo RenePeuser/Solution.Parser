@@ -27,7 +27,7 @@ namespace Solution.Parser.Project
                                    document.Root?.Attribute("Sdk")?.Value ?? string.Empty,
                                    file => new MsBuildContent(PropertiesOf(elements, file, path),
                                                               ItemsOf(elements, file, path),
-                                                              ImportsOf(elements)));
+                                                              ImportsOf(elements, fileInfo.Directory)));
         }
 
         private static ImmutableList<MsBuildProperty> PropertiesOf(ImmutableList<XElement> elements,
@@ -61,11 +61,52 @@ namespace Solution.Parser.Project
                            .ToImmutableList();
         }
 
-        private static ImmutableList<Import> ImportsOf(ImmutableList<XElement> elements)
+        private static ImmutableList<Import> ImportsOf(ImmutableList<XElement> elements,
+                                                       DirectoryInfo? directory)
         {
             return elements.Where(element => element.Name.LocalName == "Import")
-                           .Select(element => new Import(element.Attribute("Project")?.Value ?? string.Empty))
+                           .Select(element =>
+                                   {
+                                       var project = element.Attribute("Project")?.Value ?? string.Empty;
+
+                                       return new Import(project,
+                                                         element.Attribute("Condition")?.Value.Trim() ?? string.Empty,
+                                                         element.Attribute("Sdk")?.Value ?? string.Empty,
+                                                         ResolveImport(project, directory));
+                                   })
                            .ToImmutableList();
+        }
+
+        /// <summary>Only what needs no evaluation: a plain path, or one starting with the folder of the importing file.</summary>
+        private static FileInfo? ResolveImport(string project,
+                                               DirectoryInfo? directory)
+        {
+            if (directory is null || project.Length == 0)
+            {
+                return null;
+            }
+
+            const string thisFileDirectory = "$(MSBuildThisFileDirectory)";
+
+            var path = project.StartsWith(thisFileDirectory, StringComparison.OrdinalIgnoreCase)
+                           ? project[thisFileDirectory.Length..]
+                           : project;
+
+            if (path.Contains("$(") || path.Contains("$[") || path.Contains('*'))
+            {
+                return null;
+            }
+
+            try
+            {
+                var file = new FileInfo(Path.GetFullPath(Path.Combine(directory.FullName, path.Replace('\\', Path.DirectorySeparatorChar))));
+
+                return file.Exists ? file : null;
+            }
+            catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+                return null;
+            }
         }
 
         private static readonly ImmutableHashSet<string> ItemAttributes =
