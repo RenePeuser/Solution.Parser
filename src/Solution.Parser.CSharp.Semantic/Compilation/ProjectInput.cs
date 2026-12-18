@@ -194,7 +194,7 @@ namespace Solution.Parser.CSharp
                                         string name)
         {
             return document.Descendants()
-                           .Where(e => e.Name.LocalName == name && e.Parent?.Name.LocalName == "PropertyGroup")
+                           .Where(e => e.Name.LocalName == name && e.Parent?.Name.LocalName == MsBuildNames.Element.PropertyGroup)
                            .Select(e => e.Value.Trim())
                            .LastOrDefault(v => v.Length > 0);
         }

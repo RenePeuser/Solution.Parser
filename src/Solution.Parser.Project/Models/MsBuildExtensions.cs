@@ -14,15 +14,6 @@ namespace Solution.Parser.Project
     {
         extension(MsBuildFile)
         {
-            /// <summary>MSBuild imports it before the csproj, from the project folder upwards.</summary>
-            public static string DirectoryBuildProps => "Directory.Build.props";
-
-            /// <summary>MSBuild imports it after the csproj, from the project folder upwards.</summary>
-            public static string DirectoryBuildTargets => "Directory.Build.targets";
-
-            /// <summary>Central package management, from the project folder upwards.</summary>
-            public static string DirectoryPackagesProps => "Directory.Packages.props";
-
             /// <summary>Parses the MSBuild file at <paramref name="path"/>.</summary>
             public static MsBuildFile Parse(string path)
             {
@@ -43,7 +34,7 @@ namespace Solution.Parser.Project
             /// The file MSBuild would pick up for a project in <paramref name="startDirectory"/>: the nearest
             /// <paramref name="fileName"/> in that folder or above, null when there is none.
             /// </summary>
-            /// <param name="fileName">As in <c>MsBuildFile.DirectoryBuildProps</c>.</param>
+            /// <param name="fileName">As in <c>MsBuildNames.File.DirectoryBuildProps</c>.</param>
             /// <param name="startDirectory">The project folder, or the solution folder.</param>
             public static MsBuildFile? Find(string fileName,
                                             DirectoryInfo startDirectory)
@@ -62,15 +53,15 @@ namespace Solution.Parser.Project
 
             public string Path => file.FileInfo.FullName;
 
-            public ImmutableList<MsBuildItem> PackageReferences => file.ItemsOf("PackageReference");
+            public ImmutableList<MsBuildItem> PackageReferences => file.ItemsOf(MsBuildNames.Item.PackageReference);
 
             /// <summary>The <c>PackageVersion</c> items, what a Directory.Packages.props declares.</summary>
-            public ImmutableList<MsBuildItem> PackageVersions => file.ItemsOf("PackageVersion");
+            public ImmutableList<MsBuildItem> PackageVersions => file.ItemsOf(MsBuildNames.Item.PackageVersion);
 
             /// <summary>The <c>ProjectReference</c> items; the <see cref="MsBuildItem"/> identity is the referenced project path as written.</summary>
-            public ImmutableList<MsBuildItem> ProjectReferences => file.ItemsOf("ProjectReference");
+            public ImmutableList<MsBuildItem> ProjectReferences => file.ItemsOf(MsBuildNames.Item.ProjectReference);
 
-            /// <summary>The items of one type, as in <c>ItemsOf("InternalsVisibleTo")</c>.</summary>
+            /// <summary>The items of one type, as in <c>ItemsOf(MsBuildNames.Item.InternalsVisibleTo)</c>.</summary>
             public ImmutableList<MsBuildItem> ItemsOf(string type)
             {
                 Throw.IfNullOrWhiteSpace(type);
@@ -130,10 +121,10 @@ namespace Solution.Parser.Project
             public bool IsConditional => item.Condition.Length > 0;
 
             /// <summary>The <c>Version</c> metadata, the one most rules ask for.</summary>
-            public string? Version => item.MetadataOf("Version");
+            public string? Version => item.MetadataOf(MsBuildNames.Metadata.Version);
 
             /// <summary>The <c>VersionOverride</c> metadata of a <c>PackageReference</c> under central package management.</summary>
-            public string? VersionOverride => item.MetadataOf("VersionOverride");
+            public string? VersionOverride => item.MetadataOf(MsBuildNames.Metadata.VersionOverride);
 
             /// <summary>The value of one metadata, null when the item does not set it.</summary>
             public string? MetadataOf(string name)

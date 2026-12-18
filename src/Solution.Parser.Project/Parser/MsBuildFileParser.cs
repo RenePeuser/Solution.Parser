@@ -21,7 +21,7 @@ namespace Solution.Parser.Project
                                : document.Root.Descendants().Where(element => !IsInTarget(element)).ToImmutableList();
 
             return new MsBuildFile(fileInfo,
-                                   document.Root?.Attribute("Sdk")?.Value ?? string.Empty,
+                                   document.Root?.Attribute(MsBuildNames.Attribute.Sdk)?.Value ?? string.Empty,
                                    PropertiesOf(elements, fileInfo),
                                    ItemsOf(elements, fileInfo),
                                    ImportsOf(elements, fileInfo.Directory));
@@ -30,7 +30,7 @@ namespace Solution.Parser.Project
         private static ImmutableList<MsBuildProperty> PropertiesOf(ImmutableList<XElement> elements,
                                                                    FileInfo file)
         {
-            return elements.Where(element => element.Parent?.Name.LocalName == "PropertyGroup")
+            return elements.Where(element => element.Parent?.Name.LocalName == MsBuildNames.Element.PropertyGroup)
                            .Select(element => new MsBuildProperty(element.Name.LocalName,
                                                                   element.Value.Trim(),
                                                                   ConditionOf(element),
@@ -42,11 +42,11 @@ namespace Solution.Parser.Project
         private static ImmutableList<MsBuildItem> ItemsOf(ImmutableList<XElement> elements,
                                                           FileInfo file)
         {
-            return elements.Where(element => element.Parent?.Name.LocalName == "ItemGroup")
+            return elements.Where(element => element.Parent?.Name.LocalName == MsBuildNames.Element.ItemGroup)
                            .Select(element => new MsBuildItem(element.Name.LocalName,
-                                                              element.Attribute("Include")?.Value,
-                                                              element.Attribute("Update")?.Value,
-                                                              element.Attribute("Remove")?.Value,
+                                                              element.Attribute(MsBuildNames.Attribute.Include)?.Value,
+                                                              element.Attribute(MsBuildNames.Attribute.Update)?.Value,
+                                                              element.Attribute(MsBuildNames.Attribute.Remove)?.Value,
                                                               MetadataOf(element),
                                                               ConditionOf(element),
                                                               LocationOf(element, file.FullName),
@@ -57,14 +57,14 @@ namespace Solution.Parser.Project
         private static ImmutableList<Import> ImportsOf(ImmutableList<XElement> elements,
                                                        DirectoryInfo? directory)
         {
-            return elements.Where(element => element.Name.LocalName == "Import")
+            return elements.Where(element => element.Name.LocalName == MsBuildNames.Element.Import)
                            .Select(element =>
                                    {
-                                       var project = element.Attribute("Project")?.Value ?? string.Empty;
+                                       var project = element.Attribute(MsBuildNames.Attribute.Project)?.Value ?? string.Empty;
 
                                        return new Import(project,
-                                                         element.Attribute("Condition")?.Value.Trim() ?? string.Empty,
-                                                         element.Attribute("Sdk")?.Value ?? string.Empty,
+                                                         element.Attribute(MsBuildNames.Attribute.Condition)?.Value.Trim() ?? string.Empty,
+                                                         element.Attribute(MsBuildNames.Attribute.Sdk)?.Value ?? string.Empty,
                                                          ResolveImport(project, directory));
                                    })
                            .ToImmutableList();
@@ -103,9 +103,9 @@ namespace Solution.Parser.Project
         }
 
         private static readonly ImmutableHashSet<string> ItemAttributes =
-            ImmutableHashSet.Create(StringComparer.OrdinalIgnoreCase, "Include", "Update",
-                                    "Remove", "Exclude", "Condition",
-                                    "Label");
+            ImmutableHashSet.Create(StringComparer.OrdinalIgnoreCase, MsBuildNames.Attribute.Include, MsBuildNames.Attribute.Update,
+                                    MsBuildNames.Attribute.Remove, MsBuildNames.Attribute.Exclude, MsBuildNames.Attribute.Condition,
+                                    MsBuildNames.Attribute.Label);
 
         /// <summary>Metadata as attribute or child element; the last one of a name wins, names compare in any casing.</summary>
         private static ImmutableDictionary<string, string> MetadataOf(XElement element)
@@ -121,7 +121,7 @@ namespace Solution.Parser.Project
 
         private static bool IsInTarget(XElement element)
         {
-            return element.Ancestors().Any(ancestor => ancestor.Name.LocalName == "Target");
+            return element.Ancestors().Any(ancestor => ancestor.Name.LocalName == MsBuildNames.Element.Target);
         }
 
         /// <summary>The conditions an element depends on, its own and those of every ancestor, joined with 'and'.</summary>
@@ -131,7 +131,7 @@ namespace Solution.Parser.Project
                                     .TakeWhile(ancestor => ancestor.Parent is not null)
 
                                     // An Otherwise has no condition of its own, it applies when no When does
-                                    .Select(ancestor => ancestor.Name.LocalName == "Otherwise" ? "otherwise" : ancestor.Attribute("Condition")?.Value.Trim())
+                                    .Select(ancestor => ancestor.Name.LocalName == MsBuildNames.Element.Otherwise ? "otherwise" : ancestor.Attribute(MsBuildNames.Attribute.Condition)?.Value.Trim())
                                     .Where(condition => !string.IsNullOrEmpty(condition))
                                     .Reverse()
                                     .ToList();

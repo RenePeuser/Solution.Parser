@@ -19,7 +19,7 @@ namespace Solution.Parser.Project
         internal static ProjectFile Parse(FileInfo projectFileInfo,
                                           XDocument document)
         {
-            var projectReferences = GetReferences(document, ParserHelper.ProjectReference, ProjectReferenceParser.Parse);
+            var projectReferences = GetReferences(document, MsBuildNames.Item.ProjectReference, ProjectReferenceParser.Parse);
 
             var guid = Guid.Empty;
 
@@ -32,16 +32,16 @@ namespace Solution.Parser.Project
             var contentItems = ImmutableList<ProjectContentItem>.Empty;
             var assemblyReferences = ImmutableList<AssemblyReference>.Empty;
 
-            var assemblyName = document.ElementBy(ParserHelper.AssemblyName)?.ValueOrDefault() ?? Path.GetFileNameWithoutExtension(projectFileInfo.Name);
+            var assemblyName = document.ElementBy(MsBuildNames.Property.AssemblyName)?.ValueOrDefault() ?? Path.GetFileNameWithoutExtension(projectFileInfo.Name);
 
             var imports = GetAllImports(document);
-            var targetFrameworkVersion = document.ElementBy(ParserHelper.TargetFrameworkNewFormat)?.ValueOrDefault();
-            var targetFrameworkVersions = document.ElementBy(ParserHelper.TargetFrameworksNewFormat)?.ValueOrDefault()?.Split(';').ToImmutableList() ?? ImmutableList<string>.Empty;
+            var targetFrameworkVersion = document.ElementBy(MsBuildNames.Property.TargetFramework)?.ValueOrDefault();
+            var targetFrameworkVersions = document.ElementBy(MsBuildNames.Property.TargetFrameworks)?.ValueOrDefault()?.Split(';').ToImmutableList() ?? ImmutableList<string>.Empty;
 
             var targetVersions = targetFrameworkVersion.IsNotNull() ? targetFrameworkVersion.ToIList().ToImmutableList() : targetFrameworkVersions;
 
             var buildRoot = document.ElementBy(ParserHelper.BuildRoot)?.ValueOrDefault() ?? string.Empty;
-            var documentationFile = document.ElementBy(ParserHelper.DocumentationFile)?.ValueOrDefault() ?? string.Empty;
+            var documentationFile = document.ElementBy(MsBuildNames.Property.DocumentationFile)?.ValueOrDefault() ?? string.Empty;
 
             return new ProjectFile(guid, document, projectFileInfo,
                                    assemblyName, assemblyReferences,
@@ -64,7 +64,7 @@ namespace Solution.Parser.Project
         private static IEnumerable<ProjectType> AnalyzeProjectTypes(XDocument document,
                                                                     ImmutableList<PackageReference> packageReferences)
         {
-            var isTestProject = document.ElementBy(ParserHelper.IsTestProject)?.ValueOrDefault() ?? string.Empty;
+            var isTestProject = document.ElementBy(MsBuildNames.Property.IsTestProject)?.ValueOrDefault() ?? string.Empty;
 
             if (isTestProject.Contains("true", StringComparison.OrdinalIgnoreCase))
             {
@@ -80,9 +80,9 @@ namespace Solution.Parser.Project
 
         private static ImmutableList<Import> GetAllImports(XDocument document)
         {
-            var result = document.ElementsBy(ParserHelper.Import);
+            var result = document.ElementsBy(MsBuildNames.Element.Import);
 
-            var imports = result.Select(item => new Import(item.AttributeBy(ParserHelper.Project)?.ValueOrDefault() ?? string.Empty))
+            var imports = result.Select(item => new Import(item.AttributeBy(MsBuildNames.Attribute.Project)?.ValueOrDefault() ?? string.Empty))
                                 .ToImmutableList();
 
             return imports;
@@ -126,7 +126,7 @@ namespace Solution.Parser.Project
 
         private static ImmutableList<PackageReference> GetPackageReferencesFrom(XDocument document)
         {
-            var packageReferences = document.ElementsBy("PackageReference");
+            var packageReferences = document.ElementsBy(MsBuildNames.Item.PackageReference);
 
             if (packageReferences.IsEmpty())
             {
@@ -135,9 +135,9 @@ namespace Solution.Parser.Project
 
             return packageReferences.Select(p =>
                                             {
-                                                var include = p.AttributeBy("Include")?.Value is null ? p.AttributeBy("Update")?.Value : p.AttributeBy("Include")?.Value;
-                                                var versionAttribute = p.AttributeBy("Version");
-                                                var version = versionAttribute?.Value ?? p.ElementBy("Version")?.Value;
+                                                var include = p.AttributeBy(MsBuildNames.Attribute.Include)?.Value is null ? p.AttributeBy(MsBuildNames.Attribute.Update)?.Value : p.AttributeBy(MsBuildNames.Attribute.Include)?.Value;
+                                                var versionAttribute = p.AttributeBy(MsBuildNames.Metadata.Version);
+                                                var version = versionAttribute?.Value ?? p.ElementBy(MsBuildNames.Metadata.Version)?.Value;
 
                                                 return new PackageReference(include ?? string.Empty, version ?? string.Empty);
                                             }).ToImmutableList();

@@ -12,7 +12,7 @@ namespace Solution.Parser.Sln
 {
     internal static class SolutionFileParser
     {
-        private const string PROJECT_FILE_EXTENSION = ".csproj";
+        private const string PROJECT_FILE_EXTENSION = MsBuildNames.File.CSharpProjectExtension;
 
         internal static SolutionFile Parse(FileInfo solutionFileInfo)
         {

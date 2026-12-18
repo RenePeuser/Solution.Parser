@@ -39,13 +39,13 @@ namespace Solution.Parser.Sln
         /// the one a project next to the solution gets. A project can still have a nearer one of its own,
         /// see <see cref="ProjectFile.DirectoryBuildProps"/>. Read once, shared with every project.
         /// </summary>
-        public MsBuildFile? DirectoryBuildProps => MsBuildFile.Find(MsBuildFile.DirectoryBuildProps, Directory);
+        public MsBuildFile? DirectoryBuildProps => MsBuildFile.Find(MsBuildNames.File.DirectoryBuildProps, Directory);
 
         /// <summary>The Directory.Build.targets that applies at the solution folder, nearest from there upwards.</summary>
-        public MsBuildFile? DirectoryBuildTargets => MsBuildFile.Find(MsBuildFile.DirectoryBuildTargets, Directory);
+        public MsBuildFile? DirectoryBuildTargets => MsBuildFile.Find(MsBuildNames.File.DirectoryBuildTargets, Directory);
 
         /// <summary>The Directory.Packages.props of central package management, nearest from the solution folder upwards.</summary>
-        public MsBuildFile? DirectoryPackagesProps => MsBuildFile.Find(MsBuildFile.DirectoryPackagesProps, Directory);
+        public MsBuildFile? DirectoryPackagesProps => MsBuildFile.Find(MsBuildNames.File.DirectoryPackagesProps, Directory);
 
         /// <summary>Every Directory.Build.props, .targets and Directory.Packages.props any project of the solution gets, each once.</summary>
         public ImmutableList<MsBuildFile> DirectoryBuildFiles => Projects.SelectMany(project => project.MsBuildFiles.Where(file => file != project.MsBuildFile)

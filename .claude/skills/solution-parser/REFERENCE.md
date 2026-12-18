@@ -35,18 +35,37 @@ solution.GlobalJson / EditorConfig / NuGetConfig   // FileInfo, nearest upwards
 project.DirectoryBuildProps / DirectoryBuildTargets / DirectoryPackagesProps   // the one MSBuild imports for this project
 project.MsBuildFile                            // the csproj with properties and items
 project.MsBuildFiles                           // targets, csproj, props: the one that wins first
-project.Property("IsPackable")                 // value the project ends up with, plus DeclaredIn
-project.IsTrue("IsPackable")
-project.DeclarationsOf("Nullable")             // every unconditional declaration, winning one first
+project.Property(MsBuildNames.Property.IsPackable)                 // value the project ends up with, plus DeclaredIn
+project.IsTrue(MsBuildNames.Property.IsPackable)
+project.DeclarationsOf(MsBuildNames.Property.Nullable)             // every unconditional declaration, winning one first
 project.PackageVersionOf("Serilog")            // VersionOverride, Version, else Directory.Packages.props
 project.Files("appsettings*.json")             // by name, build output excluded
 
 file.Properties / Items                        // every declaration with Condition, IsConditional, Location
-file.Property("Nullable")                      // last unconditional one in this file
-file.PackageReferences / PackageVersions / ProjectReferences / ItemsOf("InternalsVisibleTo")
-file.Property("TargetFrameworks").Values       // a `;` separated value as a list
+file.Property(MsBuildNames.Property.Nullable)                      // last unconditional one in this file
+file.PackageReferences / PackageVersions / ProjectReferences / ItemsOf(MsBuildNames.Item.InternalsVisibleTo)
+file.Property(MsBuildNames.Property.TargetFrameworks).Values       // a `;` separated value as a list
 file.Imports                                   // Project, Condition, Sdk, ResolvedFile (null when it needs evaluation)
 file.ImportedFiles                             // the resolved imports, read as MsBuildFile
+```
+
+### Names as constants
+
+Never write the MSBuild names as strings in a rule: `MsBuildNames` has them as `const`, grouped like
+`MediaTypeNames.Application.Json`. Every member still takes a plain string for a name not listed.
+
+```csharp
+MsBuildNames.File.DirectoryBuildProps / DirectoryBuildTargets / DirectoryPackagesProps / GlobalJson / NuGetConfig / EditorConfig
+MsBuildNames.Element.PropertyGroup / ItemGroup / Import / Target ...
+MsBuildNames.Attribute.Include / Update / Remove / Condition / Sdk ...
+MsBuildNames.Item.PackageReference / PackageVersion / ProjectReference / Compile / InternalsVisibleTo ...
+MsBuildNames.Property.TargetFramework / Nullable / ImplicitUsings / IsPackable / ManagePackageVersionsCentrally ...
+MsBuildNames.Metadata.Version / VersionOverride / HintPath / Private ...
+
+MsBuildFile.Find(MsBuildNames.File.DirectoryBuildProps, directory)
+project.Property(MsBuildNames.Property.Nullable)
+file.ItemsOf(MsBuildNames.Item.PackageReference)
+item.MetadataOf(MsBuildNames.Metadata.Version)
 ```
 
 A Directory.Build file that imports the one above (`GetPathOfFileAbove`) brings it along, as MSBuild does.

@@ -85,7 +85,7 @@ The solution has to be restored, which it is whenever its tests run; symbols are
 | Everything with a body | `trees.MembersWithBody`, then `.Invocations`, `.LocalVariables`, `.AllExpressions` |
 | Statements | `method.TryStatements / IfStatements / Loops / SwitchStatements / Returns / Throws` |
 | Calls | `trees.Invocations`, `.Named("X")`, `call.Target`, `call.Arguments`, `call.NamedArgument("x")` |
-| csproj, props, targets | `project.Property("X")`, `project.MsBuildFile`, `solution.DirectoryBuildProps`, `solution.DirectoryPackagesProps` |
+| csproj, props, targets | `project.Property(MsBuildNames.Property.X)`, names as constants in `MsBuildNames` (never strings), `project.MsBuildFile`, `solution.DirectoryBuildProps`, `solution.DirectoryPackagesProps` |
 | XAML | `XamlSyntaxTree.Parse(path)`, `tree.AllBindings()`, `tree.AllStyles()`, `tree.FindByName("X")` |
 | Bound methods, parameters, packages | `SolutionFile.Find(name, ParseMode.WithSymbols)` |
 
