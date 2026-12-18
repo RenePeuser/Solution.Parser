@@ -79,19 +79,27 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary>
-        /// The arguments of a call without the parentheses, <c>x, token</c> in <c>Go(x, token)</c>; an empty
-        /// span right after the <c>(</c> when there are none.
+        /// The arguments of a call or an attribute without the parentheses, <c>x, token</c> in <c>Go(x, token)</c>;
+        /// an empty span right after the <c>(</c> when there are none, or after the name of an attribute without any.
         /// </summary>
         private static TextSpan ArgumentsOf(SyntaxNode node)
         {
-            if (node is not InvocationExpressionSyntax { ArgumentList: var list })
+            return node switch
             {
-                return default;
-            }
+                InvocationExpressionSyntax { ArgumentList: var list } => Between(list.OpenParenToken, list.Arguments),
+                AttributeSyntax { ArgumentList: { } list } => Between(list.OpenParenToken, list.Arguments),
+                AttributeSyntax attribute => new TextSpan(attribute.Name.Span.End, 0),
+                _ => default
+            };
+        }
 
-            return list.Arguments.Count == 0
-                       ? new TextSpan(list.OpenParenToken.Span.End, 0)
-                       : TextSpan.FromBounds(list.Arguments[0].SpanStart, list.Arguments[^1].Span.End);
+        private static TextSpan Between<TArgument>(SyntaxToken openParen,
+                                                   SeparatedSyntaxList<TArgument> arguments)
+            where TArgument : SyntaxNode
+        {
+            return arguments.Count == 0
+                       ? new TextSpan(openParen.Span.End, 0)
+                       : TextSpan.FromBounds(arguments[0].SpanStart, arguments[^1].Span.End);
         }
 
         /// <summary>The first token after the attributes: a modifier, the keyword or the type.</summary>

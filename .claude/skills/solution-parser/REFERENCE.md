@@ -170,6 +170,7 @@ expression.Is<DateTime>() / Type              // the type of the value, any expr
 expression.ValueExpression.TypeReference       // Foo in typeof(Foo)
 literal.HasHoles / TextWithHoles()             // "v{}/users" for $"v{version}/users"
 attribute.PositionalExpressions / NamedArguments[i].ValueExpression / TypeReference
+attribute.ArgumentList                         // "1, 63, ErrorMessage = \"x\"" as written, a CodePart; $"[MaxCount({attribute.ArgumentList})]"
 
 pattern.Kind                                   // Constant, Type, Declaration, Relational, Not, And, Or, Recursive, List ...
 pattern.IsNull / IsNotNull / Properties / Positional   // Properties[0].Name "Customer.Age", .Pattern.Operator ">="

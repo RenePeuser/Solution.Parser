@@ -12,6 +12,19 @@ namespace Solution.Parser.CSharp
         /// <summary>Every argument as written, positional and named alike, in source order.</summary>
         public ImmutableList<string> Arguments { get; init; } = ImmutableList<string>.Empty;
 
+        /// <summary>
+        /// The arguments as written, without the parentheses and with their own location: <c>1, 63, ErrorMessage = "x"</c>
+        /// in <c>[Length(1, 63, ErrorMessage = "x")]</c>, empty for <c>[Required]</c>. A fix that swaps the attribute
+        /// passes them on unchanged.
+        /// </summary>
+        /// <example><c>ShouldBe = $"[MaxCount({attribute.ArgumentList})]"</c></example>
+        public CodePart ArgumentList => Spans?.Arguments(FilePath) ?? new CodePart
+        {
+            SourceCode = string.Join(", ", Arguments),
+            FilePath = FilePath,
+            Location = Location
+        };
+
         /// <summary>The arguments given by position, without a <c>Name =</c> or <c>Name:</c> prefix.</summary>
         public ImmutableList<string> PositionalArguments { get; init; } = ImmutableList<string>.Empty;
 

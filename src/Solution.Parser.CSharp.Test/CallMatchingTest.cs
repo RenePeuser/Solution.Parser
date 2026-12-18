@@ -99,6 +99,37 @@ namespace Solution.Parser.CSharp.Test
         }
 
         [TestMethod]
+        public void An_Attribute_Passes_Its_Arguments_On_As_Written()
+        {
+            var tree = ParseCode("""
+                                 public class Order
+                                 {
+                                     [Length(1, 63, ErrorMessage = "too long")]
+                                     [Required]
+                                     [Obsolete()]
+                                     public string Name { get; init; }
+                                 }
+                                 """);
+
+            var attributes = tree.Properties.Single().Attributes;
+
+            Assert.That.AreEqual("[MaxCount(1, 63, ErrorMessage = \"too long\")]",
+                                 $"[MaxCount({attributes[0].ArgumentList})]",
+                                 because: "a fix that swaps the attribute passes positional and named arguments on unchanged",
+                                 fix: "Check Attribute.ArgumentList and DeclarationSpans.ArgumentsOf");
+
+            Assert.That.AreEqual(attributes[0].Location.StartLine,
+                                 attributes[0].ArgumentList.Location.StartLine,
+                                 because: "the argument list has its own location, on the line of the attribute",
+                                 fix: "Check DeclarationSpans.ArgumentsOf for an attribute");
+
+            Assert.That.AreEqual(["", ""],
+                                 attributes.Skip(1).Select(attribute => attribute.ArgumentList.SourceCode),
+                                 because: "an attribute without parentheses and one with empty parentheses both have no arguments",
+                                 fix: "Check DeclarationSpans.ArgumentsOf without an argument list");
+        }
+
+        [TestMethod]
         public void Every_Member_With_A_Body_Says_Whether_It_Is_Async_Or_Returns_A_Task()
         {
             var synchronous = Tree.MembersWithBody.Where(member => !member.IsAsync && !member.ReturnsTask).Select(member => member.Name);
