@@ -438,4 +438,4 @@ $RECYCLE.BIN/
 
 # graft index (local code search, not part of the repo)
 .ignore
-graft/
+/graft/
