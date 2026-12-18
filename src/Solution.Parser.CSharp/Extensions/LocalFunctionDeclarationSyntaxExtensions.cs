@@ -28,7 +28,7 @@ namespace Solution.Parser.CSharp
                 Attributes = localFunctionSyntax.AttributeLists.ToAttributes(filePath),
                 Documentation = localFunctionSyntax.ToDocumentation(),
                 Body = body.Text,
-                StatementTexts = body.Statements,
+                StatementsAsText = body.StatementsAsText,
                 LineStatements = body.LineStatements,
 
                 // A nested local function is reported once, by the enclosing member.

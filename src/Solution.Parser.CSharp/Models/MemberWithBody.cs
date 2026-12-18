@@ -19,14 +19,14 @@ namespace Solution.Parser.CSharp
         /// The statements of the body as text, one entry per statement, nested blocks kept intact. The typed
         /// statements are <see cref="BodyStatements"/>.
         /// </summary>
-        public ImmutableList<string> StatementTexts { get; init; } = ImmutableList<string>.Empty;
+        public ImmutableList<string> StatementsAsText { get; init; } = ImmutableList<string>.Empty;
 
         /// <summary>The statements as text; the name suggests the typed ones, which are <see cref="BodyStatements"/>.</summary>
-        [Obsolete("Use StatementTexts for the text, or BodyStatements for the typed statements.")]
+        [Obsolete("Use StatementsAsText for the text, or BodyStatements for the typed statements.")]
         public ImmutableList<string> Statements
         {
-            get => StatementTexts;
-            init => StatementTexts = value;
+            get => StatementsAsText;
+            init => StatementsAsText = value;
         }
 
         /// <summary>The non blank source lines of the body.</summary>

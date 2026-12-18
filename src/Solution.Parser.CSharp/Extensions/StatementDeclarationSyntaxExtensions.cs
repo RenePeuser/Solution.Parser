@@ -33,7 +33,7 @@ namespace Solution.Parser.CSharp
                 Modifiers = modifiers,
                 Accessibility = Accessibility.Private,
                 Body = text,
-                StatementTexts = statements.Select(s => s.ToSourceCode()).ToImmutableList(),
+                StatementsAsText = statements.Select(s => s.ToSourceCode()).ToImmutableList(),
                 LineStatements = text.Split(['\r', '\n'], System.StringSplitOptions.RemoveEmptyEntries).Where(line => !string.IsNullOrWhiteSpace(line)).ToImmutableList(),
                 LocalFunctions = body.LocalFunctions,
                 Invocations = body.Invocations,

@@ -13,7 +13,7 @@ namespace Solution.Parser.CSharp
     /// constructor, an operator and a finalizer all report their body the same way.
     /// </summary>
     internal readonly record struct MemberBody(string Text,
-                                               ImmutableList<string> Statements,
+                                               ImmutableList<string> StatementsAsText,
                                                ImmutableList<string> LineStatements,
                                                ImmutableList<LocalFunction> LocalFunctions,
                                                ImmutableList<Invocation> Invocations,
