@@ -37,6 +37,31 @@ namespace Solution.Parser.CSharp.Semantic.Test
         }
 
         [TestMethod]
+        public void A_Tree_Knows_The_Project_It_Belongs_To()
+        {
+            var solution = SolutionFile.Parse(SolutionPath, ParseMode.SyntaxOnly);
+
+            var wrong = (from tree in solution.ProductionTrees.Concat(solution.UnitTestTrees)
+                         let project = tree.Project
+                         where project is null || !tree.FileName.StartsWith(Path.GetDirectoryName(project.Path)! + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                         select $"{tree.FileName} -> {project?.Name ?? "null"}").ToList();
+
+            Assert.That.HasCount(0,
+                                 wrong,
+                                 because: "every file of a solution belongs to the project whose folder holds it:" + Environment.NewLine + string.Join(Environment.NewLine, wrong),
+                                 fix: "Check CodeBase.ProjectOf and the trees it registers in TreesOf");
+
+            Assert.That.AreEqual("Solution.Parser.CSharp",
+                                 solution.ProductionTrees.First(t => t.FileName.EndsWith("Invocation.cs", StringComparison.Ordinal)).Project?.Name,
+                                 because: "a rule asks the project by name instead of cutting it out of the path",
+                                 fix: "Check SyntaxTreeProject.Project");
+
+            Assert.That.IsNull(CSharpSyntaxTree.Parse(solution.ProductionTrees[0].FileName).Project,
+                               because: "a file parsed on its own belongs to no project the parser knows",
+                               fix: "Only answer for trees a code base handed out");
+        }
+
+        [TestMethod]
         public void Production_And_Unit_Test_Trees_Are_Apart()
         {
             var solution = SolutionFile.Parse(SolutionPath, ParseMode.SyntaxOnly);

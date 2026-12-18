@@ -27,15 +27,22 @@ namespace Solution.Parser.CSharp
     /// </remarks>
     public sealed class CodeBase
     {
+        /// <summary>The code base each handed out tree belongs to, so a tree can answer which project it is in.</summary>
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<CSharpSyntaxTree, CodeBase> TreeOwners = new();
+
         private readonly System.Collections.Concurrent.ConcurrentDictionary<string, ImmutableList<CSharpSyntaxTree>> _projectTrees = new(Workspace.PathComparer);
+
+        private readonly ImmutableList<ProjectFile> _projectFiles;
 
         private CodeBase(Workspace workspace,
                          SolutionFile? solution,
-                         bool hasSymbols)
+                         bool hasSymbols,
+                         ImmutableList<ProjectFile> projectFiles)
         {
             Workspace = workspace;
             Solution = solution;
             HasSymbols = hasSymbols;
+            _projectFiles = projectFiles;
         }
 
         /// <summary>The parsed solution, null for a single project or code given with <see cref="FromSources"/>.</summary>
@@ -63,7 +70,7 @@ namespace Solution.Parser.CSharp
 
             var projects = solution.Projects.Select(ProjectInput.From).ToImmutableList();
 
-            return new CodeBase(new Workspace(projects, ImmutableDictionary<string, string>.Empty), solution, hasSymbols: false);
+            return new CodeBase(new Workspace(projects, ImmutableDictionary<string, string>.Empty), solution, hasSymbols: false, solution.Projects);
         }
 
         /// <summary>One project on its own, for a project that was not parsed as part of a solution.</summary>
@@ -71,7 +78,7 @@ namespace Solution.Parser.CSharp
         {
             Throw.IfNull(project);
 
-            return new CodeBase(new Workspace(ImmutableList.Create(ProjectInput.From(project)), ImmutableDictionary<string, string>.Empty), solution: null, hasSymbols: false);
+            return new CodeBase(new Workspace(ImmutableList.Create(ProjectInput.From(project)), ImmutableDictionary<string, string>.Empty), solution: null, hasSymbols: false, [project]);
         }
 
         /// <summary>
@@ -90,7 +97,7 @@ namespace Solution.Parser.CSharp
             var files = sources.ToImmutableDictionary(s => s.FileName, s => s.Code, Workspace.PathComparer);
             var project = ProjectInput.InMemory("InMemory", files.Keys.ToImmutableList(), ImmutableList<string>.Empty);
 
-            return new CodeBase(new Workspace(ImmutableList.Create(project), files), solution: null, hasSymbols: false);
+            return new CodeBase(new Workspace(ImmutableList.Create(project), files), solution: null, hasSymbols: false, ImmutableList<ProjectFile>.Empty);
         }
 
         /// <summary>
@@ -117,7 +124,7 @@ namespace Solution.Parser.CSharp
 
             Workspace.EnableSymbols();
 
-            return new CodeBase(Workspace, Solution, hasSymbols: true);
+            return new CodeBase(Workspace, Solution, hasSymbols: true, _projectFiles);
         }
 
         internal ImmutableList<CSharpSyntaxTree> Trees(ProjectFile project)
@@ -187,7 +194,43 @@ namespace Solution.Parser.CSharp
 
         private ImmutableList<CSharpSyntaxTree> TreesOf(System.Collections.Generic.IEnumerable<ProjectInput> projects)
         {
-            return Workspace.Models(projects.SelectMany(p => p.SourceFiles).Distinct(Workspace.PathComparer));
+            var trees = Workspace.Models(projects.SelectMany(p => p.SourceFiles).Distinct(Workspace.PathComparer));
+
+            foreach (var tree in trees)
+            {
+                TreeOwners.AddOrUpdate(tree, this);
+            }
+
+            return trees;
+        }
+
+        /// <summary>The project a tree handed out by a code base belongs to, see <see cref="SyntaxTreeProject"/>.</summary>
+        internal static ProjectFile? ProjectOf(CSharpSyntaxTree tree)
+        {
+            return TreeOwners.TryGetValue(tree, out var code) && code.ProjectsByFile.TryGetValue(tree.FileName, out var project) ? project : null;
+        }
+
+        /// <summary>Each source file with the project that holds it; a file linked into two projects goes with the first.</summary>
+        private ImmutableDictionary<string, ProjectFile> ProjectsByFile => field ??= IndexProjectsByFile();
+
+        private ImmutableDictionary<string, ProjectFile> IndexProjectsByFile()
+        {
+            var byFile = ImmutableDictionary.CreateBuilder<string, ProjectFile>(Workspace.PathComparer);
+
+            foreach (var project in _projectFiles)
+            {
+                var input = Workspace.Projects.FirstOrDefault(p => Workspace.PathComparer.Equals(p.Key, project.Path));
+
+                foreach (var file in input?.SourceFiles ?? [])
+                {
+                    if (!byFile.ContainsKey(file))
+                    {
+                        byFile.Add(file, project);
+                    }
+                }
+            }
+
+            return byFile.ToImmutable();
         }
 
         private static ParseDiagnostic ToParseDiagnostic(Diagnostic diagnostic)

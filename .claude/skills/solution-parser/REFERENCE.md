@@ -157,6 +157,7 @@ call.Name / Target / Arguments / NamedArgument("x") / Receiver / ReceiverName / 
 call.Calls<Thread>(nameof(Thread.Sleep))       // Thread., System.Threading.Thread. and global:: alike; no names: any method
 call.ArgumentList                              // "x, cancellationToken: token" as written, a CodePart; $"{call.ArgumentList}" writes the code
 access.Is<DateTime>(nameof(DateTime.Now))      // a member read on the type, matched like Calls
+tree.Project                                   // the ProjectFile the file belongs to (Semantic package): tree.Project?.Name, .IsTrue(...)
 tree.Invocations.Named("AssertPostAsync")      // Named works on any declaration list
 
 expression.Kind                                // ExpressionKind: StringLiteral, NullLiteral, InterpolatedString, Assignment, Throw, ...
