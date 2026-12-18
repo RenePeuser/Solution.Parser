@@ -171,14 +171,7 @@ namespace Solution.Parser.CSharp
         {
             Argument.Check.Throw.IfNullOrWhiteSpace(typeName);
 
-            if (Kind is not (ExpressionKind.Identifier or ExpressionKind.MemberAccess) || IsConditional)
-            {
-                return false;
-            }
-
-            var written = SourceCode.Replace("global::", string.Empty, System.StringComparison.Ordinal).Trim();
-
-            return written.Length > 0 && TypeReference.Parse(written).Is(typeName);
+            return Kind is ExpressionKind.Identifier or ExpressionKind.MemberAccess && !IsConditional && TypeNames.Name(SourceCode, typeName);
         }
 
         /// <summary>

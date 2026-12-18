@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 
 namespace Solution.Parser.CSharp
@@ -41,6 +41,24 @@ namespace Solution.Parser.CSharp
 
         /// <summary>True for an access through <c>?.</c>.</summary>
         public bool IsConditional { get; init; }
+
+        /// <summary>
+        /// True when this is a member of <typeparamref name="T"/> read on the type itself, as <c>DateTime.Now</c>,
+        /// <c>System.DateTime.Now</c> or <c>global::System.DateTime.Now</c> for
+        /// <c>access.Is&lt;DateTime&gt;(nameof(DateTime.Now), nameof(DateTime.UtcNow))</c>. Without names any member of the type counts.
+        /// </summary>
+        /// <remarks>Goes by what is written, matching like <see cref="Expression.NamesType{T}"/>: a member read on a variable of the type needs symbols.</remarks>
+        public bool Is<T>(params string[] names)
+        {
+            return Is(ClrTypeName.Of<T>(), names);
+        }
+
+        /// <summary><see cref="Is{T}"/> by type name, as in <c>Is("DateTime", "Now")</c>; a namespace only has to agree when both sides write one.</summary>
+        public bool Is(string typeName,
+                       params string[] names)
+        {
+            return (names.Length == 0 || Array.IndexOf(names, Name) >= 0) && TypeNames.Name(Target, typeName);
+        }
 
         /// <summary>
         /// Equal by what the access says, not by how far its text was cut out yet; the generated

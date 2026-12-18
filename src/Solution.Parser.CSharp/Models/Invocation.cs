@@ -44,6 +44,40 @@ namespace Solution.Parser.CSharp
         };
 
         /// <summary>
+        /// The arguments as written, without the parentheses and with their own location: <c>x, cancellationToken: token</c>
+        /// in <c>Go(x, cancellationToken: token)</c>, empty for <c>Go()</c>. Names, <c>ref</c>, <c>out</c> and line
+        /// breaks stay as written, so a fix can pass them on unchanged.
+        /// </summary>
+        /// <example><c>ShouldBe = $"await Task.Delay({call.ArgumentList}, cancellationToken)"</c></example>
+        public CodePart ArgumentList => Spans?.Arguments(FilePath) ?? new CodePart
+        {
+            SourceCode = string.Join(", ", Arguments.Select(a => a.Expression)),
+            FilePath = FilePath,
+            Location = Location
+        };
+
+        /// <summary>
+        /// True when this is a call of a method of <typeparamref name="T"/> made on the type itself, as
+        /// <c>Thread.Sleep(100)</c>, <c>System.Threading.Thread.Sleep(100)</c> or <c>global::System.Threading.Thread.Sleep(100)</c>
+        /// for <c>call.Calls&lt;Thread&gt;(nameof(Thread.Sleep))</c>. Without names any method of the type counts.
+        /// </summary>
+        /// <remarks>
+        /// Goes by what is written, matching like <see cref="Expression.NamesType{T}"/>: a call on a variable of
+        /// the type, <c>thread.Join()</c>, or a call through <c>using static</c> needs symbols.
+        /// </remarks>
+        public bool Calls<T>(params string[] names)
+        {
+            return Calls(ClrTypeName.Of<T>(), names);
+        }
+
+        /// <summary><see cref="Calls{T}"/> by type name, as in <c>Calls("Thread", "Sleep")</c>; a namespace only has to agree when both sides write one.</summary>
+        public bool Calls(string typeName,
+                          params string[] names)
+        {
+            return (names.Length == 0 || names.Contains(Name, StringComparer.Ordinal)) && TypeNames.Name(Target, typeName);
+        }
+
+        /// <summary>
         /// The name the call is made on, without <c>this.</c>, <c>!</c> or <c>?</c>: <c>client</c> for
         /// <c>client.GetAsync()</c>, <c>this._client!.GetAsync()</c> or <c>_factory.client?.GetAsync()</c>.
         /// Null when the call is made on no name: a plain <c>Go()</c>, a call result, an expression in parentheses.

@@ -109,8 +109,9 @@ declaration.Attributes / HasAttribute("Obsolete") / Attribute("Obsolete") / HasA
 declaration.TypeParameters                     // with constraints
 declaration.Header                             // public sealed class Foo<T>: a CodePart with SourceCode and Location
 method.Identifier                              // the name alone, a CodePart
-method.IsAsync / IsExtension / IsInExtensionBlock / ExtensionReceiver / ReturnsTask
-method.Parameters / ReturnType / ReturnParameter
+method.IsAsync / IsExtension / IsInExtensionBlock / ExtensionReceiver
+member.ReturnType / ReturnsTask / ReturnsVoid  // on every member with a body; TypeReference.None for constructors and accessors
+method.Parameters / ReturnParameter
 property.IsPositional                          // a positional record parameter, listed in Properties too
 property.Accessors.Get / Set                   // bodies like a method: Invocations, AllStatements, Throws
 field.IsReadOnly / InitializerExpression / parameter.IsOut / TypeReference
@@ -153,6 +154,9 @@ variable.IsUsing / IsAwaitUsing / IsConst / IsVar / Initializer / Invocations
 
 ```csharp
 call.Name / Target / Arguments / NamedArgument("x") / Receiver / ReceiverName / Segment / TypeArgumentTypes
+call.Calls<Thread>(nameof(Thread.Sleep))       // Thread., System.Threading.Thread. and global:: alike; no names: any method
+call.ArgumentList                              // "x, cancellationToken: token" as written, a CodePart; $"{call.ArgumentList}" writes the code
+access.Is<DateTime>(nameof(DateTime.Now))      // a member read on the type, matched like Calls
 tree.Invocations.Named("AssertPostAsync")      // Named works on any declaration list
 
 expression.Kind                                // ExpressionKind: StringLiteral, NullLiteral, InterpolatedString, Assignment, Throw, ...
@@ -235,8 +239,15 @@ and arguments. A value is markup only if it starts with an unescaped `{` followe
 // Inject the clock: DateTime.Now cannot be tested
 from member in trees.MembersWithBody
 from access in member.MemberAccesses
-where access.Target == "DateTime" && access.Name is "Now" or "UtcNow" or "Today"
+where access.Is<DateTime>(nameof(DateTime.Now), nameof(DateTime.UtcNow), nameof(DateTime.Today))
 select $"{access.Location}: inject TimeProvider instead of {access.SourceCode}";
+
+// Thread.Sleep blocks a thread; await Task.Delay in members that are not async yet
+from member in trees.MembersWithBody
+where !member.IsAsync && !member.ReturnsTask
+from call in member.Invocations
+where call.Calls<Thread>(nameof(Thread.Sleep))
+select $"{call.Location}: await Task.Delay({call.ArgumentList}, cancellationToken) instead";
 
 // No async void, event handlers aside
 from method in trees.Methods

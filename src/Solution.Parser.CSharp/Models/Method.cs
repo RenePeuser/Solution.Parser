@@ -9,8 +9,6 @@ namespace Solution.Parser.CSharp
     {
         public required string ReturnParameter { get; init; }
 
-        /// <summary>The return type taken apart, see <see cref="TypeReference"/>; <see cref="ReturnParameter"/> is the same as text.</summary>
-        public TypeReference ReturnType { get; init; } = TypeReference.None;
 
         public ImmutableList<TypeParameter> TypeParameters { get; init; } = ImmutableList<TypeParameter>.Empty;
 
@@ -50,15 +48,6 @@ namespace Solution.Parser.CSharp
 
         /// <summary>A <c>readonly</c> member of a struct, which promises not to change the instance.</summary>
         public bool IsReadOnly => Modifiers.Contains(Modifier.ReadOnly);
-
-        /// <summary>Returns <c>void</c>; shortcut for <c>ReturnType.IsVoid</c>.</summary>
-        public bool ReturnsVoid => ReturnType.IsVoid;
-
-        /// <summary>
-        /// Returns something awaitable: <c>Task</c>, <c>Task&lt;T&gt;</c>, <c>ValueTask</c> or <c>ValueTask&lt;T&gt;</c>;
-        /// shortcut for <c>ReturnType.IsTask</c>. Says nothing about the <c>async</c> modifier, that is <c>IsAsync</c>.
-        /// </summary>
-        public bool ReturnsTask => ReturnType.IsTask;
 
         /// <summary>The source of the whole method. Kept as the previous name for <see cref="CodeElement.SourceCode"/>.</summary>
         public string MethodValue => SourceCode;

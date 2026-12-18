@@ -161,6 +161,29 @@ namespace Solution.Parser.CSharp
         /// <summary>True when the member carries the <c>async</c> modifier.</summary>
         public bool IsAsync => Modifiers.Contains(Modifier.Async);
 
+        /// <summary>
+        /// The declared return type of a method, local function or operator, taken apart, see
+        /// <see cref="TypeReference"/>. <see cref="TypeReference.None"/> for a member that declares none:
+        /// a constructor, an accessor, a finalizer, top level statements.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// from member in trees.MembersWithBody
+        /// where !member.IsAsync &amp;&amp; !member.ReturnsTask
+        /// select member
+        /// </code>
+        /// </example>
+        public TypeReference ReturnType { get; init; } = TypeReference.None;
+
+        /// <summary>Returns <c>void</c>; shortcut for <c>ReturnType.IsVoid</c>. False for a member that declares no return type.</summary>
+        public bool ReturnsVoid => ReturnType.IsVoid;
+
+        /// <summary>
+        /// Returns something awaitable: <c>Task</c>, <c>Task&lt;T&gt;</c>, <c>ValueTask</c> or <c>ValueTask&lt;T&gt;</c>;
+        /// shortcut for <c>ReturnType.IsTask</c>. Says nothing about the <c>async</c> modifier, that is <c>IsAsync</c>.
+        /// </summary>
+        public bool ReturnsTask => ReturnType.IsTask;
+
         public bool HasBody => Body.Length > 0;
     }
 }

@@ -35,6 +35,12 @@ namespace Solution.Parser.CSharp
                                                    span.Length)
             };
         }
+
+        /// <summary>The text of the part, so <c>$"Task.Delay({call.ArgumentList})"</c> writes the code, not the record.</summary>
+        public override string ToString()
+        {
+            return SourceCode;
+        }
     }
 
     /// <summary>
@@ -43,11 +49,14 @@ namespace Solution.Parser.CSharp
     /// </summary>
     internal sealed class DeclarationSpans(SourceText text,
                                            TextSpan header,
-                                           TextSpan identifier)
+                                           TextSpan identifier,
+                                           TextSpan arguments = default)
     {
         internal CodePart Header(string filePath) => CodePart.Of(text, header, filePath);
 
         internal CodePart Identifier(string filePath) => CodePart.Of(text, identifier, filePath);
+
+        internal CodePart Arguments(string filePath) => CodePart.Of(text, arguments, filePath);
 
         internal static DeclarationSpans Of(SyntaxNode node)
         {
@@ -66,7 +75,23 @@ namespace Solution.Parser.CSharp
             var start = Math.Clamp(HeaderStartOf(node), scope.SpanStart, scope.Span.End);
             var end = Math.Clamp(HeaderEndOf(node, identifier), start, scope.Span.End);
 
-            return new DeclarationSpans(text, TextSpan.FromBounds(start, end), identifier);
+            return new DeclarationSpans(text, TextSpan.FromBounds(start, end), identifier, ArgumentsOf(node));
+        }
+
+        /// <summary>
+        /// The arguments of a call without the parentheses, <c>x, token</c> in <c>Go(x, token)</c>; an empty
+        /// span right after the <c>(</c> when there are none.
+        /// </summary>
+        private static TextSpan ArgumentsOf(SyntaxNode node)
+        {
+            if (node is not InvocationExpressionSyntax { ArgumentList: var list })
+            {
+                return default;
+            }
+
+            return list.Arguments.Count == 0
+                       ? new TextSpan(list.OpenParenToken.Span.End, 0)
+                       : TextSpan.FromBounds(list.Arguments[0].SpanStart, list.Arguments[^1].Span.End);
         }
 
         /// <summary>The first token after the attributes: a modifier, the keyword or the type.</summary>
