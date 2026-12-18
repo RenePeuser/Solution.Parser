@@ -1,4 +1,4 @@
----
+﻿---
 name: solution-parser
 description: How to write architecture and code rules as plain unit tests with the NuGet package Solution.Parser. Use when a project references Solution.Parser, or when writing or fixing a code rule that queries a solution, its projects, C# code (classes, methods, statements, expressions, patterns, invocations, types) or XAML with LINQ, reporting findings as path(line,column) with ShouldBeEmpty, resolving calls with ParseMode.WithSymbols, reading csproj, Directory.Build.props or Directory.Packages.props, or migrating rules from an older Solution.Parser major.
 ---
@@ -85,7 +85,7 @@ The solution has to be restored, which it is whenever its tests run; symbols are
 | Everything with a body | `trees.MembersWithBody`, then `.Invocations`, `.LocalVariables`, `.AllExpressions` |
 | Statements | `method.TryStatements / IfStatements / Loops / SwitchStatements / Returns / Throws` |
 | Calls | `trees.Invocations`, `.Named("X")`, `call.Target`, `call.Arguments`, `call.NamedArgument("x")` |
-| csproj, props, targets | `project.Property(MsBuildNames.Property.X)`, names as constants in `MsBuildNames` (never strings), `project.MsBuildFile`, `solution.DirectoryBuildProps`, `solution.DirectoryPackagesProps` |
+| csproj, props, targets | `project.Property(MsBuildNames.Property.TargetFramework)`, names as constants in `MsBuildNames` (never strings), `project.MsBuildFile`, `solution.DirectoryBuildProps`, `solution.DirectoryPackagesProps` |
 | XAML | `XamlSyntaxTree.Parse(path)`, `tree.AllBindings()`, `tree.AllStyles()`, `tree.FindByName("X")` |
 | Bound methods, parameters, packages | `SolutionFile.Find(name, ParseMode.WithSymbols)` |
 
