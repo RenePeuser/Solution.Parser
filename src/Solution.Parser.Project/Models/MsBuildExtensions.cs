@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using Argument.Check;
@@ -10,6 +11,8 @@ namespace Solution.Parser.Project
     /// What the MSBuild records can be asked: they only hold what the file says, the questions live here
     /// and read the same, as in <c>file.Property("Nullable")</c> or <c>MsBuildFile.Find(...)</c>.
     /// </summary>
+    [SuppressMessage("Naming", "CA1708:Identifiers should differ by more than case",
+                     Justification = "False positive of the SDK 10 analyzer: it compares the synthesized members of the extension blocks.")]
     public static class MsBuildExtensions
     {
         extension(MsBuildFile)
