@@ -226,5 +226,32 @@ namespace Solution.Parser.CSharp.Test
                                  because: "code in no namespace has no declaration",
                                  fix: "Return an empty part when no namespace encloses the declaration");
         }
+
+        [TestMethod]
+        public void A_Call_On_A_Member_Of_A_Type_Is_Found_By_The_Type()
+        {
+            var calls = ParseCode("""
+                                  public class Worker
+                                  {
+                                      public void Run(System.IO.TextWriter writer)
+                                      {
+                                          Console.Out.WriteLine("a");
+                                          System.Console.Error.Write("b");
+                                          Console.WriteLine("c");
+                                          writer.WriteLine("d");
+                                          Other.Out.WriteLine("e");
+                                      }
+                                  }
+                                  """).Methods.Single().Invocations;
+
+            Assert.That.AreEqual(["WriteLine", "Write"],
+                                 calls.Where(call => call.CallsOnMemberOf(typeof(System.Console))).Select(call => call.Name),
+                                 because: "Console.Out and Console.Error are members of Console; Console.WriteLine is a call on the type itself, a writer and Other.Out are not",
+                                 fix: "Match the part of the target before the last dot against the type");
+
+            Assert.That.AreEqual(1, calls.Count(call => call.CallsOnMemberOf(typeof(System.Console), "Write")),
+                                 because: "names narrow the call like in Calls",
+                                 fix: "Check the name against Invocation.Name");
+        }
     }
 }

@@ -160,6 +160,7 @@ variable.IsUsing / IsAwaitUsing / IsConst / IsVar / Initializer / Invocations
 ```csharp
 call.Name / Target / Arguments / NamedArgument("x") / Receiver / ReceiverName / Segment / TypeArgumentTypes
 call.Calls<Thread>(nameof(Thread.Sleep))       // Thread., System.Threading.Thread. and global:: alike; no names: any method
+call.CallsOnMemberOf(typeof(Console))          // Console.Out.WriteLine(x), Console.Error.Write(x): a call on a static member of the type
 call.ArgumentList                              // "x, cancellationToken: token" as written, a CodePart; $"{call.ArgumentList}" writes the code
 access.Is<DateTime>(nameof(DateTime.Now))      // a member read on the type, matched like Calls
 tree.Project                                   // the ProjectFile the file belongs to (Semantic package): tree.Project?.Name, .IsTrue(...)

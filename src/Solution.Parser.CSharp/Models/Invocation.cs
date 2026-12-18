@@ -88,6 +88,23 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary>
+        /// True when this is a call made on a static member of <paramref name="type"/>, as <c>Console.Out.WriteLine(x)</c>
+        /// or <c>Console.Error.Write(x)</c> for <c>call.CallsOnMemberOf(typeof(Console))</c>; <see cref="Calls(Type, string[])"/>
+        /// is for a call on the type itself. Without names any method counts.
+        /// </summary>
+        /// <remarks>Goes by what is written, like <see cref="Calls{T}"/>: a call on a variable that holds <c>Console.Out</c> needs symbols.</remarks>
+        public bool CallsOnMemberOf(Type type,
+                                    params string[] names)
+        {
+            var target = Target?.Trim().TrimEnd('!', '?');
+            var dot = target?.LastIndexOf('.') ?? -1;
+
+            return dot > 0 &&
+                   (names.Length == 0 || names.Contains(Name, StringComparer.Ordinal)) &&
+                   TypeNames.Name(target![..dot].TrimEnd('!', '?'), ClrTypeName.Of(type));
+        }
+
+        /// <summary>
         /// The name the call is made on, without <c>this.</c>, <c>!</c> or <c>?</c>: <c>client</c> for
         /// <c>client.GetAsync()</c>, <c>this._client!.GetAsync()</c> or <c>_factory.client?.GetAsync()</c>.
         /// Null when the call is made on no name: a plain <c>Go()</c>, a call result, an expression in parentheses.
