@@ -218,4 +218,36 @@ namespace Solution.Parser.CSharp
             };
         }
     }
+
+    /// <summary>Where the header of a statement sits: from its first keyword up to its body.</summary>
+    internal static class StatementSpans
+    {
+        internal static TextSpan HeaderOf(SyntaxNode node)
+        {
+            var end = node switch
+            {
+                IfStatementSyntax statement => statement.CloseParenToken,
+                WhileStatementSyntax statement => statement.CloseParenToken,
+                ForStatementSyntax statement => statement.CloseParenToken,
+                CommonForEachStatementSyntax statement => statement.CloseParenToken,
+                SwitchStatementSyntax { CloseParenToken.RawKind: 0 } statement => statement.Expression.GetLastToken(),
+                SwitchStatementSyntax statement => statement.CloseParenToken,
+                UsingStatementSyntax statement => statement.CloseParenToken,
+                LockStatementSyntax statement => statement.CloseParenToken,
+                FixedStatementSyntax statement => statement.CloseParenToken,
+                DoStatementSyntax statement => statement.DoKeyword,
+                TryStatementSyntax statement => statement.TryKeyword,
+                CheckedStatementSyntax statement => statement.Keyword,
+                UnsafeStatementSyntax statement => statement.UnsafeKeyword,
+                _ => default
+            };
+
+            // The first token of the statement itself, after any attributes: await in await foreach, else the keyword.
+            var start = node.ChildTokens().FirstOrDefault();
+
+            return end.RawKind == 0 || start.RawKind == 0 || end.Span.End <= start.SpanStart
+                       ? node.Span
+                       : TextSpan.FromBounds(start.SpanStart, end.Span.End);
+        }
+    }
 }

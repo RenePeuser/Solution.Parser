@@ -129,6 +129,7 @@ member.BodyStatements                          // nested: an if holds its branch
 member.AllStatements                           // flat, any depth, lambdas included; local functions stay on their own
 member.TryStatements / IfStatements / Returns / Throws / UsingStatements / LockStatements
 member.SwitchStatements / SwitchExpressions
+statement.Header                               // lock (_sync), switch (x), using (...), if (...), try: the head up to the body, a CodePart
 member.Loops / ForLoops / ForEachLoops / WhileLoops / DoWhileLoops
 member.InvocationChains                        // fluent calls grouped; chain.Contains / After / First / Location
 ```

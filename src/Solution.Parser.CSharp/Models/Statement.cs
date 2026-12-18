@@ -27,6 +27,35 @@ namespace Solution.Parser.CSharp
         public StatementKind Kind { get; init; } = StatementKind.Other;
 
         /// <summary>
+        /// The head of the statement up to its body, with its own location: <c>lock (_sync)</c>, <c>switch (order.State)</c>,
+        /// <c>using (var client = new HttpClient())</c>, <c>if (x &gt; 0)</c>, <c>await foreach (var item in items)</c>,
+        /// <c>try</c>, <c>do</c>. Point a finding about the statement here rather than at the whole body; Roslyn's IDE
+        /// calls the same part the header of an if, while or foreach. A statement without a body, such as a
+        /// <c>return</c> or a call, is its own header.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// from lockStatement in member.LockStatements
+        /// select new { Where = lockStatement.Header.Location, Current = lockStatement.Header.SourceCode };
+        /// </code>
+        /// </example>
+        public CodePart Header => FileText is { } text && _header.Length > 0
+                                      ? CodePart.Of(text, _header, FilePath)
+                                      : new CodePart { SourceCode = SourceCode, FilePath = FilePath, Location = Location };
+
+        private Microsoft.CodeAnalysis.Text.TextSpan _header;
+
+        /// <summary>Sets the text by the statement's node, as <see cref="CodeElement.SourceNode"/> does, and where its header sits.</summary>
+        internal Microsoft.CodeAnalysis.SyntaxNode StatementNode
+        {
+            init
+            {
+                SourceNode = value;
+                _header = StatementSpans.HeaderOf(value);
+            }
+        }
+
+        /// <summary>
         /// The statements directly inside this one: those of a block, the branches of an <c>if</c>, the
         /// body of a loop, the blocks of a <c>try</c>. Use the member's <c>AllStatements</c> to get every
         /// statement at any depth.

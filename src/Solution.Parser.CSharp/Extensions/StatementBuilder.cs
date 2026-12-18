@@ -112,7 +112,7 @@ namespace Solution.Parser.CSharp
                 {
                     Kind = StatementKind.Expression,
                     Expression = expression.Expression.ToExpression(filePath),
-                    SourceNode = c.Node,
+                    StatementNode = c.Node,
                     Location = c.Location,
                     Invocations = c.Invocations,
                     FilePath = filePath
@@ -122,7 +122,7 @@ namespace Solution.Parser.CSharp
                 {
                     Kind = StatementKind.LocalDeclaration,
                     Variables = DeclaredBy(declaration.Declaration),
-                    SourceNode = c.Node,
+                    StatementNode = c.Node,
                     Location = c.Location,
                     Invocations = c.Invocations,
                     FilePath = filePath
@@ -138,7 +138,7 @@ namespace Solution.Parser.CSharp
                 {
                     Kind = StatementKind.Return,
                     Value = returnStatement.Expression.ToExpressionOrNull(filePath),
-                    SourceNode = c.Node,
+                    StatementNode = c.Node,
                     Location = c.Location,
                     Invocations = c.Invocations,
                     FilePath = filePath
@@ -148,7 +148,7 @@ namespace Solution.Parser.CSharp
                 {
                     Kind = StatementKind.Throw,
                     Value = throwStatement.Expression.ToExpressionOrNull(filePath),
-                    SourceNode = c.Node,
+                    StatementNode = c.Node,
                     Location = c.Location,
                     Invocations = c.Invocations,
                     FilePath = filePath
@@ -158,7 +158,7 @@ namespace Solution.Parser.CSharp
                 {
                     Kind = yieldStatement.IsKind(SyntaxKind.YieldBreakStatement) ? StatementKind.YieldBreak : StatementKind.YieldReturn,
                     Value = yieldStatement.Expression.ToExpressionOrNull(filePath),
-                    SourceNode = c.Node,
+                    StatementNode = c.Node,
                     Location = c.Location,
                     Invocations = c.Invocations,
                     FilePath = filePath
@@ -198,7 +198,7 @@ namespace Solution.Parser.CSharp
                     IsAwait = usingStatement.AwaitKeyword.IsKind(SyntaxKind.AwaitKeyword),
                     Body = Build(usingStatement.Statement),
                     Children = ImmutableList.Create(Build(usingStatement.Statement)),
-                    SourceNode = c.Node,
+                    StatementNode = c.Node,
                     Location = c.Location,
                     Invocations = c.Invocations,
                     FilePath = filePath
@@ -210,7 +210,7 @@ namespace Solution.Parser.CSharp
                     Target = lockStatement.Expression.ToExpression(filePath),
                     Body = Build(lockStatement.Statement),
                     Children = ImmutableList.Create(Build(lockStatement.Statement)),
-                    SourceNode = c.Node,
+                    StatementNode = c.Node,
                     Location = c.Location,
                     Invocations = c.Invocations,
                     FilePath = filePath
@@ -243,7 +243,7 @@ namespace Solution.Parser.CSharp
                 Then = then,
                 Else = otherwise,
                 Children = otherwise is null ? ImmutableList.Create(then) : ImmutableList.Create(then, otherwise),
-                SourceNode = c.Node,
+                StatementNode = c.Node,
                 Location = c.Location,
                 Invocations = c.Invocations,
                 FilePath = filePath
@@ -270,7 +270,7 @@ namespace Solution.Parser.CSharp
                 Subject = switchStatement.Expression.ToExpression(filePath),
                 Sections = sections,
                 Children = sections.SelectMany(s => s.Statements).ToImmutableList(),
-                SourceNode = c.Node,
+                StatementNode = c.Node,
                 Location = c.Location,
                 Invocations = c.Invocations,
                 FilePath = filePath
@@ -354,7 +354,7 @@ namespace Solution.Parser.CSharp
                 Catches = catches,
                 Finally = finallyBlock,
                 Children = children.ToImmutableList(),
-                SourceNode = c.Node,
+                StatementNode = c.Node,
                 Location = c.Location,
                 Invocations = c.Invocations,
                 FilePath = filePath
@@ -374,7 +374,7 @@ namespace Solution.Parser.CSharp
                 Body = built,
                 Variables = VariablesBefore(loop, body),
                 Children = ImmutableList.Create(built),
-                SourceNode = c.Node,
+                StatementNode = c.Node,
                 Location = c.Location,
                 Invocations = c.Invocations,
                 FilePath = filePath
@@ -417,7 +417,7 @@ namespace Solution.Parser.CSharp
             {
                 Kind = kind,
                 Children = children ?? ImmutableList<Statement>.Empty,
-                SourceNode = c.Node,
+                StatementNode = c.Node,
                 FilePath = filePath,
                 Location = c.Location,
                 Invocations = c.Invocations
