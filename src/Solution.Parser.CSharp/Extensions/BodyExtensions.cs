@@ -110,6 +110,22 @@ namespace Solution.Parser.CSharp
                                   IsIterator: false).WithElementsOf(statements, scan, filePath);
         }
 
+        /// <summary>Expressions that sit in no body, initializers and attribute arguments, read as one body.</summary>
+        internal static MemberBody ToExpressionsBody(this IReadOnlyList<ExpressionSyntax> expressions, string filePath)
+        {
+            var scan = BodyScan.OfExpressions(expressions);
+            var invocations = scan.Invocations.ToInvocations(filePath);
+
+            return new MemberBody(string.Empty,
+                                  ImmutableList<string>.Empty,
+                                  ImmutableList<string>.Empty,
+                                  ImmutableList<LocalFunction>.Empty,
+                                  invocations,
+                                  scan.Variables.Select(v => v.ToLocalVariableOrNull(filePath, invocations)).OfType<LocalVariable>().ToImmutableList(),
+                                  IsExpressionBodied: false,
+                                  IsIterator: false).WithElementsOf([], scan, filePath);
+        }
+
         private static MemberBody WithElementsOf(this MemberBody body, IEnumerable<StatementSyntax> bodyStatements, BodyScan scan, string filePath)
         {
             var builder = new StatementBuilder(filePath, body.Invocations, body.LocalVariables);

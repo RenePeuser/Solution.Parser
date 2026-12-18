@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using Argument.Check;
@@ -35,6 +35,7 @@ public static class CSharpParser
                                             .ToImmutableList();
 
         var compilationUnit = root as CompilationUnitSyntax;
+        var topLevelStatements = compilationUnit?.ToTopLevelStatements(fixedFilePath);
 
         return new CSharpSyntaxTree
         {
@@ -44,7 +45,9 @@ public static class CSharpParser
             Usings = root.ToUsings(fixedFilePath),
             Types = types,
             Delegates = delegates,
-            Statements = compilationUnit?.ToTopLevelStatements(fixedFilePath) ?? ImmutableList<Statement>.Empty,
+            TopLevelStatements = topLevelStatements,
+            Statements = topLevelStatements?.BodyStatements ?? ImmutableList<Statement>.Empty,
+            InitializerCode = root.ToInitializerCode(fixedFilePath),
             AssemblyAttributes = compilationUnit?.AttributeLists.ToAttributes(fixedFilePath) ?? ImmutableList<Attribute>.Empty,
             Diagnostics = syntaxTree.ToParseDiagnostics(fixedFilePath),
             PragmaWarnings = syntaxTree.ToPragmaWarnings(fixedFilePath),

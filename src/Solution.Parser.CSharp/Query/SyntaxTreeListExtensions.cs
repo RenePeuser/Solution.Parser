@@ -1,3 +1,4 @@
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -62,11 +63,38 @@ namespace Solution.Parser.CSharp
             /// </summary>
             public ImmutableList<MemberWithBody> MembersWithBody => ViewsOf(trees).MembersWithBody;
 
-            /// <summary>Every method call in the files, in every member and local function of every type.</summary>
+            /// <summary>Every method call in the files: in every member, local function and top level statement, and outside bodies, in initializers.</summary>
             public ImmutableList<Invocation> Invocations => ViewsOf(trees).Invocations;
 
-            /// <summary>Every local variable in the files, in every member and local function of every type.</summary>
+            /// <summary>Every local variable in the files, in every member, local function and top level statement.</summary>
             public ImmutableList<LocalVariable> LocalVariables => ViewsOf(trees).LocalVariables;
+
+            /// <summary>Every <c>new Foo()</c> and <c>new()</c> of the files, those in initializers and attribute arguments included.</summary>
+            public ImmutableList<ObjectCreation> ObjectCreations => ViewsOf(trees).ObjectCreations;
+
+            /// <summary>Every string of the files: in bodies, initializers, parameter defaults and attribute arguments.</summary>
+            public ImmutableList<StringLiteral> StringLiterals => ViewsOf(trees).StringLiterals;
+
+            /// <summary>Every <c>Target.Name</c> of the files, as in <c>DateTime.Now</c>, those outside bodies included.</summary>
+            public ImmutableList<MemberAccess> MemberAccesses => ViewsOf(trees).MemberAccesses;
+
+            /// <summary>Every lambda and anonymous method of the files, those in initializers included.</summary>
+            public ImmutableList<Lambda> Lambdas => ViewsOf(trees).Lambdas;
+
+            /// <summary>Every expression of the files at any depth, in bodies and outside them.</summary>
+            public ImmutableList<Expression> AllExpressions => ViewsOf(trees).AllExpressions;
+
+            /// <summary>Every declaration of the files that can carry attributes and modifiers: types, members and delegates.</summary>
+            public ImmutableList<DeclarationWithModifiers> Declarations => ViewsOf(trees).Declarations;
+
+            /// <summary>The top level statements of the files, one per program entry file.</summary>
+            public ImmutableList<TopLevelStatements> TopLevelStatements => ViewsOf(trees).TopLevelStatements;
+
+            /// <summary>The member whose code holds <paramref name="element"/>, found in the file the element comes from; see <c>CSharpSyntaxTree.MemberContaining</c>.</summary>
+            public MemberWithBody? MemberContaining(CodeElement element) => ViewsOf(trees).TreeOf(element)?.MemberContaining(element);
+
+            /// <summary>The innermost type around <paramref name="element"/>, found in the file the element comes from.</summary>
+            public TypeDeclaration? TypeContaining(CodeElement element) => ViewsOf(trees).TreeOf(element)?.TypeContaining(element);
 
             /// <summary>Every <c>#pragma warning disable</c> and <c>restore</c> of the files, in file and source order.</summary>
             public ImmutableList<PragmaWarning> PragmaWarnings => ViewsOf(trees).PragmaWarnings;
@@ -122,6 +150,24 @@ namespace Solution.Parser.CSharp
         internal ImmutableList<Invocation> Invocations => field ??= trees.SelectMany(t => t.Invocations).ToImmutableList();
 
         internal ImmutableList<LocalVariable> LocalVariables => field ??= trees.SelectMany(t => t.LocalVariables).ToImmutableList();
+
+        internal ImmutableList<ObjectCreation> ObjectCreations => field ??= trees.SelectMany(t => t.ObjectCreations).ToImmutableList();
+
+        internal ImmutableList<StringLiteral> StringLiterals => field ??= trees.SelectMany(t => t.StringLiterals).ToImmutableList();
+
+        internal ImmutableList<MemberAccess> MemberAccesses => field ??= trees.SelectMany(t => t.MemberAccesses).ToImmutableList();
+
+        internal ImmutableList<Lambda> Lambdas => field ??= trees.SelectMany(t => t.Lambdas).ToImmutableList();
+
+        internal ImmutableList<Expression> AllExpressions => field ??= trees.SelectMany(t => t.AllExpressions).ToImmutableList();
+
+        internal ImmutableList<DeclarationWithModifiers> Declarations => field ??= trees.SelectMany(t => t.Declarations).ToImmutableList();
+
+        internal ImmutableList<TopLevelStatements> TopLevelStatements => field ??= trees.Select(t => t.TopLevelStatements).OfType<TopLevelStatements>().ToImmutableList();
+
+        private Dictionary<string, CSharpSyntaxTree> ByFile => field ??= trees.GroupBy(t => t.FileName, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+
+        internal CSharpSyntaxTree? TreeOf(CodeElement element) => element is null ? null : ByFile.GetValueOrDefault(element.FilePath);
 
         internal ImmutableList<PragmaWarning> PragmaWarnings => field ??= trees.SelectMany(t => t.PragmaWarnings).ToImmutableList();
 

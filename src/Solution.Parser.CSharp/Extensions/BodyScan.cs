@@ -77,6 +77,22 @@ namespace Solution.Parser.CSharp
             return scan;
         }
 
+        /// <summary>Expressions outside any body, each with everything inside it, a lambda's body included.</summary>
+        internal static BodyScan OfExpressions(IEnumerable<ExpressionSyntax> expressions)
+        {
+            var scan = new BodyScan();
+
+            foreach (var expression in expressions)
+            {
+                foreach (var node in expression.DescendantNodesAndSelf(descendIntoChildren: child => child is not LocalFunctionStatementSyntax))
+                {
+                    scan.Add(node, root: null);
+                }
+            }
+
+            return scan;
+        }
+
         private void Add(SyntaxNode node, SyntaxNode? root)
         {
             switch (node)

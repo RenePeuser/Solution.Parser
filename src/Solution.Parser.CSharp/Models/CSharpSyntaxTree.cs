@@ -1,3 +1,4 @@
+﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.IO;
@@ -46,6 +47,18 @@ namespace Solution.Parser.CSharp
 
         /// <summary>The top level statements of the file, empty unless it is the program entry file.</summary>
         public ImmutableList<Statement> Statements { get; init; } = ImmutableList<Statement>.Empty;
+
+        /// <summary>
+        /// The top level statements as the member the compiler makes of them, with every list a method body
+        /// has; null unless the file is the program entry file. It is part of <see cref="MembersWithBody"/>.
+        /// </summary>
+        public TopLevelStatements? TopLevelStatements { get; init; }
+
+        /// <summary>True for the program entry file written with top level statements, whatever the file is called.</summary>
+        public bool HasTopLevelStatements => TopLevelStatements is not null;
+
+        /// <summary>Initializers, parameter defaults and attribute arguments: the code of the file that sits in no body.</summary>
+        internal InitializerCode InitializerCode { get; init; } = InitializerCode.Empty;
 
         /// <summary>Assembly and module level attributes, as in <c>[assembly: InternalsVisibleTo(...)]</c>.</summary>
         public ImmutableList<Attribute> AssemblyAttributes { get; init; } = ImmutableList<Attribute>.Empty;
@@ -107,11 +120,84 @@ namespace Solution.Parser.CSharp
         /// </summary>
         public ImmutableList<MemberWithBody> MembersWithBody => Views.MembersWithBody;
 
-        /// <summary>Every method call in the file, in every member and local function of every type.</summary>
+        /// <summary>
+        /// Every method call in the file, in source order: in every member, local function and the top level
+        /// statements, and in the code outside bodies, as in <c>private readonly HttpClient _client = factory.CreateClient();</c>.
+        /// </summary>
         public ImmutableList<Invocation> Invocations => Views.Invocations;
 
-        /// <summary>Every local variable in the file, in every member and local function of every type.</summary>
+        /// <summary>Every local variable in the file, in every member, local function and the top level statements.</summary>
         public ImmutableList<LocalVariable> LocalVariables => Views.LocalVariables;
+
+        /// <summary>Every <c>new Foo()</c> and <c>new()</c> of the file, in source order, those in initializers and attribute arguments included.</summary>
+        public ImmutableList<ObjectCreation> ObjectCreations => Views.ObjectCreations;
+
+        /// <summary>
+        /// Every string of the file, plain, verbatim, raw and interpolated, in source order: in bodies, in
+        /// field and property initializers, in parameter defaults and in attribute arguments.
+        /// </summary>
+        public ImmutableList<StringLiteral> StringLiterals => Views.StringLiterals;
+
+        /// <summary>Every <c>Target.Name</c> of the file, as in <c>DateTime.Now</c>, in source order, those outside bodies included.</summary>
+        public ImmutableList<MemberAccess> MemberAccesses => Views.MemberAccesses;
+
+        /// <summary>Every lambda and anonymous method of the file, those in initializers included.</summary>
+        public ImmutableList<Lambda> Lambdas => Views.Lambdas;
+
+        /// <summary>
+        /// Every expression of the file at any depth: those of every body (see <see cref="MemberWithBody.AllExpressions"/>)
+        /// and those outside bodies, initializers, parameter defaults and attribute arguments.
+        /// </summary>
+        public ImmutableList<Expression> AllExpressions => Views.AllExpressions;
+
+        /// <summary>
+        /// Every declaration of the file that can carry attributes and modifiers, in source order: types,
+        /// methods, constructors, properties, fields, events, indexers, operators, finalizers and delegates.
+        /// </summary>
+        /// <example>
+        /// <code>
+        /// from declaration in tree.Declarations
+        /// from attribute in declaration.Attributes
+        /// where attribute.Name == "Obsolete"
+        /// select attribute.Location
+        /// </code>
+        /// </example>
+        public ImmutableList<DeclarationWithModifiers> Declarations => Views.Declarations;
+
+        /// <summary>
+        /// The member whose code holds <paramref name="element"/>: the innermost method, accessor, local
+        /// function or the top level statements around a call, a literal or a statement. Null when it sits in
+        /// no body, in an initializer for one, or in another file.
+        /// </summary>
+        public MemberWithBody? MemberContaining(CodeElement element)
+        {
+            Throw.IfNull(element);
+
+            return Innermost(MembersWithBody, element);
+        }
+
+        /// <summary>The innermost type around <paramref name="element"/>, nested types included; null at file level or in another file.</summary>
+        public TypeDeclaration? TypeContaining(CodeElement element)
+        {
+            Throw.IfNull(element);
+
+            return Innermost(AllTypesOfFile.Where(type => !ReferenceEquals(type, element)), element);
+        }
+
+        private T? Innermost<T>(IEnumerable<T> candidates, CodeElement element)
+            where T : CodeElement
+        {
+            if (element.FilePath != FileName)
+            {
+                return null;
+            }
+
+            var start = element.Location.SpanStart;
+            var end = start + element.Location.SpanLength;
+
+            return candidates.Where(c => !ReferenceEquals(c, element) && c.Location.SpanStart <= start && end <= c.Location.SpanStart + c.Location.SpanLength)
+                             .MinBy(c => c.Location.SpanLength);
+        }
 
         public bool HasParseErrors => Diagnostics.Any(d => d.IsError);
 
@@ -147,10 +233,61 @@ namespace Solution.Parser.CSharp
 
         internal ImmutableList<Constructor> Constructors => field ??= Types.SelectMany(t => t.Constructors).ToImmutableList();
 
-        internal ImmutableList<MemberWithBody> MembersWithBody => field ??= Types.SelectMany(QueryExtensions.AllMembersWithBody).ToImmutableList();
+        internal ImmutableList<MemberWithBody> MembersWithBody => field ??= ProgramMembers().Concat(Types.SelectMany(QueryExtensions.AllMembersWithBody)).ToImmutableList();
 
-        internal ImmutableList<Invocation> Invocations => field ??= MembersWithBody.SelectMany(m => m.Invocations).ToImmutableList();
+        internal ImmutableList<Invocation> Invocations => field ??= InSourceOrder(MembersWithBody.SelectMany(m => m.Invocations), tree.InitializerCode.Invocations);
 
         internal ImmutableList<LocalVariable> LocalVariables => field ??= MembersWithBody.SelectMany(m => m.LocalVariables).ToImmutableList();
+
+        internal ImmutableList<ObjectCreation> ObjectCreations => field ??= InSourceOrder(MembersWithBody.SelectMany(m => m.ObjectCreations), tree.InitializerCode.ObjectCreations);
+
+        internal ImmutableList<StringLiteral> StringLiterals => field ??= InSourceOrder(MembersWithBody.SelectMany(m => m.StringLiterals), tree.InitializerCode.StringLiterals);
+
+        internal ImmutableList<MemberAccess> MemberAccesses => field ??= InSourceOrder(MembersWithBody.SelectMany(m => m.MemberAccesses), tree.InitializerCode.MemberAccesses);
+
+        internal ImmutableList<Lambda> Lambdas => field ??= InSourceOrder(MembersWithBody.SelectMany(m => m.Lambdas), tree.InitializerCode.Lambdas);
+
+        internal ImmutableList<Expression> AllExpressions => field ??= MembersWithBody.SelectMany(m => m.AllExpressions).Concat(tree.InitializerCode.Expressions).ToImmutableList();
+
+        internal ImmutableList<DeclarationWithModifiers> Declarations => field ??= Types.SelectMany(DeclarationsOf)
+                                                                                        .Concat(tree.Delegates)
+                                                                                        .Distinct()
+                                                                                        .OrderBy(d => d.Location.SpanStart)
+                                                                                        .ToImmutableList();
+
+        private IEnumerable<MemberWithBody> ProgramMembers()
+        {
+            return tree.TopLevelStatements is { } program ? program.LocalFunctions.Prepend<MemberWithBody>(program) : [];
+        }
+
+        private static IEnumerable<DeclarationWithModifiers> DeclarationsOf(TypeDeclaration type)
+        {
+            return
+            [
+                type,
+                ..type.Constructors.Where(c => !c.IsPrimary),
+                ..type.Fields,
+                ..type.Properties,
+                ..type.Methods,
+                ..type.Events,
+                ..type.EventFields,
+                ..type.Indexers,
+                ..type.Operators,
+                ..type.Finalizers,
+                ..type.Delegates,
+                ..type.ExtensionBlocks.SelectMany(b => b.Methods),
+                ..type.ExtensionBlocks.SelectMany(b => b.Properties),
+                ..type.ExtensionBlocks.SelectMany(b => b.Operators)
+            ];
+        }
+
+        /// <summary>The members' elements merged with those outside bodies, by position in the file.</summary>
+        private static ImmutableList<T> InSourceOrder<T>(IEnumerable<T> inBodies, ImmutableList<T> outsideBodies)
+            where T : CodeElement
+        {
+            return outsideBodies.IsEmpty
+                       ? inBodies.ToImmutableList()
+                       : inBodies.Concat(outsideBodies).OrderBy(e => e.Location.SpanStart).ToImmutableList();
+        }
     }
 }

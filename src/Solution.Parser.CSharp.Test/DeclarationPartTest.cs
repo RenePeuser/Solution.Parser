@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using AspNetCore.Simple.MsTest.Sdk;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static Solution.Parser.CSharp.Test.ParseHelper;
@@ -32,6 +32,7 @@ namespace Solution.Parser.CSharp.Test
                                   .Produces<User>(401)
                                   .WithName("x");
                     var name = this._client!.GetName();
+                    var trimmed = Load()?.Split("=").Last().Replace("a", "b")?.Trim();
                     return user;
                 }
 
@@ -135,6 +136,20 @@ namespace Solution.Parser.CSharp.Test
             Assert.That.AreEqual("WithName", calls.Single(c => c.Name == "WithName").Identifier.SourceCode,
                                  because: "the identifier of a call is the method name",
                                  fix: "Take the name of the member access");
+        }
+
+        [TestMethod]
+        public void A_Call_After_A_Conditional_Access_Belongs_To_Its_Own_Question_Mark()
+        {
+            var calls = Endpoint.Methods.Single().Invocations;
+
+            Assert.That.AreEqual("?.Split(\"=\")", calls.Single(c => c.Name == "Split").Segment.SourceCode,
+                                 because: "the .Split binds to the first ?., not to the nearer one around it",
+                                 fix: "Take the conditional access whose WhenNotNull holds the binding");
+
+            Assert.That.AreEqual("?.Trim()", calls.Single(c => c.Name == "Trim").Segment.SourceCode,
+                                 because: "the second ?. is made on the Replace call",
+                                 fix: "Start the segment at the question mark of the conditional access");
         }
 
         [TestMethod]

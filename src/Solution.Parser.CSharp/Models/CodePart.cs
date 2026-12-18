@@ -1,3 +1,4 @@
+using System;
 using System.Diagnostics;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -48,10 +49,18 @@ namespace Solution.Parser.CSharp
         {
             var text = node.SyntaxTree.GetText();
             var identifier = IdentifierOf(node);
-            var start = HeaderStartOf(node);
-            var end = HeaderEndOf(node, identifier);
+            // A part never leaves the element: whatever the syntax looks like, the header stays inside the node.
+            SyntaxNode scope = node switch
+            {
+                ParameterListSyntax { Parent: TypeDeclarationSyntax owner } => owner,
+                VariableDeclaratorSyntax { Parent.Parent: BaseFieldDeclarationSyntax field } => field,
+                InvocationExpressionSyntax { Expression: MemberBindingExpressionSyntax binding } => (SyntaxNode?)ConditionalOf(binding) ?? node,
+                _ => node
+            };
+            var start = Math.Clamp(HeaderStartOf(node), scope.SpanStart, scope.Span.End);
+            var end = Math.Clamp(HeaderEndOf(node, identifier), start, scope.Span.End);
 
-            return new DeclarationSpans(text, TextSpan.FromBounds(start, end < start ? node.Span.End : end), identifier);
+            return new DeclarationSpans(text, TextSpan.FromBounds(start, end), identifier);
         }
 
         /// <summary>The first token after the attributes: a modifier, the keyword or the type.</summary>
@@ -129,11 +138,23 @@ namespace Solution.Parser.CSharp
             {
                 case MemberAccessExpressionSyntax access when IsCall(access.Expression):
                     return access.OperatorToken.SpanStart;
-                case MemberBindingExpressionSyntax binding when binding.FirstAncestorOrSelf<ConditionalAccessExpressionSyntax>() is { } conditional && IsCall(conditional.Expression):
+                case MemberBindingExpressionSyntax binding when ConditionalOf(binding) is { } conditional && IsCall(conditional.Expression):
                     return conditional.OperatorToken.SpanStart;
                 default:
                     return invocation.SpanStart;
             }
+        }
+
+        /// <summary>
+        /// The <c>?.</c> a binding belongs to: the nearest one that holds it after its <c>?</c>. In
+        /// <c>x?.Split("=").Last()?.Trim()</c> the <c>.Split</c> belongs to the first <c>?.</c>, although the
+        /// second one is nearer around it.
+        /// </summary>
+        private static ConditionalAccessExpressionSyntax? ConditionalOf(MemberBindingExpressionSyntax binding)
+        {
+            return binding.Ancestors()
+                          .OfType<ConditionalAccessExpressionSyntax>()
+                          .FirstOrDefault(conditional => conditional.WhenNotNull.Span.Contains(binding.Span));
         }
 
         private static bool IsCall(ExpressionSyntax expression)

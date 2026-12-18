@@ -204,6 +204,34 @@ the declaration, `left` and `right` of `var (left, right) = ...` both at `var (l
 them apart. The start line stays the same for a declaration on one line; only the column and the end move.
 
 
+## 7.7 The file wide lists hold all code of the file
+
+`tree.Invocations` (and `trees.Invocations`) used to hold the calls of the type members only. Now they hold
+every call of the file: those of the top level statements and those outside any body, in field and property
+initializers, parameter defaults, attribute arguments and `base(...)` arguments. The same goes for the new
+file wide `StringLiterals`, `ObjectCreations`, `MemberAccesses`, `Lambdas` and `AllExpressions`.
+
+The top level statements are a member now, `tree.TopLevelStatements`, and part of `tree.MembersWithBody`.
+`tree.Statements` stays as it was.
+
+| 6.x | 7.0 |
+|---|---|
+| `tree.Statements.SelectMany(s => s.Invocations).Concat(tree.Invocations)` | `tree.Invocations` |
+| `tree.FileName.EndsWith("Program.cs")` to find the entry file | `tree.HasTopLevelStatements` |
+| a Roslyn re-parse to get every string literal of a file | `tree.StringLiterals` |
+| `(Owner, call)` tuples built by walking types and members | `tree.MemberContaining(call)`, `tree.TypeContaining(call)` |
+| attributes collected from each kind of declaration | `from d in tree.Declarations from a in d.Attributes` |
+
+A rule that concatenated the top level calls itself now sees them twice; drop the concatenation.
+
+## 7.8 Parts of a declaration with their own location
+
+`declaration.Header` (the signature of a method, `public sealed class Foo<T>` of a type, `public string Name`
+of a property), `declaration.Identifier` (the name alone) and `call.Segment` (one call of a fluent chain,
+`.Produces<T>(401)`) are `CodePart`s with `SourceCode` and `Location`. They replace span helpers that searched
+the text of the element (`SourceCode.Split('\n')[0]`, regex over the source). `call.ReceiverName` replaces
+`Target.Split('.').Last().TrimEnd('!', '?')`.
+
 
 6.0 makes the API shorter: fewer wrapper types, fewer `.Value` hops, names that read the way .NET
 names read. Nothing here changes what a rule reports. Every change is a rename or a removed
