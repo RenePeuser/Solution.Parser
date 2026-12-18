@@ -166,6 +166,12 @@ namespace Solution.Parser.CSharp
             return NamesType(ClrTypeName.Of<T>());
         }
 
+        /// <summary><see cref="NamesType{T}"/> for a static class, which cannot be a type argument: <c>NamesType(typeof(Console))</c>.</summary>
+        public bool NamesType(System.Type type)
+        {
+            return NamesType(ClrTypeName.Of(type));
+        }
+
         /// <summary><see cref="NamesType{T}"/> by name, as in <c>NamesType("DateTimeOffset")</c>; a namespace only has to agree when both sides write one.</summary>
         public bool NamesType(string typeName)
         {

@@ -55,6 +55,10 @@ namespace Solution.Parser.CSharp.Test
                                 because: "a call on a variable of the type needs symbols, the syntax only knows the type by its name",
                                 fix: "Only match a target that is written as a type name");
 
+            Assert.That.IsTrue(Tree.Invocations.First(call => call.Name == "Sleep").Calls(typeof(Thread), nameof(Thread.Sleep)),
+                               because: "a static class cannot be a type argument, so it is given as a Type",
+                               fix: "Check Invocation.Calls(Type, params string[])");
+
             Assert.That.IsTrue(Tree.Invocations.Single(call => call.Name == "Delay").Calls("Task", "Yield", "Delay"),
                                because: "any of the given names counts, and the type can be named by text",
                                fix: "Check Invocation.Calls(string, params string[])");

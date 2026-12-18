@@ -53,6 +53,16 @@ namespace Solution.Parser.CSharp
             return Is(ClrTypeName.Of<T>(), names);
         }
 
+        /// <summary>
+        /// <see cref="Is{T}"/> for a static class, which cannot be a type argument:
+        /// <c>access.Is(typeof(Environment), nameof(Environment.MachineName))</c>.
+        /// </summary>
+        public bool Is(Type type,
+                       params string[] names)
+        {
+            return Is(ClrTypeName.Of(type), names);
+        }
+
         /// <summary><see cref="Is{T}"/> by type name, as in <c>Is("DateTime", "Now")</c>; a namespace only has to agree when both sides write one.</summary>
         public bool Is(string typeName,
                        params string[] names)

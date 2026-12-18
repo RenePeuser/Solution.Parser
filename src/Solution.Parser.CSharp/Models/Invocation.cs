@@ -70,6 +70,16 @@ namespace Solution.Parser.CSharp
             return Calls(ClrTypeName.Of<T>(), names);
         }
 
+        /// <summary>
+        /// <see cref="Calls{T}"/> for a static class, which cannot be a type argument:
+        /// <c>call.Calls(typeof(Parallel), nameof(Parallel.ForEach))</c>, <c>call.Calls(typeof(File))</c>.
+        /// </summary>
+        public bool Calls(Type type,
+                          params string[] names)
+        {
+            return Calls(ClrTypeName.Of(type), names);
+        }
+
         /// <summary><see cref="Calls{T}"/> by type name, as in <c>Calls("Thread", "Sleep")</c>; a namespace only has to agree when both sides write one.</summary>
         public bool Calls(string typeName,
                           params string[] names)
