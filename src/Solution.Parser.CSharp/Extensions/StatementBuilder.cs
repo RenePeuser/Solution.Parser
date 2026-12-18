@@ -95,7 +95,7 @@ namespace Solution.Parser.CSharp
                                                   Location = arm.ToCodeLocation(filePath)
                                               })
                                               .ToImmutableList(),
-                SourceNode = switchExpression,
+                SwitchNode = switchExpression,
                 FilePath = filePath,
                 Location = switchExpression.ToCodeLocation(filePath)
             };

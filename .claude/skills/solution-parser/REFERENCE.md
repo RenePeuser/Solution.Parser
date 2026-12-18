@@ -130,6 +130,7 @@ member.AllStatements                           // flat, any depth, lambdas inclu
 member.TryStatements / IfStatements / Returns / Throws / UsingStatements / LockStatements
 member.SwitchStatements / SwitchExpressions
 statement.Header                               // lock (_sync), switch (x), using (...), if (...), try: the head up to the body, a CodePart
+switchExpression.Header                        // order.State switch
 member.Loops / ForLoops / ForEachLoops / WhileLoops / DoWhileLoops
 member.InvocationChains                        // fluent calls grouped; chain.Contains / After / First / Location
 ```

@@ -219,11 +219,16 @@ namespace Solution.Parser.CSharp
         }
     }
 
-    /// <summary>Where the header of a statement sits: from its first keyword up to its body.</summary>
+    /// <summary>Where the header of a statement or a switch expression sits: from its start up to its body.</summary>
     internal static class StatementSpans
     {
         internal static TextSpan HeaderOf(SyntaxNode node)
         {
+            if (node is SwitchExpressionSyntax switchExpression)
+            {
+                return TextSpan.FromBounds(switchExpression.SpanStart, switchExpression.SwitchKeyword.Span.End);
+            }
+
             var end = node switch
             {
                 IfStatementSyntax statement => statement.CloseParenToken,

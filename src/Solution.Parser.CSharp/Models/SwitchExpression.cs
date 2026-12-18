@@ -24,6 +24,26 @@ namespace Solution.Parser.CSharp
 
         /// <summary>True when an arm is the catch all <c>_ =&gt;</c>.</summary>
         public bool HasDiscardArm => Arms.Any(a => a.IsDiscard);
+
+        /// <summary>
+        /// The head up to the arms, with its own location: <c>order.State switch</c>, as <see cref="Statement.Header"/>
+        /// is <c>switch (order.State)</c> for the statement.
+        /// </summary>
+        public CodePart Header => FileText is { } text && _header.Length > 0
+                                      ? CodePart.Of(text, _header, FilePath)
+                                      : new CodePart { SourceCode = SourceCode, FilePath = FilePath, Location = Location };
+
+        private Microsoft.CodeAnalysis.Text.TextSpan _header;
+
+        /// <summary>Sets the text by the expression's node, as <see cref="CodeElement.SourceNode"/> does, and where its header sits.</summary>
+        internal Microsoft.CodeAnalysis.SyntaxNode SwitchNode
+        {
+            init
+            {
+                SourceNode = value;
+                _header = StatementSpans.HeaderOf(value);
+            }
+        }
     }
 
     /// <summary>One <c>pattern when condition =&gt; result</c> of a <see cref="SwitchExpression"/>.</summary>

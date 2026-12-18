@@ -80,6 +80,26 @@ namespace Solution.Parser.CSharp.Test
         }
 
         [TestMethod]
+        public void A_Switch_Expression_Has_Its_Subject_And_Keyword_As_Header()
+        {
+            var tree = ParseCode("""
+                                 public class Prices
+                                 {
+                                     public int Of(Order order) => order.State switch
+                                     {
+                                         State.On => 1,
+                                         _ => 0
+                                     };
+                                 }
+                                 """);
+
+            Assert.That.AreEqual("order.State switch",
+                                 tree.Methods.Single().SwitchExpressions.Single().Header.SourceCode,
+                                 because: "the head of a switch expression runs up to its arms, like switch (x) for the statement",
+                                 fix: "Check StatementSpans.HeaderOf for a switch expression");
+        }
+
+        [TestMethod]
         public void A_Statement_Without_A_Body_Is_Its_Own_Header()
         {
             var statement = Tree.Methods.Single().Returns.Single();
