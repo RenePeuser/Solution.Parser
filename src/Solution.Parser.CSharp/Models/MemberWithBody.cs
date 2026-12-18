@@ -21,6 +21,14 @@ namespace Solution.Parser.CSharp
         /// </summary>
         public ImmutableList<string> StatementsAsText { get; init; } = ImmutableList<string>.Empty;
 
+        /// <summary>The name 6.3.0 shipped for <see cref="StatementsAsText"/>.</summary>
+        [Obsolete("Use StatementsAsText.")]
+        public ImmutableList<string> StatementTexts
+        {
+            get => StatementsAsText;
+            init => StatementsAsText = value;
+        }
+
         /// <summary>The statements as text; the name suggests the typed ones, which are <see cref="BodyStatements"/>.</summary>
         [Obsolete("Use StatementsAsText for the text, or BodyStatements for the typed statements.")]
         public ImmutableList<string> Statements
