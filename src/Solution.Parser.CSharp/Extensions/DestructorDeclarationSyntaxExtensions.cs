@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -37,6 +37,7 @@ namespace Solution.Parser.CSharp
                 IsExpressionBodied = body.IsExpressionBodied,
                 SourceCode = destructorSyntax.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = destructorSyntax,
                 Location = destructorSyntax.ToCodeLocation(filePath)
             };
         }

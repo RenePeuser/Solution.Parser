@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Argument.Check;
 using Microsoft.CodeAnalysis;
@@ -32,6 +32,7 @@ namespace Solution.Parser.CSharp
                 Ordinal = ordinal,
                 SourceCode = parameterSyntax.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = parameterSyntax,
                 Location = parameterSyntax.ToCodeLocation(filePath)
             };
         }

@@ -48,6 +48,7 @@ namespace Solution.Parser.CSharp
                 IsPrimary = false,
                 SourceCode = constructorDeclarationSyntax.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = constructorDeclarationSyntax,
                 Location = constructorDeclarationSyntax.ToCodeLocation(filePath)
             };
         }
@@ -81,6 +82,7 @@ namespace Solution.Parser.CSharp
                 IsPrimary = true,
                 SourceCode = parameterList?.ToSourceCode() ?? string.Empty,
                 FilePath = filePath,
+                DeclarationNode = locationNode,
                 Location = locationNode.ToCodeLocation(filePath)
             };
         }

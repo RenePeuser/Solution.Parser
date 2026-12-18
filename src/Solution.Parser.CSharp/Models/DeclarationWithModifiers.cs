@@ -18,6 +18,15 @@ namespace Solution.Parser.CSharp
     {
         public ImmutableList<Modifier> Modifiers { get; init; } = ImmutableList<Modifier>.Empty;
 
+        /// <summary>
+        /// The declaration without attributes, documentation and body, as a developer names it: the signature
+        /// <c>public async Task&lt;User&gt; GetAsync(Guid id)</c> of a method or constructor, the header
+        /// <c>public sealed class UsersEndpoint&lt;T&gt;</c> of a type (up to its name and type parameters), the
+        /// <c>public string Name</c> of a property or field. With its own location, so a finding that quotes
+        /// it points at exactly that text.
+        /// </summary>
+        public CodePart Header => Spans?.Header(FilePath) ?? new CodePart { SourceCode = SourceCode, FilePath = FilePath, Location = Location };
+
         public ImmutableList<Attribute> Attributes { get; init; } = ImmutableList<Attribute>.Empty;
 
         /// <summary>

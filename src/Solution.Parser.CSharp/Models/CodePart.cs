@@ -1,0 +1,163 @@
+using System.Diagnostics;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
+
+namespace Solution.Parser.CSharp
+{
+    /// <summary>
+    /// A part of an element with its own text and location: the <see cref="DeclarationWithModifiers.Header"/>
+    /// of a declaration, the <see cref="DeclarationBase.Identifier"/> of a name, the
+    /// <see cref="Invocation.Segment"/> of a chained call. A finding that quotes a part points at exactly
+    /// that part, not at the whole element.
+    /// </summary>
+    [DebuggerDisplay("{SourceCode}")]
+    public sealed record CodePart : CodeElement
+    {
+        internal static CodePart Of(SourceText text, TextSpan span, string filePath)
+        {
+            var lines = text.Lines.GetLinePositionSpan(span);
+
+            return new CodePart
+                   {
+                       Slice = new SourceSlice(text, span),
+                       FilePath = filePath,
+                       Location = new CodeLocation(filePath,
+                                                   lines.Start.Line + 1,
+                                                   lines.Start.Character + 1,
+                                                   lines.End.Line + 1,
+                                                   lines.End.Character + 1,
+                                                   span.Start,
+                                                   span.Length)
+                   };
+        }
+    }
+
+    /// <summary>
+    /// Where the header and the identifier of a declaration sit, kept as spans into the file text the
+    /// element shares anyway, and turned into a <see cref="CodePart"/> only when a rule asks.
+    /// </summary>
+    internal sealed class DeclarationSpans(SourceText text, TextSpan header, TextSpan identifier)
+    {
+        internal CodePart Header(string filePath) => CodePart.Of(text, header, filePath);
+
+        internal CodePart Identifier(string filePath) => CodePart.Of(text, identifier, filePath);
+
+        internal static DeclarationSpans Of(SyntaxNode node)
+        {
+            var text = node.SyntaxTree.GetText();
+            var identifier = IdentifierOf(node);
+            var start = HeaderStartOf(node);
+            var end = HeaderEndOf(node, identifier);
+
+            return new DeclarationSpans(text, TextSpan.FromBounds(start, end < start ? node.Span.End : end), identifier);
+        }
+
+        /// <summary>The first token after the attributes: a modifier, the keyword or the type.</summary>
+        private static int HeaderStartOf(SyntaxNode node)
+        {
+            if (node is ParameterListSyntax { Parent: TypeDeclarationSyntax owner })
+            {
+                return owner.Identifier.SpanStart;
+            }
+
+            if (node is InvocationExpressionSyntax invocation)
+            {
+                return SegmentStartOf(invocation);
+            }
+
+            var declaration = node is VariableDeclaratorSyntax { Parent.Parent: BaseFieldDeclarationSyntax field } ? field : node;
+
+            var first = declaration.ChildNodesAndTokens().FirstOrDefault(child => !child.IsKind(Microsoft.CodeAnalysis.CSharp.SyntaxKind.AttributeList));
+
+            return first == default ? declaration.SpanStart : first.SpanStart;
+        }
+
+        private static int HeaderEndOf(SyntaxNode node, TextSpan identifier)
+        {
+            return node switch
+            {
+                ExtensionBlockDeclarationSyntax extension => (extension.ParameterList?.Span ?? extension.Keyword.Span).End,
+                TypeDeclarationSyntax type => (type.TypeParameterList?.Span ?? type.Identifier.Span).End,
+                BaseMethodDeclarationSyntax method => method.ParameterList.Span.End,
+                DelegateDeclarationSyntax @delegate => @delegate.ParameterList.Span.End,
+                LocalFunctionStatementSyntax local => local.ParameterList.Span.End,
+                IndexerDeclarationSyntax indexer => indexer.ParameterList.Span.End,
+                ParameterListSyntax list => list.Span.End,
+                InvocationExpressionSyntax invocation => invocation.Span.End,
+                _ => identifier.End
+            };
+        }
+
+        private static TextSpan IdentifierOf(SyntaxNode node)
+        {
+            return node switch
+            {
+                ExtensionBlockDeclarationSyntax extension => extension.Keyword.Span,
+                BaseTypeDeclarationSyntax type => type.Identifier.Span,
+                MethodDeclarationSyntax method => method.Identifier.Span,
+                ConstructorDeclarationSyntax constructor => constructor.Identifier.Span,
+                DestructorDeclarationSyntax destructor => destructor.Identifier.Span,
+                OperatorDeclarationSyntax @operator => @operator.OperatorToken.Span,
+                ConversionOperatorDeclarationSyntax conversion => conversion.Type.Span,
+                PropertyDeclarationSyntax property => property.Identifier.Span,
+                EventDeclarationSyntax @event => @event.Identifier.Span,
+                IndexerDeclarationSyntax indexer => indexer.ThisKeyword.Span,
+                DelegateDeclarationSyntax @delegate => @delegate.Identifier.Span,
+                LocalFunctionStatementSyntax local => local.Identifier.Span,
+                VariableDeclaratorSyntax variable => variable.Identifier.Span,
+                EnumMemberDeclarationSyntax member => member.Identifier.Span,
+                ParameterSyntax parameter => parameter.Identifier.Span,
+                ParameterListSyntax { Parent: TypeDeclarationSyntax owner } => owner.Identifier.Span,
+                AccessorDeclarationSyntax accessor => accessor.Keyword.Span,
+                AttributeSyntax attribute => attribute.Name.Span,
+                InvocationExpressionSyntax invocation => NameOf(invocation.Expression),
+                SingleVariableDesignationSyntax designation => designation.Identifier.Span,
+                _ => node.Span
+            };
+        }
+
+        /// <summary>
+        /// Where a call starts without the call it is chained on: at <c>.Produces</c> in
+        /// <c>app.MapGet(...).Produces(401)</c>, at <c>?.Value</c> in <c>Find()?.Value()</c>. A call that is not
+        /// made on another call starts where it starts.
+        /// </summary>
+        private static int SegmentStartOf(InvocationExpressionSyntax invocation)
+        {
+            switch (invocation.Expression)
+            {
+                case MemberAccessExpressionSyntax access when IsCall(access.Expression):
+                    return access.OperatorToken.SpanStart;
+                case MemberBindingExpressionSyntax binding when binding.FirstAncestorOrSelf<ConditionalAccessExpressionSyntax>() is { } conditional && IsCall(conditional.Expression):
+                    return conditional.OperatorToken.SpanStart;
+                default:
+                    return invocation.SpanStart;
+            }
+        }
+
+        private static bool IsCall(ExpressionSyntax expression)
+        {
+            return expression switch
+            {
+                InvocationExpressionSyntax => true,
+                PostfixUnaryExpressionSyntax suppressed => IsCall(suppressed.Operand),
+                ParenthesizedExpressionSyntax parenthesized => IsCall(parenthesized.Expression),
+                _ => false
+            };
+        }
+
+        /// <summary>The method name of a call: <c>MapGet</c> in <c>app.MapGet&lt;T&gt;(...)</c>.</summary>
+        private static TextSpan NameOf(ExpressionSyntax expression)
+        {
+            return expression switch
+            {
+                MemberAccessExpressionSyntax access => access.Name.Identifier.Span,
+                MemberBindingExpressionSyntax binding => binding.Name.Identifier.Span,
+                GenericNameSyntax generic => generic.Identifier.Span,
+                SimpleNameSyntax name => name.Identifier.Span,
+                _ => expression.Span
+            };
+        }
+    }
+}

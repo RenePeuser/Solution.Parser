@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -47,6 +47,7 @@ namespace Solution.Parser.CSharp
                 IsIterator = body.IsIterator,
                 SourceCode = operatorSyntax.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = operatorSyntax,
                 Location = operatorSyntax.ToCodeLocation(filePath)
             };
         }
@@ -91,6 +92,7 @@ namespace Solution.Parser.CSharp
                 IsIterator = body.IsIterator,
                 SourceCode = conversionSyntax.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = conversionSyntax,
                 Location = conversionSyntax.ToCodeLocation(filePath)
             };
         }

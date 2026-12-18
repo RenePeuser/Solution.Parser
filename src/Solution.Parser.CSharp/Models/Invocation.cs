@@ -24,6 +24,38 @@ namespace Solution.Parser.CSharp
         /// <summary>The explicit type arguments, <c>int</c> in <c>Go&lt;int&gt;()</c>.</summary>
         public ImmutableList<string> TypeArguments { get; init; } = ImmutableList<string>.Empty;
 
+        /// <summary>
+        /// The call without the call it is chained on, with its own location: <c>.Produces&lt;T&gt;(401)</c> of
+        /// <c>app.MapGet(...).Produces&lt;T&gt;(401)</c>, whose <see cref="CodeElement.Location"/> spans the whole
+        /// chain up to it. A call that is not made on another call is its own segment. A finding about one call
+        /// of a chain points here, and a fix replaces exactly this text.
+        /// </summary>
+        public CodePart Segment => Spans?.Header(FilePath) ?? new CodePart { SourceCode = SourceCode, FilePath = FilePath, Location = Location };
+
+        /// <summary>
+        /// The name the call is made on, without <c>this.</c>, <c>!</c> or <c>?</c>: <c>client</c> for
+        /// <c>client.GetAsync()</c>, <c>this._client!.GetAsync()</c> or <c>_factory.client?.GetAsync()</c>.
+        /// Null when the call is made on no name: a plain <c>Go()</c>, a call result, an expression in parentheses.
+        /// </summary>
+        public string? ReceiverName
+        {
+            get
+            {
+                var target = Target?.Trim().TrimEnd('!', '?');
+
+                if (string.IsNullOrEmpty(target) || target.EndsWith(')') || target.EndsWith(']'))
+                {
+                    return null;
+                }
+
+                var name = target[(target.LastIndexOf('.') + 1)..].TrimEnd('!', '?');
+
+                return name.Length > 0 && (char.IsLetter(name[0]) || name[0] is '_' or '@') && name.All(c => char.IsLetterOrDigit(c) || c is '_' or '@')
+                           ? name.TrimStart('@')
+                           : null;
+            }
+        }
+
         /// <summary>True for a call through <c>?.</c>.</summary>
         public bool IsConditional { get; init; }
 

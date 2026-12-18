@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Argument.Check;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -42,6 +42,7 @@ namespace Solution.Parser.CSharp
                                   IsPartOfMultiVariableDeclaration = isMultiVariable,
                                   SourceCode = fieldDeclarationSyntax.ToSourceCode(),
                                   FilePath = filePath,
+                                  DeclarationNode = variable,
                                   Location = location
                               })
                               .ToImmutableList();

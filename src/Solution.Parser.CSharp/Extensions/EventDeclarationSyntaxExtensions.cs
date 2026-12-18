@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Argument.Check;
 using Microsoft.CodeAnalysis;
@@ -33,6 +33,7 @@ namespace Solution.Parser.CSharp
                 Remove = eventDeclarationSyntax.AccessorList.Find(SyntaxKind.RemoveAccessorDeclaration, filePath),
                 SourceCode = eventDeclarationSyntax.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = eventDeclarationSyntax,
                 Location = eventDeclarationSyntax.ToCodeLocation(filePath)
             };
         }

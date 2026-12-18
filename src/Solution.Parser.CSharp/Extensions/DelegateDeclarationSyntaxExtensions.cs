@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Argument.Check;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -28,6 +28,7 @@ namespace Solution.Parser.CSharp
                 Documentation = delegateSyntax.ToDocumentation(),
                 SourceCode = delegateSyntax.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = delegateSyntax,
                 Location = delegateSyntax.ToCodeLocation(filePath)
             };
         }

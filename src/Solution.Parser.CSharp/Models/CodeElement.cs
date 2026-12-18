@@ -45,6 +45,12 @@ namespace Solution.Parser.CSharp
             init => _sourceSlice = SourceSlice.Of(value);
         }
 
+        /// <summary>Sets the text by a span of the file text, for a part that is no node of its own.</summary>
+        internal SourceSlice Slice
+        {
+            init => _sourceSlice = value;
+        }
+
         /// <summary>Equal when kind, text, file and location are, whether the text was cut out yet or not.</summary>
         public virtual bool Equals(CodeElement? other)
         {

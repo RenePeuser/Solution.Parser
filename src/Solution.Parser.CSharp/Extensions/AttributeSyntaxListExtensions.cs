@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -41,6 +41,7 @@ namespace Solution.Parser.CSharp
                 Target = list.Target?.Identifier.ValueText,
                 SourceCode = attribute.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = attribute,
                 Location = attribute.ToCodeLocation(filePath)
             };
         }

@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Argument.Check;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -30,6 +30,7 @@ namespace Solution.Parser.CSharp
                 EnumFields = enumDeclarationSyntax.Members.Select(m => m.ToEnumField(filePath)).ToImmutableList(),
                 SourceCode = enumDeclarationSyntax.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = enumDeclarationSyntax,
                 Location = enumDeclarationSyntax.ToCodeLocation(filePath)
             };
         }
@@ -47,6 +48,7 @@ namespace Solution.Parser.CSharp
                 Value = member.EqualsValue?.Value.ToSourceCode(),
                 SourceCode = member.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = member,
                 Location = member.ToCodeLocation(filePath)
             };
         }

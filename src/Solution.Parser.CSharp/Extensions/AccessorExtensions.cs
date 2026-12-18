@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -132,6 +132,7 @@ namespace Solution.Parser.CSharp
                 IsIterator = body.IsIterator,
                 SourceNode = node,
                 FilePath = filePath,
+                DeclarationNode = node,
                 Location = node.ToCodeLocation(filePath)
             };
         }

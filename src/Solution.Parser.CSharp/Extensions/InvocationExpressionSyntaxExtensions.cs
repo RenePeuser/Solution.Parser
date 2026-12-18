@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -56,6 +56,7 @@ namespace Solution.Parser.CSharp
                 Arguments = invocation.ArgumentList.Arguments.Select((a, i) => a.ToInvocationArgument(i, filePath)).ToImmutableList(),
                 SourceCode = invocation.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = invocation,
                 Location = invocation.ToCodeLocation(filePath)
             };
 

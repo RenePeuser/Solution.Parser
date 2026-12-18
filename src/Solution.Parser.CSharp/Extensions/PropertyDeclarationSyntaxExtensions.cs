@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Argument.Check;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -32,6 +32,7 @@ namespace Solution.Parser.CSharp
                 IsNullable = propertyDeclarationSyntax.Type is NullableTypeSyntax,
                 SourceCode = propertyDeclarationSyntax.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = propertyDeclarationSyntax,
                 Location = propertyDeclarationSyntax.ToCodeLocation(filePath)
             };
         }

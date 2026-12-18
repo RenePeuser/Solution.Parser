@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Argument.Check;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -51,6 +51,7 @@ namespace Solution.Parser.CSharp
                 IsPartialDefinition = modifiers.Contains(Modifier.Partial) && hasNoBody,
                 SourceCode = methodDeclarationSyntax.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = methodDeclarationSyntax,
                 Location = methodDeclarationSyntax.ToCodeLocation(filePath)
             };
         }

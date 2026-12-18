@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -26,6 +26,7 @@ namespace Solution.Parser.CSharp
                 ExplicitInterfaceSpecifier = indexerDeclarationSyntax.ExplicitInterfaceSpecifier?.Name.ToSourceCode(),
                 SourceCode = indexerDeclarationSyntax.ToSourceCode(),
                 FilePath = filePath,
+                DeclarationNode = indexerDeclarationSyntax,
                 Location = indexerDeclarationSyntax.ToCodeLocation(filePath)
             };
         }

@@ -119,6 +119,7 @@ namespace Solution.Parser.CSharp
                 IsNullable = parameter.Type is NullableTypeSyntax,
                 SourceNode = parameter,
                 FilePath = filePath,
+                DeclarationNode = parameter,
                 Location = parameter.ToCodeLocation(filePath)
             };
         }
@@ -188,6 +189,7 @@ namespace Solution.Parser.CSharp
                                                       IsRecordStruct = record.ClassOrStructKeyword.IsKind(SyntaxKind.StructKeyword),
                                                       SourceCode = syntaxTree,
                                                       FilePath = filePath,
+                                                      DeclarationNode = syntax,
                                                       Location = location
                                                   },
                 StructDeclarationSyntax => new Struct
@@ -197,6 +199,7 @@ namespace Solution.Parser.CSharp
                                                Namespace = nameSpace,
                                                SourceCode = syntaxTree,
                                                FilePath = filePath,
+                                               DeclarationNode = syntax,
                                                Location = location
                                            },
                 InterfaceDeclarationSyntax => new Interface
@@ -206,6 +209,7 @@ namespace Solution.Parser.CSharp
                                                   Namespace = nameSpace,
                                                   SourceCode = syntaxTree,
                                                   FilePath = filePath,
+                                                  DeclarationNode = syntax,
                                                   Location = location
                                               },
                 _ => new Class
@@ -215,6 +219,7 @@ namespace Solution.Parser.CSharp
                          Namespace = nameSpace,
                          SourceCode = syntaxTree,
                          FilePath = filePath,
+                         DeclarationNode = syntax,
                          Location = location
                      }
             };
