@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Argument.Check;
 using Microsoft.CodeAnalysis;
@@ -22,7 +22,8 @@ namespace Solution.Parser.CSharp
                              .ToImmutableList();
         }
 
-        internal static ImmutableList<ParseDiagnostic> ToParseDiagnostics(this SyntaxTree syntaxTree, string filePath)
+        internal static ImmutableList<ParseDiagnostic> ToParseDiagnostics(this SyntaxTree syntaxTree,
+                                                                          string filePath)
         {
             return syntaxTree.GetDiagnostics()
                              .Select(d => new ParseDiagnostic(d.Id,
@@ -33,7 +34,8 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary>Every <c>#pragma warning</c> of the file, in source order, those inside types and bodies included.</summary>
-        internal static ImmutableList<PragmaWarning> ToPragmaWarnings(this SyntaxTree syntaxTree, string filePath)
+        internal static ImmutableList<PragmaWarning> ToPragmaWarnings(this SyntaxTree syntaxTree,
+                                                                      string filePath)
         {
             var pragmas = ImmutableList.CreateBuilder<PragmaWarning>();
 
@@ -85,7 +87,8 @@ namespace Solution.Parser.CSharp
                        : null;
         }
 
-        private static CodeLocation ToLocation(Diagnostic diagnostic, string filePath)
+        private static CodeLocation ToLocation(Diagnostic diagnostic,
+                                               string filePath)
         {
             var span = diagnostic.Location.GetLineSpan().Span;
             var textSpan = diagnostic.Location.SourceSpan;

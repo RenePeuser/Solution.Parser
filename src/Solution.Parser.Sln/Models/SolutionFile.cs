@@ -13,9 +13,9 @@ namespace Solution.Parser.Sln
     public class SolutionFile
     {
         internal SolutionFile(FileInfo fileInfo,
-            ImmutableList<ProjectFile> projectFiles,
-            ImmutableList<ProjectFile> productiveProjectFiles,
-            ImmutableList<ProjectFile> unitTestProjectFiles)
+                              ImmutableList<ProjectFile> projectFiles,
+                              ImmutableList<ProjectFile> productiveProjectFiles,
+                              ImmutableList<ProjectFile> unitTestProjectFiles)
         {
             FileInfo = fileInfo;
             Projects = projectFiles;
@@ -49,10 +49,10 @@ namespace Solution.Parser.Sln
 
         /// <summary>Every Directory.Build.props, .targets and Directory.Packages.props any project of the solution gets, each once.</summary>
         public ImmutableList<MsBuildFile> DirectoryBuildFiles => Projects.SelectMany(project => project.MsBuildFiles.Where(file => file != project.MsBuildFile)
-                                                                                                          .Append(project.DirectoryPackagesProps))
-                                                                          .OfType<MsBuildFile>()
-                                                                          .DistinctBy(file => file.Path, StringComparer.OrdinalIgnoreCase)
-                                                                          .ToImmutableList();
+                                                                                                       .Append(project.DirectoryPackagesProps))
+                                                                         .OfType<MsBuildFile>()
+                                                                         .DistinctBy(file => file.Path, StringComparer.OrdinalIgnoreCase)
+                                                                         .ToImmutableList();
 
         /// <summary>The global.json the dotnet CLI uses for the solution: the nearest one from the solution folder upwards.</summary>
         public FileInfo? GlobalJson => Directory.NearestFile("global.json");
@@ -93,7 +93,8 @@ namespace Solution.Parser.Sln
         /// of both, where <c>.slnx</c> wins when both exist side by side.
         /// </param>
         /// <param name="startDirectory">Where the search starts, the directory of the running assembly by default.</param>
-        public static SolutionFile Find(string solutionName, DirectoryInfo? startDirectory = null)
+        public static SolutionFile Find(string solutionName,
+                                        DirectoryInfo? startDirectory = null)
         {
             Throw.IfNullOrWhiteSpace(solutionName);
 

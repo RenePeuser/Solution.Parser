@@ -92,7 +92,7 @@ namespace Solution.Parser.Xaml.Test
                                because: "the document element is declared in nothing",
                                fix: BuilderFix);
 
-            Assert.That.AreEqual<string>(["Grid", "Border", "StackPanel", "Grid", "UserControl"],
+            Assert.That.AreEqual(["Grid", "Border", "StackPanel", "Grid", "UserControl"],
                                          textBlock.Ancestors().Select(a => a.TypeName),
                                          because: "walking up from an element is how a rule reports where a violation sits, "
                                                   + "and the old builder passed null as the parent everywhere",
@@ -103,18 +103,18 @@ namespace Solution.Parser.Xaml.Test
         public void Property_Elements_Are_Properties_Rather_Than_Children()
         {
             var tree = ParseFragment("""
-                <Grid>
-                  <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition />
-                  </Grid.RowDefinitions>
-                  <Button />
-                </Grid>
-                """);
+                                     <Grid>
+                                       <Grid.RowDefinitions>
+                                         <RowDefinition Height="Auto" />
+                                         <RowDefinition />
+                                       </Grid.RowDefinitions>
+                                       <Button />
+                                     </Grid>
+                                     """);
 
             var grid = tree.OfTypeName("Grid").Single();
 
-            Assert.That.AreEqual<string>(["Button"],
+            Assert.That.AreEqual(["Button"],
                                          grid.Children.Select(c => c.TypeName),
                                          because: "XAML treats <Grid.RowDefinitions> as a property of the Grid, not as a child of it, "
                                                   + "and the old parser turned it into a control named Grid.RowDefinitions",

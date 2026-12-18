@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Xml.Linq;
 using Extensions.Pack;
 
@@ -24,8 +24,8 @@ namespace Solution.Parser.Project
         private static string NameFromInclude(string include)
         {
             return include.IsNullOrWhiteSpace()
-                ? string.Empty
-                : Path.GetFileNameWithoutExtension(include.Replace('\\', Path.DirectorySeparatorChar));
+                       ? string.Empty
+                       : Path.GetFileNameWithoutExtension(include.Replace('\\', Path.DirectorySeparatorChar));
         }
     }
 }

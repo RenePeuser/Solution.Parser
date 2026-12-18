@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -6,7 +6,8 @@ namespace Solution.Parser.CSharp
 {
     internal static class PatternSyntaxExtensions
     {
-        internal static Pattern ToPattern(this PatternSyntax pattern, string filePath)
+        internal static Pattern ToPattern(this PatternSyntax pattern,
+                                          string filePath)
         {
             // (p) means p.
             while (pattern is ParenthesizedPatternSyntax parenthesized)
@@ -24,9 +25,17 @@ namespace Solution.Parser.CSharp
 
             return pattern switch
             {
-                ConstantPatternSyntax constant => seed with { Kind = PatternKind.Constant, Value = constant.Expression.ToExpression(filePath) },
+                ConstantPatternSyntax constant => seed with
+                {
+                    Kind = PatternKind.Constant,
+                    Value = constant.Expression.ToExpression(filePath)
+                },
 
-                TypePatternSyntax type => seed with { Kind = PatternKind.Type, TypeReference = type.Type.ToTypeReference(filePath) },
+                TypePatternSyntax type => seed with
+                {
+                    Kind = PatternKind.Type,
+                    TypeReference = type.Type.ToTypeReference(filePath)
+                },
 
                 DeclarationPatternSyntax declaration => seed with
                 {
@@ -35,7 +44,11 @@ namespace Solution.Parser.CSharp
                     Designation = declaration.Designation.ToName()
                 },
 
-                VarPatternSyntax var => seed with { Kind = PatternKind.Var, Designation = var.Designation.ToName() },
+                VarPatternSyntax var => seed with
+                {
+                    Kind = PatternKind.Var,
+                    Designation = var.Designation.ToName()
+                },
 
                 DiscardPatternSyntax => seed with { Kind = PatternKind.Discard },
 
@@ -46,7 +59,11 @@ namespace Solution.Parser.CSharp
                     Value = relational.Expression.ToExpression(filePath)
                 },
 
-                UnaryPatternSyntax not => seed with { Kind = PatternKind.Not, Operand = not.Pattern.ToPattern(filePath) },
+                UnaryPatternSyntax not => seed with
+                {
+                    Kind = PatternKind.Not,
+                    Operand = not.Pattern.ToPattern(filePath)
+                },
 
                 BinaryPatternSyntax binary => seed with
                 {
@@ -63,12 +80,12 @@ namespace Solution.Parser.CSharp
                     Designation = recursive.Designation?.ToName(),
                     Positional = recursive.PositionalPatternClause?.Subpatterns.Select(s => s.Pattern.ToPattern(filePath)).ToImmutableList() ?? ImmutableList<Pattern>.Empty,
                     Properties = recursive.PropertyPatternClause?.Subpatterns
-                                          .Select(s => new PropertyPattern
-                                          {
-                                              Name = s.ExpressionColon?.Expression.ToSourceCode() ?? string.Empty,
-                                              Pattern = s.Pattern.ToPattern(filePath)
-                                          })
-                                          .ToImmutableList() ?? ImmutableList<PropertyPattern>.Empty,
+                                                                              .Select(s => new PropertyPattern
+                                                                              {
+                                                                                  Name = s.ExpressionColon?.Expression.ToSourceCode() ?? string.Empty,
+                                                                                  Pattern = s.Pattern.ToPattern(filePath)
+                                                                              })
+                                                                              .ToImmutableList() ?? ImmutableList<PropertyPattern>.Empty,
                     IsPropertyClause = recursive.PropertyPatternClause is not null
                 },
 
@@ -79,14 +96,19 @@ namespace Solution.Parser.CSharp
                     Elements = list.Patterns.Select(p => p.ToPattern(filePath)).ToImmutableList()
                 },
 
-                SlicePatternSyntax slice => seed with { Kind = PatternKind.Slice, Operand = slice.Pattern?.ToPattern(filePath) },
+                SlicePatternSyntax slice => seed with
+                {
+                    Kind = PatternKind.Slice,
+                    Operand = slice.Pattern?.ToPattern(filePath)
+                },
 
                 _ => seed
             };
         }
 
         /// <summary>The pattern of the old <c>x is Foo</c>, which names a type without the pattern syntax.</summary>
-        internal static Pattern ToTypePattern(this TypeSyntax type, string filePath)
+        internal static Pattern ToTypePattern(this TypeSyntax type,
+                                              string filePath)
         {
             return new Pattern
             {

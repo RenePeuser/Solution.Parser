@@ -14,7 +14,8 @@ namespace Solution.Parser.Sln
         {
         }
 
-        private SolutionFileName(string value, bool formatIsMandatory)
+        private SolutionFileName(string value,
+                                 bool formatIsMandatory)
         {
             Throw.IfNullOrWhiteSpace(value);
 

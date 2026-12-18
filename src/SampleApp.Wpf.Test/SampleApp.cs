@@ -34,6 +34,7 @@ namespace SampleApp.Wpf.Test
                               sampleApp.SourceFiles.GetCSharpFiles().Select(CSharpSyntaxTree.Parse).AllTypes());
         }
 
-        private sealed record Parsed(ImmutableList<XamlSyntaxTree> Views, ImmutableList<TypeDeclaration> Types);
+        private sealed record Parsed(ImmutableList<XamlSyntaxTree> Views,
+                                     ImmutableList<TypeDeclaration> Types);
     }
 }

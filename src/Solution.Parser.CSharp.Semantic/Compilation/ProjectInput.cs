@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
@@ -30,14 +30,14 @@ namespace Solution.Parser.CSharp
     {
         /// <summary>The usings the SDK adds for <c>&lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;</c>, for a project that was never built.</summary>
         internal const string DefaultImplicitUsings = """
-            global using global::System;
-            global using global::System.Collections.Generic;
-            global using global::System.IO;
-            global using global::System.Linq;
-            global using global::System.Net.Http;
-            global using global::System.Threading;
-            global using global::System.Threading.Tasks;
-            """;
+                                                      global using global::System;
+                                                      global using global::System.Collections.Generic;
+                                                      global using global::System.IO;
+                                                      global using global::System.Linq;
+                                                      global using global::System.Net.Http;
+                                                      global using global::System.Threading;
+                                                      global using global::System.Threading.Tasks;
+                                                      """;
 
         internal static ProjectInput From(ProjectFile project)
         {
@@ -57,7 +57,9 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary>A single project of code given in memory, compiled against the running runtime.</summary>
-        internal static ProjectInput InMemory(string key, ImmutableList<string> sourceFiles, ImmutableList<string> generatedFiles)
+        internal static ProjectInput InMemory(string key,
+                                              ImmutableList<string> sourceFiles,
+                                              ImmutableList<string> generatedFiles)
         {
             return new ProjectInput(key,
                                     key,
@@ -72,7 +74,8 @@ namespace Solution.Parser.CSharp
                                                                                     CompilationOptionsFor("enable", null))));
         }
 
-        private static CompileInputs CompileInputsOf(ProjectFile project, string projectDirectory)
+        private static CompileInputs CompileInputsOf(ProjectFile project,
+                                                     string projectDirectory)
         {
             var document = project.Document;
             var assets = AssetsFile.TryRead(projectDirectory);
@@ -139,7 +142,8 @@ namespace Solution.Parser.CSharp
         /// IntelliSense copies of the XAML output and source generator output written to disk, which the
         /// generators produce again in memory.
         /// </summary>
-        private static bool IsIntermediate(string file, string outputDirectory)
+        private static bool IsIntermediate(string file,
+                                           string outputDirectory)
         {
             var relative = Path.GetRelativePath(outputDirectory, file);
 
@@ -168,7 +172,8 @@ namespace Solution.Parser.CSharp
             return new CSharpParseOptions(version, DocumentationMode.Parse);
         }
 
-        private static CSharpCompilationOptions CompilationOptionsFor(string? nullable, string? allowUnsafe)
+        private static CSharpCompilationOptions CompilationOptionsFor(string? nullable,
+                                                                      string? allowUnsafe)
         {
             var nullableContext = nullable?.ToLowerInvariant() switch
             {
@@ -185,7 +190,8 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary>The last value of an MSBuild property in the csproj itself; Directory.Build.props is not evaluated.</summary>
-        private static string? Property(XDocument document, string name)
+        private static string? Property(XDocument document,
+                                        string name)
         {
             return document.Descendants()
                            .Where(e => e.Name.LocalName == name && e.Parent?.Name.LocalName == "PropertyGroup")

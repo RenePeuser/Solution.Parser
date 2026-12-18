@@ -14,7 +14,9 @@ namespace Solution.Parser.Xaml
             return token.Name.EqualsTo("Static");
         }
 
-        public PropertyValue Parse(MarkupToken token, XamlLocation location, XamlParseContext context)
+        public PropertyValue Parse(MarkupToken token,
+                                   XamlLocation location,
+                                   XamlParseContext context)
         {
             var member = token.NamedOrFirstPositional("Member").Split(':').Last();
             var separator = member.LastIndexOf('.');

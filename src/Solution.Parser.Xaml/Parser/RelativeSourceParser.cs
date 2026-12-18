@@ -14,7 +14,9 @@ namespace Solution.Parser.Xaml
             return token.Name.EqualsTo("RelativeSource");
         }
 
-        public PropertyValue Parse(MarkupToken token, XamlLocation location, XamlParseContext context)
+        public PropertyValue Parse(MarkupToken token,
+                                   XamlLocation location,
+                                   XamlParseContext context)
         {
             var ancestorType = (token["AncestorType"] ?? string.Empty).ToTypeName(location, context);
 
@@ -34,7 +36,8 @@ namespace Solution.Parser.Xaml
         /// The mode comes from <c>Mode=</c> or from the positional argument. Naming an ancestor type
         /// without a mode implies <c>FindAncestor</c>, which is how WPF reads it too.
         /// </summary>
-        private static string Mode(MarkupToken token, string ancestorType)
+        private static string Mode(MarkupToken token,
+                                   string ancestorType)
         {
             var mode = token.NamedOrFirstPositional("Mode");
 

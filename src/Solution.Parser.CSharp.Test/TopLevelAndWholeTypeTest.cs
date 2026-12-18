@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using AspNetCore.Simple.MsTest.Sdk;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -18,16 +18,16 @@ namespace Solution.Parser.CSharp.Test
         public void A_Top_Level_Statement_Answers_Like_One_In_A_Method()
         {
             var tree = ParseCode("""
-                var client = new HttpClient();
+                                 var client = new HttpClient();
 
-                foreach (var url in urls)
-                {
-                    await client.GetAsync(url);
-                    urls.ForEach(u => { if (u.Length == 0) { return; } });
-                }
+                                 foreach (var url in urls)
+                                 {
+                                     await client.GetAsync(url);
+                                     urls.ForEach(u => { if (u.Length == 0) { return; } });
+                                 }
 
-                Console.WriteLine($"done at {DateTime.Now}");
-                """);
+                                 Console.WriteLine($"done at {DateTime.Now}");
+                                 """);
 
             var loop = tree.Statements.OfType<LoopStatement>().Single();
 
@@ -47,18 +47,18 @@ namespace Solution.Parser.CSharp.Test
         public void A_Local_Function_At_Top_Level_Keeps_Its_Code_With_The_Top_Level()
         {
             var tree = ParseCode("""
-                Run();
+                                 Run();
 
-                void Run()
-                {
-                    Log("run");
-                    int Inner() => Count();
-                }
-                """);
+                                 void Run()
+                                 {
+                                     Log("run");
+                                     int Inner() => Count();
+                                 }
+                                 """);
 
             var function = tree.Statements[1];
 
-            Assert.That.AreEqual<string>(["Log"],
+            Assert.That.AreEqual(["Log"],
                                          function.Invocations.Select(i => i.Name),
                                          because: "a local function at top level has no member of its own, so its calls stay with it; one nested in it reports its own",
                                          fix: "Descend into a top level local function in BodyScan.OfTopLevel, not into the ones nested in it");
@@ -70,22 +70,22 @@ namespace Solution.Parser.CSharp.Test
             ImmutableList<CSharpSyntaxTree> trees =
             [
                 ParseCode("""
-                    namespace Shop;
-                    public partial class Order : IEntity { public void Save() { } }
-                    public class Invoice { public void Print() { } }
-                    """),
+                          namespace Shop;
+                          public partial class Order : IEntity { public void Save() { } }
+                          public class Invoice { public void Print() { } }
+                          """),
                 ParseCode("""
-                    namespace Shop;
-                    public partial class Order : IValidatable { public bool IsValid { get; } public void Validate() { } }
-                    public partial class Order<T> { public void Map() { } }
-                    """),
+                          namespace Shop;
+                          public partial class Order : IValidatable { public bool IsValid { get; } public void Validate() { } }
+                          public partial class Order<T> { public void Map() { } }
+                          """),
                 ParseCode("""
-                    namespace Billing;
-                    public partial class Order { public void Charge() { } }
-                    """)
+                          namespace Billing;
+                          public partial class Order { public void Charge() { } }
+                          """)
             ];
 
-            Assert.That.AreEqual<string>(["Shop.Order", "Shop.Invoice", "Shop.Order", "Billing.Order"],
+            Assert.That.AreEqual(["Shop.Order", "Shop.Invoice", "Shop.Order", "Billing.Order"],
                                          trees.WholeTypes.Select(t => t.FullyQualifiedName),
                                          because: "the two parts of Shop.Order are one type; Order<T> and Billing.Order are other types of the same name",
                                          fix: "Join only partial types of the same kind, name and number of type parameters in WholeType.Join");
@@ -124,7 +124,7 @@ namespace Solution.Parser.CSharp.Test
                            where type.Methods.Count > 2
                            select $"{type.Name} has {type.Methods.Count} methods in {type.Parts.Count} files";
 
-            Assert.That.AreEqual<string>(["Big has 3 methods in 2 files"],
+            Assert.That.AreEqual(["Big has 3 methods in 2 files"],
                                          findings,
                                          because: "neither part of Big has more than two methods, the class does",
                                          fix: "Check trees.WholeTypes");

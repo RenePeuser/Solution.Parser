@@ -27,6 +27,7 @@ namespace Solution.Parser.AspNet
             {
                 var newDeclarationType = declarationToType.Declaration;
                 var properties = declarationToType.Type.GetProperties();
+
                 foreach (var property in properties)
                 {
                     // Important generic types, and crazy types like T<T1<T2<T3>>> can be declared 
@@ -46,7 +47,6 @@ namespace Solution.Parser.AspNet
                             continue;
                         }
 
-
                         // If property type is matching data model use simplified version :) 
                         if (declarationToTypes.Any(declaratonToType => declaratonToType.Declaration.FullyQualifiedName.EqualsTo(type.FullName)))
                         {
@@ -61,10 +61,7 @@ namespace Solution.Parser.AspNet
                         newSyntaxTree = newSyntaxTree.ReplaceWholeWord($", {type.Name}", $", {type.FullName} ");
 
                         // Unknown type like Pulse.Common or external lib so we have to replace it with full qualified name
-                        newDeclarationType = newDeclarationType with
-                        {
-                            SourceCode = newSyntaxTree
-                        };
+                        newDeclarationType = newDeclarationType with { SourceCode = newSyntaxTree };
                     }
                 }
 
@@ -73,13 +70,17 @@ namespace Solution.Parser.AspNet
         }
     }
 
-
     internal static class StringExtensions
     {
-        internal static string ReplaceWholeWord(this string sourceString, string wordToFind, string replacement, RegexOptions regexOptions = RegexOptions.IgnoreCase)
+        internal static string ReplaceWholeWord(this string sourceString,
+                                                string wordToFind,
+                                                string replacement,
+                                                RegexOptions regexOptions = RegexOptions.IgnoreCase)
         {
             var pattern = $"\\b{wordToFind}\\b";
-            return Regex.Replace(sourceString, pattern, replacement, regexOptions);
+
+            return Regex.Replace(sourceString, pattern, replacement,
+                                 regexOptions);
         }
     }
 }

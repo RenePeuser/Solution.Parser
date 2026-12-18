@@ -6,7 +6,8 @@ namespace Solution.Parser.CSharp
 {
     internal static class IndexerDeclarationSyntaxExtensions
     {
-        internal static Indexer ToIndexer(this IndexerDeclarationSyntax indexerDeclarationSyntax, string filePath)
+        internal static Indexer ToIndexer(this IndexerDeclarationSyntax indexerDeclarationSyntax,
+                                          string filePath)
         {
             const string Name = "this[]";
 

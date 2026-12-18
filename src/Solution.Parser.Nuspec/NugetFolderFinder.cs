@@ -9,6 +9,7 @@ namespace Solution.Parser.Nuspec
         {
             var userPath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             var nugetDirectory = new DirectoryInfo(Path.Combine(userPath, ".nuget"));
+
             return nugetDirectory;
         }
     }

@@ -17,7 +17,8 @@ namespace Solution.Parser.Project
             var includeContainsVersion = include.Contains(ParserHelper.Version);
             var specificVersion = element.ElementBy(ParserHelper.SpecificVersion)?.ToBool(includeContainsVersion) ?? false;
 
-            return new AssemblyReference(include, copyLocal, hintPath, specificVersion, name ?? string.Empty);
+            return new AssemblyReference(include, copyLocal, hintPath,
+                                         specificVersion, name ?? string.Empty);
         }
     }
 }

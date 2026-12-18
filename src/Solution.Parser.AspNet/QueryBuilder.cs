@@ -32,12 +32,14 @@ namespace Solution.Parser.AspNet
         internal string BuildFrom(Method method)
         {
             var queryParams = CollectQueryParam(method).ToImmutableList();
+
             if (queryParams.IsEmpty())
             {
                 return string.Empty;
             }
 
             var queryParamsFlatten = queryParams.Flatten("&");
+
             return $"?{queryParamsFlatten}";
         }
 
@@ -58,6 +60,7 @@ namespace Solution.Parser.AspNet
                 {
                     // {resourceTypeIds.ToQueryParams("resourceTypeId")}
                     yield return @$"{{{parameter.Name}.ToQueryParams(""{parameterName}"")}}";
+
                     continue;
                 }
 

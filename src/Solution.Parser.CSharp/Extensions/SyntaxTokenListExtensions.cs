@@ -33,7 +33,8 @@ namespace Solution.Parser.CSharp
         /// accessibility modifier is present. Without this an absent modifier is indistinguishable
         /// from <c>private</c>, which makes rules such as "no public fields" unwritable.
         /// </summary>
-        internal static Accessibility ToAccessibility(this SyntaxTokenList tokens, SyntaxNode declaration)
+        internal static Accessibility ToAccessibility(this SyntaxTokenList tokens,
+                                                      SyntaxNode declaration)
         {
             var isProtected = tokens.Any(SyntaxKind.ProtectedKeyword);
             var isInternal = tokens.Any(SyntaxKind.InternalKeyword);

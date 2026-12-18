@@ -8,7 +8,8 @@ namespace Solution.Parser.Xaml
         {
         }
 
-        public CanNotParseMarkupException(string message, Exception innerException) : base(message, innerException)
+        public CanNotParseMarkupException(string message,
+                                          Exception innerException) : base(message, innerException)
         {
         }
     }

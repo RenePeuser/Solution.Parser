@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using AspNetCore.Simple.MsTest.Sdk;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static Solution.Parser.CSharp.Test.ParseHelper;
@@ -15,14 +15,14 @@ namespace Solution.Parser.CSharp.Test
         private static Method ParseMethod(string body)
         {
             return ParseCode($$"""
-                public class Holder
-                {
-                    public void Go(Order order, int count)
-                    {
-                {{body}}
-                    }
-                }
-                """).Classes.Single().Methods.Single();
+                               public class Holder
+                               {
+                                   public void Go(Order order, int count)
+                                   {
+                               {{body}}
+                                   }
+                               }
+                               """).Classes.Single().Methods.Single();
         }
 
         private static Expression ParseInitializer(string expression)
@@ -81,7 +81,7 @@ namespace Solution.Parser.CSharp.Test
                                because: "a call is a method name on a receiver",
                                fix: "Take Name and Target of a call from what is called");
 
-            Assert.That.AreEqual<ExpressionKind>([ExpressionKind.Identifier, ExpressionKind.Binary],
+            Assert.That.AreEqual([ExpressionKind.Identifier, ExpressionKind.Binary],
                                                  call.Arguments.Select(a => a.Kind),
                                                  because: "the arguments are expressions as well",
                                                  fix: "Set Arguments for an InvocationExpressionSyntax");
@@ -115,12 +115,13 @@ namespace Solution.Parser.CSharp.Test
                                because: "new Foo(...) { ... } has arguments and an initializer",
                                fix: "Set Arguments and Elements for an ObjectCreationExpressionSyntax");
 
-            Assert.That.AreEqual<ExpressionKind>([ExpressionKind.NumericLiteral, ExpressionKind.Spread],
+            Assert.That.AreEqual([ExpressionKind.NumericLiteral, ExpressionKind.Spread],
                                                  collection.Elements.Select(e => e.Kind),
                                                  because: "a spread in a collection expression is an element of its own",
                                                  fix: "Map a SpreadElementSyntax to ExpressionKind.Spread");
 
-            Assert.That.AreEqual(2, tuple.Elements.Count, because: "a tuple has its elements", fix: "Set Elements for a TupleExpressionSyntax");
+            Assert.That.AreEqual(2, tuple.Elements.Count, because: "a tuple has its elements",
+                                 fix: "Set Elements for a TupleExpressionSyntax");
 
             var slice = range.Arguments.Single();
 
@@ -133,18 +134,18 @@ namespace Solution.Parser.CSharp.Test
         public void Descendants_Walk_The_Whole_Tree()
         {
             var method = ParseMethod("""
-                        if (order.Customer != null && Check(order.Lines.Count == 0))
-                        {
-                            Log($"empty {order.Id}");
-                        }
-                        var names = order.Lines.Select(l => l.Name == null ? "" : l.Name);
-                """);
+                                             if (order.Customer != null && Check(order.Lines.Count == 0))
+                                             {
+                                                 Log($"empty {order.Id}");
+                                             }
+                                             var names = order.Lines.Select(l => l.Name == null ? "" : l.Name);
+                                     """);
 
             var nullComparisons = method.AllExpressions
                                         .Where(e => e.Kind == ExpressionKind.Binary && e.Operator is "==" or "!=" && e.Right?.Kind == ExpressionKind.NullLiteral)
                                         .Select(e => e.SourceCode);
 
-            Assert.That.AreEqual<string>(["order.Customer != null", "l.Name == null"],
+            Assert.That.AreEqual(["order.Customer != null", "l.Name == null"],
                                          nullComparisons,
                                          because: "a rule finds every comparison with null, also inside a lambda",
                                          fix: "Walk Children in Expression.DescendantsAndSelf and gather the roots in MemberWithBody.AllExpressions");
@@ -158,11 +159,11 @@ namespace Solution.Parser.CSharp.Test
         public void An_Expression_Body_Is_Walked()
         {
             var method = ParseCode("""
-                public class Holder
-                {
-                    public bool IsEmpty(Order order) => order.Lines == null || order.Lines.Count == 0;
-                }
-                """).Classes.Single().Methods.Single();
+                                   public class Holder
+                                   {
+                                       public bool IsEmpty(Order order) => order.Lines == null || order.Lines.Count == 0;
+                                   }
+                                   """).Classes.Single().Methods.Single();
 
             Assert.That.IsTrue(method.ExpressionBody is { Kind: ExpressionKind.Binary, Operator: "||" } &&
                                method.AllExpressions.Count(e => e.Operator == "==") == 2,
@@ -219,7 +220,7 @@ namespace Solution.Parser.CSharp.Test
                                because: "a property pattern names a type and may declare a variable",
                                fix: "Read Type and Designation of a RecursivePatternSyntax");
 
-            Assert.That.AreEqual<string>(["Status", "Customer.Age"],
+            Assert.That.AreEqual(["Status", "Customer.Age"],
                                          pattern.Properties.Select(p => p.Name),
                                          because: "each property pattern names its property, extended ones with the dot",
                                          fix: "Take the ExpressionColon of each subpattern");
@@ -242,14 +243,15 @@ namespace Solution.Parser.CSharp.Test
             var list = ParseInitializer("items is [1, .., var last]").Pattern!;
             var positional = ParseInitializer("point is (0, _)").Pattern!;
 
-            Assert.That.AreEqual<PatternKind>([PatternKind.Constant, PatternKind.Slice, PatternKind.Var],
+            Assert.That.AreEqual([PatternKind.Constant, PatternKind.Slice, PatternKind.Var],
                                               list.Elements.Select(e => e.Kind),
                                               because: "a list pattern has its elements, a slice among them",
                                               fix: "Map ListPatternSyntax, SlicePatternSyntax and VarPatternSyntax");
 
-            Assert.That.AreEqual("last", list.Elements[2].Designation, because: "var last declares last", fix: "Read the designation of a VarPatternSyntax");
+            Assert.That.AreEqual("last", list.Elements[2].Designation, because: "var last declares last",
+                                 fix: "Read the designation of a VarPatternSyntax");
 
-            Assert.That.AreEqual<PatternKind>([PatternKind.Constant, PatternKind.Discard],
+            Assert.That.AreEqual([PatternKind.Constant, PatternKind.Discard],
                                               positional.Positional.Select(p => p.Kind),
                                               because: "(0, _) deconstructs and tests each part",
                                               fix: "Read the PositionalPatternClause of a RecursivePatternSyntax");
@@ -259,20 +261,20 @@ namespace Solution.Parser.CSharp.Test
         public void Switch_Labels_And_Arms_Have_Typed_Patterns()
         {
             var method = ParseMethod("""
-                        switch (order.Status)
-                        {
-                            case "open":
-                            case Status.Closed or Status.Archived:
-                                break;
-                            case null:
-                                break;
-                        }
-                        var label = order switch { SpecialOrder { Total: > 100 } => "big", null => "none", _ => "other" };
-                """);
+                                             switch (order.Status)
+                                             {
+                                                 case "open":
+                                                 case Status.Closed or Status.Archived:
+                                                     break;
+                                                 case null:
+                                                     break;
+                                             }
+                                             var label = order switch { SpecialOrder { Total: > 100 } => "big", null => "none", _ => "other" };
+                                     """);
 
             var labels = method.SwitchStatements.Single().Labels;
 
-            Assert.That.AreEqual<PatternKind>([PatternKind.Constant, PatternKind.Or, PatternKind.Constant],
+            Assert.That.AreEqual([PatternKind.Constant, PatternKind.Or, PatternKind.Constant],
                                               labels.Select(l => l.TypedPattern!.Kind),
                                               because: "case \"open\": is a constant pattern even without the pattern syntax",
                                               fix: "Set SwitchLabel.TypedPattern in StatementBuilder.ToLabel");
@@ -283,7 +285,7 @@ namespace Solution.Parser.CSharp.Test
 
             var arms = method.SwitchExpressions.Single().Arms;
 
-            Assert.That.AreEqual<PatternKind>([PatternKind.Recursive, PatternKind.Constant, PatternKind.Discard],
+            Assert.That.AreEqual([PatternKind.Recursive, PatternKind.Constant, PatternKind.Discard],
                                               arms.Select(a => a.TypedPattern.Kind),
                                               because: "each arm of a switch expression has its pattern",
                                               fix: "Set SwitchExpressionArm.TypedPattern in StatementBuilder.BuildSwitchExpression");
@@ -293,13 +295,13 @@ namespace Solution.Parser.CSharp.Test
         public void Statements_Hand_Out_Their_Expressions()
         {
             var method = ParseMethod("""
-                        foreach (var line in order.Lines) { }
-                        using (Open(order)) { }
-                        lock (_gate) { }
-                        throw Fail(count);
-                """);
+                                             foreach (var line in order.Lines) { }
+                                             using (Open(order)) { }
+                                             lock (_gate) { }
+                                             throw Fail(count);
+                                     """);
 
-            Assert.That.AreEqual<string>(["order.Lines", "Open(order)", "_gate", "Fail(count)"],
+            Assert.That.AreEqual(["order.Lines", "Open(order)", "_gate", "Fail(count)"],
                                          method.AllStatements.SelectMany(s => s.Expressions).Select(e => e.SourceCode),
                                          because: "a rule walks the expressions of every statement without knowing each statement type",
                                          fix: "Check Statement.Expressions");

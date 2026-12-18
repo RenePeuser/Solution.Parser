@@ -9,6 +9,8 @@
     {
         bool IsThisTheCorrectParserFor(MarkupToken token);
 
-        PropertyValue Parse(MarkupToken token, XamlLocation location, XamlParseContext context);
+        PropertyValue Parse(MarkupToken token,
+                            XamlLocation location,
+                            XamlParseContext context);
     }
 }

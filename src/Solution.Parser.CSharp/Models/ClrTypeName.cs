@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -59,7 +59,8 @@ namespace Solution.Parser.CSharp
         /// The type arguments of a nested generic type list those of the containing types first, so
         /// each level takes its own share from the end of the list.
         /// </summary>
-        private static string Qualified(Type type, Type[] arguments)
+        private static string Qualified(Type type,
+                                        Type[] arguments)
         {
             var arity = type.Name.IndexOf('`');
             var name = arity < 0 ? type.Name : type.Name[..arity];

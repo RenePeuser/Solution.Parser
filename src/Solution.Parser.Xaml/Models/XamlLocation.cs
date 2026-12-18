@@ -10,7 +10,9 @@ namespace Solution.Parser.Xaml
     /// IDEs turn into a clickable link, so a failing code rule can point straight at the offending line.
     /// </summary>
     [DebuggerDisplay("{ToString(),nq}")]
-    public record XamlLocation(string FilePath, int Line, int Column)
+    public record XamlLocation(string FilePath,
+                               int Line,
+                               int Column)
     {
         public static XamlLocation None { get; } = new(string.Empty, 0, 0);
 
@@ -27,7 +29,8 @@ namespace Solution.Parser.Xaml
         /// so a document built in memory falls back to the file path alone instead of reporting line 0
         /// as if it were real.
         /// </summary>
-        internal static XamlLocation ToXamlLocation(this XObject xObject, string filePath)
+        internal static XamlLocation ToXamlLocation(this XObject xObject,
+                                                    string filePath)
         {
             if (xObject is not IXmlLineInfo lineInfo || !lineInfo.HasLineInfo())
             {

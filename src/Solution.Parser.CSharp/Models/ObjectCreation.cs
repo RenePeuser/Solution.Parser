@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Diagnostics;
 
 namespace Solution.Parser.CSharp
@@ -20,7 +20,7 @@ namespace Solution.Parser.CSharp
         /// <summary>
         /// The created type. For a target typed <c>new()</c> it is taken from the declaration it
         /// initialises, as in <c>List&lt;int&gt; x = new();</c> or a field or property of that type;
-        /// <see cref="CSharp.TypeReference.None"/> when the syntax does not tell, as for an argument.
+        /// <see cref="TypeReference.None"/> when the syntax does not tell, as for an argument.
         /// </summary>
         public required TypeReference TypeReference { get; init; }
 
@@ -41,5 +41,6 @@ namespace Solution.Parser.CSharp
 
     /// <summary>One <c>Name = value</c> of an object initializer.</summary>
     [DebuggerDisplay("{Name} = {Value.SourceCode}")]
-    public sealed record InitializedMember(string Name, Expression Value);
+    public sealed record InitializedMember(string Name,
+                                           Expression Value);
 }

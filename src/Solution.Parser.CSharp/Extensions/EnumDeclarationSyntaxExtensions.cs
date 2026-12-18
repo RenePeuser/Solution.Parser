@@ -7,7 +7,8 @@ namespace Solution.Parser.CSharp
 {
     internal static class EnumDeclarationSyntaxExtensions
     {
-        internal static Enum ToEnum(this EnumDeclarationSyntax enumDeclarationSyntax, string filePath)
+        internal static Enum ToEnum(this EnumDeclarationSyntax enumDeclarationSyntax,
+                                    string filePath)
         {
             Throw.IfNull(enumDeclarationSyntax);
 
@@ -35,7 +36,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private static EnumField ToEnumField(this EnumMemberDeclarationSyntax member, string filePath)
+        private static EnumField ToEnumField(this EnumMemberDeclarationSyntax member,
+                                             string filePath)
         {
             var name = member.Identifier.ValueText;
 
@@ -53,7 +55,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        internal static ImmutableList<Enum> ToEnums(this ImmutableList<EnumDeclarationSyntax> enumDeclarationSyntaxes, string filePath)
+        internal static ImmutableList<Enum> ToEnums(this ImmutableList<EnumDeclarationSyntax> enumDeclarationSyntaxes,
+                                                    string filePath)
         {
             return enumDeclarationSyntaxes.Select(item => item.ToEnum(filePath)).ToImmutableList();
         }

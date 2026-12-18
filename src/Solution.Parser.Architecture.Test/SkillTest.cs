@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -23,31 +23,73 @@ namespace Solution.Parser.Architecture.Test
     {
         private static readonly string[] PackageAssemblies =
         {
-            "Solution.Parser.Core",
-            "Solution.Parser.CSharp",
-            "Solution.Parser.CSharp.Semantic",
-            "Solution.Parser.Xaml",
-            "Solution.Parser.Nuspec",
-            "Solution.Parser.Project",
-            "Solution.Parser.Sln",
-            "Solution.Parser.AspNet",
+            "Solution.Parser.Core", "Solution.Parser.CSharp", "Solution.Parser.CSharp.Semantic",
+            "Solution.Parser.Xaml", "Solution.Parser.Nuspec", "Solution.Parser.Project",
+            "Solution.Parser.Sln", "Solution.Parser.AspNet",
         };
 
         /// <summary>Names of the framework and of the files the skill talks about, which no type of the package declares.</summary>
         private static readonly HashSet<string> OutsideThePackage = new(StringComparer.Ordinal)
-        {
-            // System and LINQ
-            "Any", "All", "Select", "Where", "First", "FirstOrDefault", "LastOrDefault", "ToHashSet", "ToList", "Order",
-            "Contains", "StartsWith", "EndsWith", "Replace", "Length", "Name", "Count", "Equals", "ToString",
-            "Ordinal", "Id", "Value", "Message", "IsNullOrWhiteSpace", "AreEqual",
-            // variables of the samples, written as the first item of a list of members
-            "method", "parameter", "project",
-            // files and folders
-            "Build", "props", "targets", "sln", "slnx", "csproj", "md", "json", "config", "xaml", "cs", "Parser", "assets",
-            // the user's own code in the samples
-            "MySolution", "Sample", "Person", "Order", "Rule", "Foo", "Money", "Status",
-            "Kind", "Operator",
-        };
+                                                                    {
+                                                                        // System and LINQ
+                                                                        "Any",
+                                                                        "All",
+                                                                        "Select",
+                                                                        "Where",
+                                                                        "First",
+                                                                        "FirstOrDefault",
+                                                                        "LastOrDefault",
+                                                                        "ToHashSet",
+                                                                        "ToList",
+                                                                        "Order",
+                                                                        "Contains",
+                                                                        "StartsWith",
+                                                                        "EndsWith",
+                                                                        "Replace",
+                                                                        "Length",
+                                                                        "Name",
+                                                                        "Count",
+                                                                        "Equals",
+                                                                        "ToString",
+                                                                        "Ordinal",
+                                                                        "Id",
+                                                                        "Value",
+                                                                        "Message",
+                                                                        "IsNullOrWhiteSpace",
+                                                                        "AreEqual",
+
+                                                                        // variables of the samples, written as the first item of a list of members
+                                                                        "method",
+                                                                        "parameter",
+                                                                        "project",
+
+                                                                        // files and folders
+                                                                        "Build",
+                                                                        "props",
+                                                                        "targets",
+                                                                        "sln",
+                                                                        "slnx",
+                                                                        "csproj",
+                                                                        "md",
+                                                                        "json",
+                                                                        "config",
+                                                                        "xaml",
+                                                                        "cs",
+                                                                        "Parser",
+                                                                        "assets",
+
+                                                                        // the user's own code in the samples
+                                                                        "MySolution",
+                                                                        "Sample",
+                                                                        "Person",
+                                                                        "Order",
+                                                                        "Rule",
+                                                                        "Foo",
+                                                                        "Money",
+                                                                        "Status",
+                                                                        "Kind",
+                                                                        "Operator",
+                                                                    };
 
         [GeneratedRegex(@"```(?<lang>\w*)\r?\n(?<code>.*?)```", RegexOptions.Singleline)]
         private static partial Regex FencedBlock();
@@ -74,13 +116,17 @@ namespace Solution.Parser.Architecture.Test
         private static partial Regex MarkdownLink();
 
         private static DirectoryInfo _skill = null!;
+
         private static HashSet<string> _apiNames = null!;
 
         [ClassInitialize]
         public static void ClassInit(TestContext _)
         {
             var solution = SolutionFile.Find("Solution.Parser.sln");
-            _skill = new DirectoryInfo(Path.Combine(solution.Directory.FullName, ".claude", "skills", "solution-parser"));
+
+            _skill = new DirectoryInfo(Path.Combine(solution.Directory.FullName, ".claude", "skills",
+                                                    "solution-parser"));
+
             _apiNames = PackageAssemblies.SelectMany(PublicNamesOf).ToHashSet(StringComparer.Ordinal);
         }
 
@@ -154,6 +200,7 @@ namespace Solution.Parser.Architecture.Test
         private static IEnumerable<string> MemberNamesIn(string markdown)
         {
             var fenced = FencedBlock().Matches(markdown).Where(m => m.Groups["lang"].Value is not ("sh" or "xml"));
+
             var code = fenced.Select(m => m.Groups["code"].Value)
                              .Concat(InlineCode().Matches(FencedBlock().Replace(markdown, string.Empty)).Select(m => m.Groups["code"].Value));
 

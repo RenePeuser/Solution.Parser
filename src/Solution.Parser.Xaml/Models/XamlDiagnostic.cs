@@ -8,7 +8,9 @@ namespace Solution.Parser.Xaml
     /// instead of quietly losing the whole file.
     /// </summary>
     [DebuggerDisplay("{Id} {Message}")]
-    public record XamlDiagnostic(string Id, string Message, XamlLocation Location)
+    public record XamlDiagnostic(string Id,
+                                 string Message,
+                                 XamlLocation Location)
     {
         /// <summary>A markup extension that could not be tokenised, for example one with unbalanced braces.</summary>
         public const string MalformedMarkupExtension = "XAML0001";

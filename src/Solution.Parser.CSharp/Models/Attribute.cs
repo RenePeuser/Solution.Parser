@@ -71,7 +71,8 @@ namespace Solution.Parser.CSharp
     }
 
     [DebuggerDisplay("{Name} = {Value}")]
-    public record AttributeArgument(string Name, string Value)
+    public record AttributeArgument(string Name,
+                                    string Value)
     {
         /// <summary>The value classified, see <see cref="Expression"/>; <see cref="Value"/> is the same as text.</summary>
         public Expression? ValueExpression { get; init; }
@@ -83,7 +84,8 @@ namespace Solution.Parser.CSharp
     public static class AttributeListExtensions
     {
         /// <summary>Matches with or without the <c>Attribute</c> suffix, see <see cref="Attribute.IsNamed"/>.</summary>
-        public static bool HasAttribute(this ImmutableList<Attribute> attributes, string attributeName)
+        public static bool HasAttribute(this ImmutableList<Attribute> attributes,
+                                        string attributeName)
         {
             return attributes.Any(a => a.IsNamed(attributeName));
         }
@@ -102,7 +104,8 @@ namespace Solution.Parser.CSharp
         /// The attributes with this name, with or without the <c>Attribute</c> suffix, see
         /// <see cref="Attribute.IsNamed"/>. For a single one, <c>declaration.Attribute(name)</c>.
         /// </summary>
-        public static ImmutableList<Attribute> Named(this IEnumerable<Attribute> attributes, string attributeName)
+        public static ImmutableList<Attribute> Named(this IEnumerable<Attribute> attributes,
+                                                     string attributeName)
         {
             return attributes.Where(a => a.IsNamed(attributeName)).ToImmutableList();
         }

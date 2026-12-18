@@ -25,7 +25,8 @@ namespace Solution.Parser.Xaml
         }
 
         /// <summary>Parses <paramref name="xamlContent"/>; the file only names where it came from.</summary>
-        public static XamlSyntaxTree Parse(FileInfo fileInfo, string xamlContent)
+        public static XamlSyntaxTree Parse(FileInfo fileInfo,
+                                           string xamlContent)
         {
             return new XamlParser().Parse(fileInfo, xamlContent);
         }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
@@ -7,7 +7,9 @@ using System.Text.Json;
 namespace Solution.Parser.CSharp
 {
     /// <summary>A compile time assembly of a NuGet package, as restore resolved it.</summary>
-    internal sealed record PackageAssembly(string PackageId, string Version, string Path);
+    internal sealed record PackageAssembly(string PackageId,
+                                           string Version,
+                                           string Path);
 
     /// <summary>
     /// What <c>dotnet restore</c> wrote to <c>obj/project.assets.json</c>: the package assemblies to
@@ -25,7 +27,7 @@ namespace Solution.Parser.CSharp
     {
         internal static AssetsFile? TryRead(string projectDirectory)
         {
-            var path = System.IO.Path.Combine(projectDirectory, "obj", "project.assets.json");
+            var path = Path.Combine(projectDirectory, "obj", "project.assets.json");
 
             if (!File.Exists(path))
             {
@@ -73,7 +75,8 @@ namespace Solution.Parser.CSharp
                 }
 
                 var (id, version) = SplitName(library.Name);
-                var packageDirectory = packageFolders.Select(folder => System.IO.Path.Combine(folder, libraryPath.GetString()!))
+
+                var packageDirectory = packageFolders.Select(folder => Path.Combine(folder, libraryPath.GetString()!))
                                                      .FirstOrDefault(Directory.Exists);
 
                 var files = libraryInfo.TryGetProperty("files", out var fileList)
@@ -99,18 +102,19 @@ namespace Solution.Parser.CSharp
                         continue;
                     }
 
-                    var file = System.IO.Path.Combine(packageDirectory, assembly);
+                    var file = Path.Combine(packageDirectory, assembly);
 
                     if (File.Exists(file))
                     {
-                        packages.Add(new PackageAssembly(id, version, System.IO.Path.GetFullPath(file)));
+                        packages.Add(new PackageAssembly(id, version, Path.GetFullPath(file)));
                     }
                 }
             }
 
             frameworkReferences.UnionWith(ProjectFrameworkReferences(root, target.Name));
 
-            return new AssetsFile(target.Name, packages.ToImmutable(), analyzers.ToImmutable(), frameworkReferences.ToImmutableList());
+            return new AssetsFile(target.Name, packages.ToImmutable(), analyzers.ToImmutable(),
+                                  frameworkReferences.ToImmutableList());
         }
 
         /// <summary>
@@ -119,7 +123,8 @@ namespace Solution.Parser.CSharp
         /// <c>buildTransitive/net9.0</c>. Without evaluating the targets the best guess is: the dlls
         /// right inside the nearest compatible framework folder of build or buildTransitive.
         /// </summary>
-        private static ImmutableList<string> BuildReferences(ImmutableList<string> files, string targetFramework)
+        private static ImmutableList<string> BuildReferences(ImmutableList<string> files,
+                                                             string targetFramework)
         {
             var target = NetVersion(targetFramework.Split('-')[0]);
 
@@ -136,7 +141,7 @@ namespace Solution.Parser.CSharp
                                   .Where(c => c.Version is not null && c.Version <= target)
                                   .ToList();
 
-            var best = candidates.Select(c => c.Version).Max();
+            var best = candidates.Max(c => c.Version);
 
             return candidates.Where(c => c.Version == best).Select(c => c.File).ToImmutableList();
         }
@@ -153,7 +158,8 @@ namespace Solution.Parser.CSharp
                        : null;
         }
 
-        private static ImmutableList<string> ProjectFrameworkReferences(JsonElement root, string targetFramework)
+        private static ImmutableList<string> ProjectFrameworkReferences(JsonElement root,
+                                                                        string targetFramework)
         {
             if (!root.TryGetProperty("project", out var project) ||
                 !project.TryGetProperty("frameworks", out var frameworks))

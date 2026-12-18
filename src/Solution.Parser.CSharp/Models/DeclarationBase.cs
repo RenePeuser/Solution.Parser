@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 
 namespace Solution.Parser.CSharp
 {
@@ -25,7 +25,12 @@ namespace Solution.Parser.CSharp
         /// <c>public class UsersEndpoint : IEndpoint</c>, <c>MapGet</c> in <c>app.MapGet("/", ...)</c>. Point a
         /// finding about the name here rather than at the whole declaration.
         /// </summary>
-        public CodePart Identifier => Spans?.Identifier(FilePath) ?? new CodePart { SourceCode = Name, FilePath = FilePath, Location = Location };
+        public CodePart Identifier => Spans?.Identifier(FilePath) ?? new CodePart
+        {
+            SourceCode = Name,
+            FilePath = FilePath,
+            Location = Location
+        };
 
         private Unequated<DeclarationSpans> _spans;
 

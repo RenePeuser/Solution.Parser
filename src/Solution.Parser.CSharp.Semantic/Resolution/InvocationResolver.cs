@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
@@ -16,7 +16,8 @@ namespace Solution.Parser.CSharp
     {
         private static readonly ConditionalWeakTable<Invocation, ResolvedInvocation> Resolved = new();
 
-        internal static ResolvedInvocation Resolve(Invocation call, string member)
+        internal static ResolvedInvocation Resolve(Invocation call,
+                                                   string member)
         {
             if (Resolved.TryGetValue(call, out var cached))
             {
@@ -34,7 +35,9 @@ namespace Solution.Parser.CSharp
             return resolved;
         }
 
-        private static ResolvedInvocation Resolve(Invocation call, Workspace workspace, string projectKey)
+        private static ResolvedInvocation Resolve(Invocation call,
+                                                  Workspace workspace,
+                                                  string projectKey)
         {
             var project = workspace.Compilation(projectKey);
 
@@ -44,6 +47,7 @@ namespace Solution.Parser.CSharp
             }
 
             var span = new TextSpan(call.Location.SpanStart, call.Location.SpanLength);
+
             var node = tree.GetRoot()
                            .FindNode(span, getInnermostNodeForTie: true)
                            .AncestorsAndSelf()
@@ -59,7 +63,9 @@ namespace Solution.Parser.CSharp
             var symbolInfo = semanticModel.GetSymbolInfo(node);
             var operation = semanticModel.GetOperation(node) as IInvocationOperation;
             var symbol = symbolInfo.Symbol as IMethodSymbol;
-            var roslyn = new RoslynInvocation(node, semanticModel, symbol, operation);
+
+            var roslyn = new RoslynInvocation(node, semanticModel, symbol,
+                                              operation);
 
             var candidates = symbolInfo.CandidateSymbols
                                        .OfType<IMethodSymbol>()
@@ -70,13 +76,15 @@ namespace Solution.Parser.CSharp
             {
                 var status = candidates.IsEmpty ? ResolutionStatus.Unresolved : ResolutionStatus.Ambiguous;
 
-                return new ResolvedInvocation(status, null, candidates, ImmutableList<BoundArgument>.Empty, roslyn);
+                return new ResolvedInvocation(status, null, candidates,
+                                              ImmutableList<BoundArgument>.Empty, roslyn);
             }
 
             var method = SymbolToModel.ToMethod(symbol, workspace, project.Compilation);
             var arguments = operation is null ? ImmutableList<BoundArgument>.Empty : Bind(call, operation, method);
 
-            return new ResolvedInvocation(ResolutionStatus.Resolved, method, candidates, arguments, roslyn);
+            return new ResolvedInvocation(ResolutionStatus.Resolved, method, candidates,
+                                          arguments, roslyn);
         }
 
         /// <summary>
@@ -84,7 +92,9 @@ namespace Solution.Parser.CSharp
         /// arguments in any order, the receiver of an extension method, params arrays and left out
         /// defaults all arrive matched to their parameter.
         /// </summary>
-        private static ImmutableList<BoundArgument> Bind(Invocation call, IInvocationOperation operation, Method method)
+        private static ImmutableList<BoundArgument> Bind(Invocation call,
+                                                         IInvocationOperation operation,
+                                                         Method method)
         {
             return operation.Arguments
                             .Where(a => a.Parameter is not null)
@@ -93,13 +103,17 @@ namespace Solution.Parser.CSharp
                             .ToImmutableList();
         }
 
-        private static BoundArgument Bind(Invocation call, IArgumentOperation argument, Method method)
+        private static BoundArgument Bind(Invocation call,
+                                          IArgumentOperation argument,
+                                          Method method)
         {
             var parameterSymbol = argument.Parameter!;
+
             var parameter = method.Parameters.FirstOrDefault(p => p.Ordinal == parameterSymbol.Ordinal && p.Name == parameterSymbol.Name)
                             ?? SymbolToModel.ToParameter(parameterSymbol, method.FilePath);
 
             var constant = argument.Value.ConstantValue;
+
             var written = argument.Syntax is ArgumentSyntax syntax
                               ? call.Arguments.FirstOrDefault(a => a.Location.SpanStart == syntax.SpanStart)
                               : null;
@@ -118,7 +132,7 @@ namespace Solution.Parser.CSharp
                 Expression = expression,
                 IsExplicit = isExplicit,
                 IsReceiver = written is null && argument.ArgumentKind == ArgumentKind.Explicit && parameterSymbol.Ordinal == 0
-                             && parameterSymbol.ContainingSymbol is IMethodSymbol { IsExtensionMethod: true },
+                                    && parameterSymbol.ContainingSymbol is IMethodSymbol { IsExtensionMethod: true },
                 HasConstantValue = constant.HasValue,
                 ConstantValue = constant.HasValue ? constant.Value : null
             };

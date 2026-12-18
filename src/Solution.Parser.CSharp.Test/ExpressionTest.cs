@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using AspNetCore.Simple.MsTest.Sdk;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static Solution.Parser.CSharp.Test.ParseHelper;
@@ -11,14 +11,14 @@ namespace Solution.Parser.CSharp.Test
         private static Method ParseMethod(string body)
         {
             return ParseCode($$"""
-                public class Holder
-                {
-                    public void Go()
-                    {
-                {{body}}
-                    }
-                }
-                """).Classes.Single().Methods.Single();
+                               public class Holder
+                               {
+                                   public void Go()
+                                   {
+                               {{body}}
+                                   }
+                               }
+                               """).Classes.Single().Methods.Single();
         }
 
         /// <summary>The minimal API rules parsed arguments again with Roslyn to tell a literal from anything else.</summary>
@@ -26,17 +26,19 @@ namespace Solution.Parser.CSharp.Test
         public void Arguments_Are_Classified_With_Their_Value()
         {
             var call = ParseMethod("""
-                        app.Map("api/users", typeof(User), nameof(User.Id), x => x.Id, 42, true, null!, $"v{version}/{{id}}");
-                """).Invocations.Named("Map").Single();
+                                           app.Map("api/users", typeof(User), nameof(User.Id), x => x.Id, 42, true, null!, $"v{version}/{{id}}");
+                                   """).Invocations.Named("Map").Single();
 
-            Assert.That.AreEqual<ExpressionKind>([ExpressionKind.StringLiteral,
-                                                  ExpressionKind.TypeOf,
-                                                  ExpressionKind.NameOf,
-                                                  ExpressionKind.Lambda,
-                                                  ExpressionKind.NumericLiteral,
-                                                  ExpressionKind.BooleanLiteral,
-                                                  ExpressionKind.NullLiteral,
-                                                  ExpressionKind.InterpolatedString],
+            Assert.That.AreEqual([
+                                                     ExpressionKind.StringLiteral,
+                                                     ExpressionKind.TypeOf,
+                                                     ExpressionKind.NameOf,
+                                                     ExpressionKind.Lambda,
+                                                     ExpressionKind.NumericLiteral,
+                                                     ExpressionKind.BooleanLiteral,
+                                                     ExpressionKind.NullLiteral,
+                                                     ExpressionKind.InterpolatedString
+                                                 ],
                                                  call.Arguments.Select(a => a.Kind),
                                                  because: "a rule asks what is passed, not how the text starts",
                                                  fix: "Classify the argument expression in ExpressionSyntaxExtensions.Classify");
@@ -75,9 +77,9 @@ namespace Solution.Parser.CSharp.Test
         public void Attribute_Arguments_Are_Classified()
         {
             var attribute = ParseCode("""
-                [JsonConverter(typeof(MyConverter)), Route("api", Name = "users")]
-                public class Holder { }
-                """).Classes.Single().Attributes;
+                                      [JsonConverter(typeof(MyConverter)), Route("api", Name = "users")]
+                                      public class Holder { }
+                                      """).Classes.Single().Attributes;
 
             Assert.That.AreEqual("MyConverter",
                                  attribute[0].PositionalExpressions.Single().TypeReference?.Name,
@@ -94,13 +96,13 @@ namespace Solution.Parser.CSharp.Test
         public void Initializers_Are_Classified()
         {
             var holder = ParseCode("""
-                public class Holder
-                {
-                    private string _name = string.Empty;
-                    public List<int> Ids { get; set; } = [];
-                    public void Go(int retries = 3) { }
-                }
-                """).Classes.Single();
+                                   public class Holder
+                                   {
+                                       private string _name = string.Empty;
+                                       public List<int> Ids { get; set; } = [];
+                                       public void Go(int retries = 3) { }
+                                   }
+                                   """).Classes.Single();
 
             Assert.That.AreEqual(ExpressionKind.MemberAccess,
                                  holder.Fields.Single().InitializerExpression?.Kind,
@@ -123,12 +125,12 @@ namespace Solution.Parser.CSharp.Test
         public void Object_Creations_Are_Reported_Target_Typed_Ones_Included()
         {
             var creations = ParseMethod("""
-                        var client = new HttpClient(handler) { Timeout = timeout };
-                        List<int> ids = new();
-                        Use(new());
-                """).ObjectCreations;
+                                                var client = new HttpClient(handler) { Timeout = timeout };
+                                                List<int> ids = new();
+                                                Use(new());
+                                        """).ObjectCreations;
 
-            Assert.That.AreEqual<string>(["HttpClient", "List", ""],
+            Assert.That.AreEqual(["HttpClient", "List", ""],
                                          creations.Select(c => c.TypeName),
                                          because: "a target typed new() takes its type from the declaration, where the syntax tells it",
                                          fix: "Read the type of the declaration a new() initialises");
@@ -153,14 +155,14 @@ namespace Solution.Parser.CSharp.Test
         public void String_Literals_Are_Reported_With_Their_Value()
         {
             var literals = ParseMethod(""""
-                        var sql = $"SELECT * FROM {table}";
-                        var path = @"C:\temp";
-                        var raw = """
-                            raw text
-                            """;
-                """").StringLiterals;
+                                               var sql = $"SELECT * FROM {table}";
+                                               var path = @"C:\temp";
+                                               var raw = """
+                                                   raw text
+                                                   """;
+                                       """").StringLiterals;
 
-            Assert.That.AreEqual<string>(["SELECT * FROM {table}", @"C:\temp", "raw text"],
+            Assert.That.AreEqual(["SELECT * FROM {table}", @"C:\temp", "raw text"],
                                          literals.Select(l => l.Value),
                                          because: "the value is what a rule searches, without quotes and escapes",
                                          fix: "Take the ValueText of the token, the parts for an interpolated string");
@@ -180,12 +182,12 @@ namespace Solution.Parser.CSharp.Test
         public void Member_Accesses_Are_Reported()
         {
             var accesses = ParseMethod("""
-                        var now = DateTime.Now;
-                        var id = Guid.NewGuid();
-                        var name = user?.Name;
-                """).MemberAccesses;
+                                               var now = DateTime.Now;
+                                               var id = Guid.NewGuid();
+                                               var name = user?.Name;
+                                       """).MemberAccesses;
 
-            Assert.That.AreEqual<string>(["DateTime.Now", "Guid.NewGuid", "user.Name"],
+            Assert.That.AreEqual(["DateTime.Now", "Guid.NewGuid", "user.Name"],
                                          accesses.Select(a => $"{a.Target}.{a.Name}"),
                                          because: "target and name are what a rule about DateTime.Now compares",
                                          fix: "Split each MemberAccessExpressionSyntax into its expression and its name");

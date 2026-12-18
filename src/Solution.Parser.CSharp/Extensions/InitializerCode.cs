@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -18,12 +18,14 @@ namespace Solution.Parser.CSharp
                                            ImmutableList<Lambda> Lambdas,
                                            ImmutableList<Expression> Expressions)
     {
-        internal static InitializerCode Empty { get; } = new([], [], [], [], [], []);
+        internal static InitializerCode Empty { get; } = new([], [], [],
+                                                             [], [], []);
     }
 
     internal static class InitializerCodeExtensions
     {
-        internal static InitializerCode ToInitializerCode(this SyntaxNode root, string filePath)
+        internal static InitializerCode ToInitializerCode(this SyntaxNode root,
+                                                          string filePath)
         {
             var roots = root.DescendantNodes(descendIntoChildren: node => !IsBody(node))
                             .Where(IsInitializerRoot)

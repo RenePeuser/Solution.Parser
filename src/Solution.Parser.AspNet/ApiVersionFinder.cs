@@ -30,6 +30,7 @@ namespace Solution.Parser.AspNet
                                          .Select(version => version.ToApiVersion());
 
             var orderedVersions = allVersions.OrderBy(v => v.Major).ThenBy(v => v.Minor).ToImmutableList();
+
             return orderedVersions;
         }
     }
@@ -37,6 +38,7 @@ namespace Solution.Parser.AspNet
     public record ApiVersion
     {
         public required int Major { get; init; } = 1;
+
         public int Minor { get; init; }
     }
 
@@ -46,25 +48,17 @@ namespace Solution.Parser.AspNet
         {
             if (version.IsNullOrWhiteSpace())
             {
-                return new ApiVersion
-                {
-                    Major = 1
-                };
+                return new ApiVersion { Major = 1 };
             }
 
             var splittedString = version.Split(".");
+
             if (int.TryParse(splittedString[0], out var major))
             {
-                return new ApiVersion()
-                {
-                    Major = major
-                };
+                return new ApiVersion() { Major = major };
             }
 
-            return new ApiVersion()
-            {
-                Major = 1
-            };
+            return new ApiVersion() { Major = 1 };
         }
 
         internal static string GetVersionForCode(this ApiVersion apiVersion)

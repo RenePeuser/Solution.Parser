@@ -10,7 +10,9 @@ namespace Solution.Parser.Xaml
             return token.Name.EqualsTo("TemplateBinding");
         }
 
-        public PropertyValue Parse(MarkupToken token, XamlLocation location, XamlParseContext context)
+        public PropertyValue Parse(MarkupToken token,
+                                   XamlLocation location,
+                                   XamlParseContext context)
         {
             return new TemplateBinding(token.RawValue)
             {

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -16,22 +16,24 @@ namespace Solution.Parser.CSharp
     [DebuggerDisplay("{SourceCode}")]
     public sealed record CodePart : CodeElement
     {
-        internal static CodePart Of(SourceText text, TextSpan span, string filePath)
+        internal static CodePart Of(SourceText text,
+                                    TextSpan span,
+                                    string filePath)
         {
             var lines = text.Lines.GetLinePositionSpan(span);
 
             return new CodePart
-                   {
-                       Slice = new SourceSlice(text, span),
-                       FilePath = filePath,
-                       Location = new CodeLocation(filePath,
+            {
+                Slice = new SourceSlice(text, span),
+                FilePath = filePath,
+                Location = new CodeLocation(filePath,
                                                    lines.Start.Line + 1,
                                                    lines.Start.Character + 1,
                                                    lines.End.Line + 1,
                                                    lines.End.Character + 1,
                                                    span.Start,
                                                    span.Length)
-                   };
+            };
         }
     }
 
@@ -39,7 +41,9 @@ namespace Solution.Parser.CSharp
     /// Where the header and the identifier of a declaration sit, kept as spans into the file text the
     /// element shares anyway, and turned into a <see cref="CodePart"/> only when a rule asks.
     /// </summary>
-    internal sealed class DeclarationSpans(SourceText text, TextSpan header, TextSpan identifier)
+    internal sealed class DeclarationSpans(SourceText text,
+                                           TextSpan header,
+                                           TextSpan identifier)
     {
         internal CodePart Header(string filePath) => CodePart.Of(text, header, filePath);
 
@@ -49,14 +53,16 @@ namespace Solution.Parser.CSharp
         {
             var text = node.SyntaxTree.GetText();
             var identifier = IdentifierOf(node);
+
             // A part never leaves the element: whatever the syntax looks like, the header stays inside the node.
-            SyntaxNode scope = node switch
+            var scope = node switch
             {
                 ParameterListSyntax { Parent: TypeDeclarationSyntax owner } => owner,
                 VariableDeclaratorSyntax { Parent.Parent: BaseFieldDeclarationSyntax field } => field,
                 InvocationExpressionSyntax { Expression: MemberBindingExpressionSyntax binding } => (SyntaxNode?)ConditionalOf(binding) ?? node,
                 _ => node
             };
+
             var start = Math.Clamp(HeaderStartOf(node), scope.SpanStart, scope.Span.End);
             var end = Math.Clamp(HeaderEndOf(node, identifier), start, scope.Span.End);
 
@@ -83,7 +89,8 @@ namespace Solution.Parser.CSharp
             return first == default ? declaration.SpanStart : first.SpanStart;
         }
 
-        private static int HeaderEndOf(SyntaxNode node, TextSpan identifier)
+        private static int HeaderEndOf(SyntaxNode node,
+                                       TextSpan identifier)
         {
             return node switch
             {
@@ -134,15 +141,12 @@ namespace Solution.Parser.CSharp
         /// </summary>
         private static int SegmentStartOf(InvocationExpressionSyntax invocation)
         {
-            switch (invocation.Expression)
+            return invocation.Expression switch
             {
-                case MemberAccessExpressionSyntax access when IsCall(access.Expression):
-                    return access.OperatorToken.SpanStart;
-                case MemberBindingExpressionSyntax binding when ConditionalOf(binding) is { } conditional && IsCall(conditional.Expression):
-                    return conditional.OperatorToken.SpanStart;
-                default:
-                    return invocation.SpanStart;
-            }
+                MemberAccessExpressionSyntax access when IsCall(access.Expression) => access.OperatorToken.SpanStart,
+                MemberBindingExpressionSyntax binding when ConditionalOf(binding) is { } conditional && IsCall(conditional.Expression) => conditional.OperatorToken.SpanStart,
+                _ => invocation.SpanStart,
+            };
         }
 
         /// <summary>

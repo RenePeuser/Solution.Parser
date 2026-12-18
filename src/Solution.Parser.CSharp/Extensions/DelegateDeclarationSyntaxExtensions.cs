@@ -7,7 +7,8 @@ namespace Solution.Parser.CSharp
 {
     internal static class DelegateDeclarationSyntaxExtensions
     {
-        internal static Delegate ToDelegate(this DelegateDeclarationSyntax delegateSyntax, string filePath)
+        internal static Delegate ToDelegate(this DelegateDeclarationSyntax delegateSyntax,
+                                            string filePath)
         {
             Throw.IfNull(delegateSyntax);
 
@@ -33,7 +34,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        internal static ImmutableList<Delegate> ToDelegates(this ImmutableList<DelegateDeclarationSyntax> delegateSyntaxes, string filePath)
+        internal static ImmutableList<Delegate> ToDelegates(this ImmutableList<DelegateDeclarationSyntax> delegateSyntaxes,
+                                                            string filePath)
         {
             return delegateSyntaxes.Select(d => d.ToDelegate(filePath)).ToImmutableList();
         }

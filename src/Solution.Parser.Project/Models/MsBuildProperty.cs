@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Xml.Linq;
 
@@ -11,7 +11,8 @@ namespace Solution.Parser.Project
     [DebuggerDisplay("{Name} = {Value} ({DeclaredIn.Name})")]
     public sealed class MsBuildProperty
     {
-        internal MsBuildProperty(XElement element, MsBuildFile declaredIn)
+        internal MsBuildProperty(XElement element,
+                                 MsBuildFile declaredIn)
         {
             Element = element;
             DeclaredIn = declaredIn;

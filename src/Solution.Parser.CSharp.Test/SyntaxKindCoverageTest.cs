@@ -14,17 +14,18 @@ namespace Solution.Parser.CSharp.Test
     [TestClass]
     public class SyntaxKindCoverageTest
     {
-        private static Method ParseMethod(string body, string modifiers = "public")
+        private static Method ParseMethod(string body,
+                                          string modifiers = "public")
         {
             return ParseCode($$"""
-                public class Holder
-                {
-                    {{modifiers}} void Go()
-                    {
-                {{body}}
-                    }
-                }
-                """).Classes.Single().Methods.Single();
+                               public class Holder
+                               {
+                                   {{modifiers}} void Go()
+                                   {
+                               {{body}}
+                                   }
+                               }
+                               """).Classes.Single().Methods.Single();
         }
 
         private static Expression ParseInitializer(string expression)
@@ -66,7 +67,8 @@ namespace Solution.Parser.CSharp.Test
         [DataRow("x?.Go()", ExpressionKind.Invocation)]
         [DataRow("new Foo()", ExpressionKind.ObjectCreation)]
         [DataRow("delegate { }", ExpressionKind.Lambda)]
-        public void Every_Expression_Kind_Is_Classified(string expression, ExpressionKind expected)
+        public void Every_Expression_Kind_Is_Classified(string expression,
+                                                        ExpressionKind expected)
         {
             Assert.That.AreEqual(expected,
                                  ParseInitializer(expression).Kind,
@@ -126,7 +128,8 @@ namespace Solution.Parser.CSharp.Test
         [DataRow("lock (x) { }", StatementKind.Lock)]
         [DataRow("using (x) { }", StatementKind.Using)]
         [DataRow("int Local() => 1;", StatementKind.LocalFunction)]
-        public void Every_Statement_Kind_Is_Reported(string body, StatementKind expected)
+        public void Every_Statement_Kind_Is_Reported(string body,
+                                                     StatementKind expected)
         {
             var kinds = ParseMethod(body, "public unsafe").AllStatements.Select(s => s.Kind);
 
@@ -183,14 +186,15 @@ namespace Solution.Parser.CSharp.Test
         [DataRow("public unsafe void Go() { }", Modifier.Unsafe)]
         [DataRow("private volatile int _x;", Modifier.Volatile)]
         [DataRow("private unsafe fixed int _buffer[4];", Modifier.Fixed)]
-        public void Every_Member_Modifier_Is_Reported(string member, Modifier expected)
+        public void Every_Member_Modifier_Is_Reported(string member,
+                                                      Modifier expected)
         {
             var holder = ParseCode($$"""
-                public unsafe partial struct Holder
-                {
-                    {{member}}
-                }
-                """).Structs.Single();
+                                     public unsafe partial struct Holder
+                                     {
+                                         {{member}}
+                                     }
+                                     """).Structs.Single();
 
             var modifiers = holder.Methods.Select(m => m.Modifiers)
                                   .Concat(holder.Properties.Select(p => p.Modifiers))
@@ -218,13 +222,13 @@ namespace Solution.Parser.CSharp.Test
         public void Parameter_Modifiers_Are_Reported()
         {
             var parameters = ParseCode("""
-                public ref struct Holder
-                {
-                    public void Go(ref int a, in int b, out int c, scoped ref int d) { c = 0; }
-                }
-                """).Structs.Single().Methods.Single().Parameters;
+                                       public ref struct Holder
+                                       {
+                                           public void Go(ref int a, in int b, out int c, scoped ref int d) { c = 0; }
+                                       }
+                                       """).Structs.Single().Methods.Single().Parameters;
 
-            Assert.That.AreEqual<Modifier>([Modifier.Ref, Modifier.In, Modifier.Out, Modifier.Scoped, Modifier.Ref],
+            Assert.That.AreEqual([Modifier.Ref, Modifier.In, Modifier.Out, Modifier.Scoped, Modifier.Ref],
                                            parameters.SelectMany(p => p.Modifiers),
                                            because: "ref, in, out and scoped change how a parameter is passed",
                                            fix: "Map the keywords in SyntaxTokenListExtensions.ToModifier");
@@ -234,14 +238,14 @@ namespace Solution.Parser.CSharp.Test
         public void Accessibility_Defaults_Are_Reported()
         {
             var tree = ParseCode("""
-                public class Holder
-                {
-                    protected void Go()
-                    {
-                        int Local() => 1;
-                    }
-                }
-                """);
+                                 public class Holder
+                                 {
+                                     protected void Go()
+                                     {
+                                         int Local() => 1;
+                                     }
+                                 }
+                                 """);
 
             var go = tree.Classes.Single().Methods.Single();
 
@@ -260,17 +264,17 @@ namespace Solution.Parser.CSharp.Test
         public void Unusual_Type_Syntax_Is_Taken_Apart()
         {
             var holder = ParseCode("""
-                public class Holder
-                {
-                    private global::System.Guid _id;
-                    private Alias::Foo _foo;
-                    public ref int Go(Span<int> values)
-                    {
-                        scoped Span<int> slice = values;
-                        return ref values[0];
-                    }
-                }
-                """).Classes.Single();
+                                   public class Holder
+                                   {
+                                       private global::System.Guid _id;
+                                       private Alias::Foo _foo;
+                                       public ref int Go(Span<int> values)
+                                       {
+                                           scoped Span<int> slice = values;
+                                           return ref values[0];
+                                       }
+                                   }
+                                   """).Classes.Single();
 
             var id = holder.Fields.Single(f => f.Name == "_id").TypeReference;
             var foo = holder.Fields.Single(f => f.Name == "_foo").TypeReference;
@@ -356,28 +360,36 @@ namespace Solution.Parser.CSharp.Test
         public void Queries_Walk_Nested_Types()
         {
             var tree = ParseCode("""
-                public abstract partial class Outer
-                {
-                    private int _count;
-                    internal string Name { get; set; }
+                                 public abstract partial class Outer
+                                 {
+                                     private int _count;
+                                     internal string Name { get; set; }
 
-                    public class Inner
-                    {
-                        protected virtual void Go() { }
-                        public override string ToString() => "";
-                        private int _inner;
-                        public int Size { get; }
-                    }
-                }
-                """);
+                                     public class Inner
+                                     {
+                                         protected virtual void Go() { }
+                                         public override string ToString() => "";
+                                         private int _inner;
+                                         public int Size { get; }
+                                     }
+                                 }
+                                 """);
 
             var outer = tree.Classes.Single(c => c.Name == "Outer");
             var inner = outer.NestedClasses.Single();
 
-            Assert.That.AreEqual(2, tree.Fields.Count, because: "fields of nested types count", fix: "Check CSharpSyntaxTree.Fields");
-            Assert.That.AreEqual(2, tree.Properties.Count, because: "properties of nested types count", fix: "Check CSharpSyntaxTree.Properties");
-            Assert.That.AreEqual(1, outer.DescendantTypes().Count, because: "the types nested in a type, without itself", fix: "Check QueryExtensions.DescendantTypes");
-            Assert.That.AreEqual(2, outer.SelfAndDescendantTypes().Count, because: "a type and the types nested in it", fix: "Check QueryExtensions.SelfAndDescendantTypes");
+            Assert.That.AreEqual(2, tree.Fields.Count, because: "fields of nested types count",
+                                 fix: "Check CSharpSyntaxTree.Fields");
+
+            Assert.That.AreEqual(2, tree.Properties.Count, because: "properties of nested types count",
+                                 fix: "Check CSharpSyntaxTree.Properties");
+
+            Assert.That.AreEqual(1, outer.DescendantTypes().Count, because: "the types nested in a type, without itself",
+                                 fix: "Check QueryExtensions.DescendantTypes");
+
+            Assert.That.AreEqual(2, outer.SelfAndDescendantTypes().Count, because: "a type and the types nested in it",
+                                 fix: "Check QueryExtensions.SelfAndDescendantTypes");
+
             Assert.That.IsTrue(outer.IsAbstract && outer.IsPartial, because: "the predicates read the modifiers", fix: "Check DeclarationWithModifiers");
             Assert.That.IsTrue(outer.Fields.Single().IsPrivate && outer.Properties.Single().IsInternal, because: "the predicates read the accessibility", fix: "Check DeclarationWithModifiers");
             Assert.That.IsTrue(inner.Methods[0].IsVirtual && inner.Methods[1].IsOverride, because: "the predicates read the modifiers", fix: "Check DeclarationWithModifiers");

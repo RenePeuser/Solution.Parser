@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
@@ -73,7 +73,7 @@ namespace Solution.Parser.CSharp
         {
             get
             {
-                IEnumerable<Pattern?> children = [Operand, Left, Right, ..Positional, ..Properties.Select(p => p.Pattern), ..Elements];
+                IEnumerable<Pattern?> children = [Operand, Left, Right, .. Positional, .. Properties.Select(p => p.Pattern), .. Elements];
 
                 return children.OfType<Pattern>().OrderBy(p => p.Location.SpanStart).ToImmutableList();
             }

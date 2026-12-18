@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Net.Http;
@@ -16,55 +16,55 @@ namespace Solution.Parser.CSharp.Test
     public class RuleShortcutTest
     {
         private static readonly CSharpSyntaxTree Tree = ParseCode("""
-            namespace Shop;
+                                                                  namespace Shop;
 
-            public interface IRule { }
-            public interface IRecordsRule : IRule { }
-            public abstract class RuleBase : IRecordsRule { }
-            public sealed class NameRule : RuleBase { }
-            public sealed class Unrelated : IDisposable { }
+                                                                  public interface IRule { }
+                                                                  public interface IRecordsRule : IRule { }
+                                                                  public abstract class RuleBase : IRecordsRule { }
+                                                                  public sealed class NameRule : RuleBase { }
+                                                                  public sealed class Unrelated : IDisposable { }
 
-            [TestClass]
-            public class CartTests
-            {
-                private readonly HttpClient _client;
+                                                                  [TestClass]
+                                                                  public class CartTests
+                                                                  {
+                                                                      private readonly HttpClient _client;
 
-                public CartTests(HttpClient client, IClock clock) { }
+                                                                      public CartTests(HttpClient client, IClock clock) { }
 
-                [TestMethod]
-                public void Saves() { }
+                                                                      [TestMethod]
+                                                                      public void Saves() { }
 
-                [Fact]
-                public void Loads(System.Net.Http.HttpClient other)
-                {
-                    HttpClient local = Create();
-                    var now = DateTime.Now;
-                    var utc = global::System.DateTimeOffset.UtcNow;
-                    var empty = string.Empty;
-                    var flags = 0x0C00 | 0x3000;
-                    var shifted = (1 << 4) + 2;
-                    var text = "a" + "b";
-                    var unknown = Max + 1;
-                    var map = new Dictionary<string, string> { { "k", "v" }, ["x"] = "y" };
-                    client.Produces<User>(200);
-                    try { Run(); }
-                    catch (Exception)
-                    {
-                        // ignored on purpose
-                    }
-                    /* block */ Run(); // TODO remove
-                }
-            }
+                                                                      [Fact]
+                                                                      public void Loads(System.Net.Http.HttpClient other)
+                                                                      {
+                                                                          HttpClient local = Create();
+                                                                          var now = DateTime.Now;
+                                                                          var utc = global::System.DateTimeOffset.UtcNow;
+                                                                          var empty = string.Empty;
+                                                                          var flags = 0x0C00 | 0x3000;
+                                                                          var shifted = (1 << 4) + 2;
+                                                                          var text = "a" + "b";
+                                                                          var unknown = Max + 1;
+                                                                          var map = new Dictionary<string, string> { { "k", "v" }, ["x"] = "y" };
+                                                                          client.Produces<User>(200);
+                                                                          try { Run(); }
+                                                                          catch (Exception)
+                                                                          {
+                                                                              // ignored on purpose
+                                                                          }
+                                                                          /* block */ Run(); // TODO remove
+                                                                      }
+                                                                  }
 
-            public class Plain { }
-            """);
+                                                                  public class Plain { }
+                                                                  """);
 
         private static Method Loads => Tree.Methods.Single(m => m.Name == "Loads");
 
         [TestMethod]
         public void The_Names_Of_A_Type_Are_Found_Across_Parameters_Fields_And_Locals()
         {
-            Assert.That.AreEqual<string>(["_client", "client", "local", "other"],
+            Assert.That.AreEqual(["_client", "client", "local", "other"],
                                          Tree.NamesOfType<HttpClient>().Order(StringComparer.Ordinal),
                                          because: "parameters of constructors and methods, fields and locals all stand for a value of the type",
                                          fix: "Collect parameters, fields, properties and locals into NamedValues");
@@ -91,7 +91,10 @@ namespace Solution.Parser.CSharp.Test
         [TestMethod]
         public void An_Expression_Knows_Which_Type_It_Names()
         {
-            Expression TargetOf(string variable) => Loads.LocalVariables.Single(v => v.Name == variable).InitializerExpression!.Target!;
+            Expression TargetOf(string variable)
+            {
+                return Loads.LocalVariables.Single(v => v.Name == variable).InitializerExpression!.Target!;
+            }
 
             Assert.That.IsTrue(TargetOf("now").NamesType<DateTime>(),
                                because: "DateTime in DateTime.Now names the type",
@@ -113,17 +116,20 @@ namespace Solution.Parser.CSharp.Test
         [TestMethod]
         public void Constant_Expressions_Of_Literals_Are_Folded()
         {
-            object? ValueOf(string variable) => Loads.LocalVariables.Single(v => v.Name == variable).InitializerExpression!.ConstantValue;
+            object? ValueOf(string variable)
+            {
+                return Loads.LocalVariables.Single(v => v.Name == variable).InitializerExpression!.ConstantValue;
+            }
 
-            Assert.That.AreEqual<object?>(15360L, ValueOf("flags"),
+            Assert.That.AreEqual(15360L, ValueOf("flags"),
                                           because: "0x0C00 | 0x3000 is a constant the compiler computes",
                                           fix: "Fold | over integer literals");
 
-            Assert.That.AreEqual<object?>(18L, ValueOf("shifted"),
+            Assert.That.AreEqual(18L, ValueOf("shifted"),
                                           because: "parentheses, << and + fold too",
                                           fix: "Fold nested binary expressions");
 
-            Assert.That.AreEqual<object?>("ab", ValueOf("text"),
+            Assert.That.AreEqual("ab", ValueOf("text"),
                                           because: "string concatenation of literals is constant",
                                           fix: "Concatenate string literals");
 
@@ -141,7 +147,7 @@ namespace Solution.Parser.CSharp.Test
                                  because: "{ \"k\", \"v\" } is one Add of the initializer",
                                  fix: "Classify InitializerExpressionSyntax as ElementInitializer");
 
-            Assert.That.AreEqual<string>(["k", "v"], map.Elements[0].Elements.Select(e => e.StringValue!),
+            Assert.That.AreEqual(["k", "v"], map.Elements[0].Elements.Select(e => e.StringValue!),
                                          because: "a rule reads the key of a dictionary initializer",
                                          fix: "Keep the expressions of the element initializer");
 
@@ -153,11 +159,11 @@ namespace Solution.Parser.CSharp.Test
         [TestMethod]
         public void Tests_Of_Every_Framework_Are_Recognized()
         {
-            Assert.That.AreEqual<string>(["Saves", "Loads"], Tree.Methods.Where(m => m.IsTest).Select(m => m.Name),
+            Assert.That.AreEqual(["Saves", "Loads"], Tree.Methods.Where(m => m.IsTest).Select(m => m.Name),
                                          because: "[TestMethod] and [Fact] both mark a test",
                                          fix: "Match the test attributes of MSTest, xUnit and NUnit");
 
-            Assert.That.AreEqual<string>(["CartTests"], Tree.Classes.Where(c => c.IsTestClass).Select(c => c.Name),
+            Assert.That.AreEqual(["CartTests"], Tree.Classes.Where(c => c.IsTestClass).Select(c => c.Name),
                                          because: "a class with [TestClass] or with test methods holds tests",
                                          fix: "Ask the class attributes and its methods");
         }
@@ -167,7 +173,7 @@ namespace Solution.Parser.CSharp.Test
         {
             var trees = ImmutableList.Create(Tree);
 
-            Assert.That.AreEqual<string>(["IRecordsRule", "RuleBase", "NameRule"],
+            Assert.That.AreEqual(["IRecordsRule", "RuleBase", "NameRule"],
                                          trees.TypesImplementing("IRule").Select(t => t.Name),
                                          because: "an interface extending IRule and classes deriving from an implementation implement it too",
                                          fix: "Follow the base lists until no new type is found");
@@ -176,14 +182,14 @@ namespace Solution.Parser.CSharp.Test
         [TestMethod]
         public void Comments_Are_Reported_With_Their_Text()
         {
-            Assert.That.AreEqual<string>(["ignored on purpose", "block", "TODO remove"],
+            Assert.That.AreEqual(["ignored on purpose", "block", "TODO remove"],
                                          Tree.Comments.Select(c => c.Text),
                                          because: "a rule reads what a comment says, without its markers",
                                          fix: "Collect the comment trivia of the file");
 
             var @catch = Loads.TryStatements.Single().Catches.Single();
 
-            Assert.That.AreEqual<string>(["ignored on purpose"], Tree.CommentsIn(@catch).Select(c => c.Text),
+            Assert.That.AreEqual(["ignored on purpose"], Tree.CommentsIn(@catch).Select(c => c.Text),
                                          because: "the comment inside the catch explains why it is empty",
                                          fix: "Filter the comments by the span of the element");
 

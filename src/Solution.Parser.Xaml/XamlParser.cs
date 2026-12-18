@@ -9,6 +9,7 @@ namespace Solution.Parser.Xaml
     public class XamlParser : IXamlParser
     {
         private readonly ElementBuilder _elementBuilder = new();
+
         private readonly PropertyValueParser _valueParser = new();
 
         /// <summary>
@@ -24,7 +25,8 @@ namespace Solution.Parser.Xaml
         /// <summary>
         ///     This methods parse the given content and use the file info only as a meta info !
         /// </summary>
-        public XamlSyntaxTree Parse(FileInfo xamlFileInfo, string xamlContent)
+        public XamlSyntaxTree Parse(FileInfo xamlFileInfo,
+                                    string xamlContent)
         {
             Throw.IfNull(xamlFileInfo);
 
@@ -36,7 +38,8 @@ namespace Solution.Parser.Xaml
         /// <see cref="XamlLocation"/> and as the fallback name of a root that declares no
         /// <c>x:Class</c>; it does not have to exist.
         /// </summary>
-        public XamlSyntaxTree ParseContent(string xamlContent, string filePath)
+        public XamlSyntaxTree ParseContent(string xamlContent,
+                                           string filePath)
         {
             Throw.IfNull(xamlContent);
 
@@ -69,7 +72,8 @@ namespace Solution.Parser.Xaml
         /// Malformed XML is the one thing that leaves nothing to parse, so it is the one thing that
         /// still throws. The inner exception is kept; the old parser reduced it to its message.
         /// </summary>
-        private static XDocument ToDocument(string xamlContent, string filePath)
+        private static XDocument ToDocument(string xamlContent,
+                                            string filePath)
         {
             try
             {

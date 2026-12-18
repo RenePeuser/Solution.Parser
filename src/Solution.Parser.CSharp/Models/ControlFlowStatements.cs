@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
 
@@ -314,7 +314,7 @@ namespace Solution.Parser.CSharp
         /// The pattern taken apart, see <see cref="CSharp.Pattern"/>; <see cref="Pattern"/> is the same as
         /// text. A <c>case 1:</c> is a constant pattern. Null for <c>default</c>.
         /// </summary>
-        public CSharp.Pattern? TypedPattern { get; init; }
+        public Pattern? TypedPattern { get; init; }
 
         /// <summary>The value classified, for a <c>case</c> with a constant such as <c>case "admin":</c>; null for a pattern and for <c>default</c>.</summary>
         public Expression? Value { get; init; }

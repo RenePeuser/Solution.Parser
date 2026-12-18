@@ -37,14 +37,17 @@ namespace Solution.Parser.CSharp
                    accessorList.Accessors.All(a => a.Body is null && a.ExpressionBody is null);
         }
 
-        internal static Accessor? Find(this AccessorListSyntax? accessorList, SyntaxKind kind, string filePath)
+        internal static Accessor? Find(this AccessorListSyntax? accessorList,
+                                       SyntaxKind kind,
+                                       string filePath)
         {
             return accessorList?.Accessors.FirstOrDefault(a => a.IsKind(kind)) is { } accessor
                        ? accessor.ToAccessor(filePath)
                        : null;
         }
 
-        private static Accessor ToAccessor(this AccessorDeclarationSyntax accessor, string filePath)
+        private static Accessor ToAccessor(this AccessorDeclarationSyntax accessor,
+                                           string filePath)
         {
             var kind = accessor.Kind() switch
             {
@@ -63,15 +66,16 @@ namespace Solution.Parser.CSharp
                          accessor.Body.ToMemberBody(accessor.ExpressionBody, filePath),
                          accessor,
                          filePath) with
-                   {
-                       Modifiers = accessor.Modifiers.ToModifiers(),
-                       Accessibility = accessor.Modifiers.ToAccessibility(accessor),
-                       Attributes = accessor.AttributeLists.ToAttributes(filePath),
-                       IsAutoImplemented = accessor.Body is null && accessor.ExpressionBody is null
-                   };
+            {
+                Modifiers = accessor.Modifiers.ToModifiers(),
+                Accessibility = accessor.Modifiers.ToAccessibility(accessor),
+                Attributes = accessor.AttributeLists.ToAttributes(filePath),
+                IsAutoImplemented = accessor.Body is null && accessor.ExpressionBody is null
+            };
         }
 
-        private static Accessor ToExpressionBodiedGetter(this ArrowExpressionClauseSyntax expressionBody, string filePath)
+        private static Accessor ToExpressionBodiedGetter(this ArrowExpressionClauseSyntax expressionBody,
+                                                         string filePath)
         {
             const string Name = "get";
 
@@ -81,16 +85,19 @@ namespace Solution.Parser.CSharp
                          ((BlockSyntax?)null).ToMemberBody(expressionBody, filePath),
                          expressionBody,
                          filePath) with
-                   {
-                       Accessibility = Accessibility.NotApplicable
-                   };
+            {
+                Accessibility = Accessibility.NotApplicable
+            };
         }
 
         /// <summary>
         /// An accessor the compiler writes, as for the property of a positional record parameter: no
         /// body, auto implemented, located at the declaration it comes from.
         /// </summary>
-        internal static Accessor ToSynthesizedAccessor(this SyntaxNode declaration, AccessorKind kind, string propertyFullyQualifiedName, string filePath)
+        internal static Accessor ToSynthesizedAccessor(this SyntaxNode declaration,
+                                                       AccessorKind kind,
+                                                       string propertyFullyQualifiedName,
+                                                       string filePath)
         {
             var name = kind.ToString().ToLowerInvariant();
 
@@ -100,13 +107,18 @@ namespace Solution.Parser.CSharp
                          ((BlockSyntax?)null).ToMemberBody(null, filePath),
                          declaration,
                          filePath) with
-                   {
-                       Accessibility = Accessibility.NotApplicable,
-                       IsAutoImplemented = true
-                   };
+            {
+                Accessibility = Accessibility.NotApplicable,
+                IsAutoImplemented = true
+            };
         }
 
-        private static Accessor Build(AccessorKind kind, string name, string fullyQualifiedName, MemberBody body, SyntaxNode node, string filePath)
+        private static Accessor Build(AccessorKind kind,
+                                      string name,
+                                      string fullyQualifiedName,
+                                      MemberBody body,
+                                      SyntaxNode node,
+                                      string filePath)
         {
             return new Accessor
             {

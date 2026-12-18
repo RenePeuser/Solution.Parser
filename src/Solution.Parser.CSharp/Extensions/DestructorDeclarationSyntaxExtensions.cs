@@ -6,7 +6,8 @@ namespace Solution.Parser.CSharp
 {
     internal static class DestructorDeclarationSyntaxExtensions
     {
-        internal static Finalizer ToFinalizer(this DestructorDeclarationSyntax destructorSyntax, string filePath)
+        internal static Finalizer ToFinalizer(this DestructorDeclarationSyntax destructorSyntax,
+                                              string filePath)
         {
             var name = destructorSyntax.Identifier.ValueText;
             var body = destructorSyntax.Body.ToMemberBody(destructorSyntax.ExpressionBody, filePath);
@@ -42,7 +43,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        internal static ImmutableList<Finalizer> ToFinalizers(this ImmutableList<DestructorDeclarationSyntax> destructorSyntaxes, string filePath)
+        internal static ImmutableList<Finalizer> ToFinalizers(this ImmutableList<DestructorDeclarationSyntax> destructorSyntaxes,
+                                                              string filePath)
         {
             return destructorSyntaxes.Select(d => d.ToFinalizer(filePath)).ToImmutableList();
         }

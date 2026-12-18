@@ -26,7 +26,9 @@ namespace Solution.Parser.CSharp.Semantic.Test
             var call = fast.AllTrees.Invocations.Single();
 
             Assert.ThrowsExactly<InvalidOperationException>(() => _ = call.Method);
-            Assert.That.AreEqual(0, fast.Workspace.CompilationCount, because: "the fast mode must not borrow symbols from another code base", fix: IsolationFix);
+
+            Assert.That.AreEqual(0, fast.Workspace.CompilationCount, because: "the fast mode must not borrow symbols from another code base",
+                                 fix: IsolationFix);
         }
 
         [TestMethod]
@@ -40,8 +42,11 @@ namespace Solution.Parser.CSharp.Semantic.Test
             var firstCall = first.AllTrees.Invocations.Single();
             var secondCall = second.AllTrees.Invocations.Single();
 
-            Assert.That.AreEqual("First", firstCall.Method?.Name, because: "the first code base was opened first but still knows its own code", fix: IsolationFix);
-            Assert.That.AreEqual("Second", secondCall.Method?.Name, because: "the second code base knows its own code", fix: IsolationFix);
+            Assert.That.AreEqual("First", firstCall.Method?.Name, because: "the first code base was opened first but still knows its own code",
+                                 fix: IsolationFix);
+
+            Assert.That.AreEqual("Second", secondCall.Method?.Name, because: "the second code base knows its own code",
+                                 fix: IsolationFix);
         }
     }
 }

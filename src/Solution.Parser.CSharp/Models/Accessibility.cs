@@ -1,4 +1,4 @@
-namespace Solution.Parser.CSharp
+﻿namespace Solution.Parser.CSharp
 {
     /// <summary>
     /// The effective accessibility of a declaration, including the language default that applies

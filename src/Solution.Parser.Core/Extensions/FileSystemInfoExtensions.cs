@@ -22,7 +22,8 @@ namespace Solution.Parser.Core
         /// above, the way the dotnet tools find a global.json, an .editorconfig or a nuget.config. Within one
         /// folder the names are tried in the order given. Null when there is none up to the root.
         /// </summary>
-        public static System.IO.FileInfo? NearestFile(this System.IO.DirectoryInfo directory, params string[] fileNames)
+        public static System.IO.FileInfo? NearestFile(this System.IO.DirectoryInfo directory,
+                                                      params string[] fileNames)
         {
             Throw.IfNull(directory);
             Throw.IfNull(fileNames);

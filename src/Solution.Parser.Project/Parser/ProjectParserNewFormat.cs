@@ -12,10 +12,12 @@ namespace Solution.Parser.Project
     {
         private static readonly string[] sTestPackages =
         {
-            "MSTest.", "Microsoft.NET.Test.Sdk", "NUnit", "XUnit"
+            "MSTest.", "Microsoft.NET.Test.Sdk", "NUnit",
+            "XUnit"
         };
 
-        internal static ProjectFile Parse(FileInfo projectFileInfo, XDocument document)
+        internal static ProjectFile Parse(FileInfo projectFileInfo,
+                                          XDocument document)
         {
             var projectReferences = GetReferences(document, ParserHelper.ProjectReference, ProjectReferenceParser.Parse);
 
@@ -41,10 +43,13 @@ namespace Solution.Parser.Project
             var buildRoot = document.ElementBy(ParserHelper.BuildRoot)?.ValueOrDefault() ?? string.Empty;
             var documentationFile = document.ElementBy(ParserHelper.DocumentationFile)?.ValueOrDefault() ?? string.Empty;
 
-            return new ProjectFile(guid, document, projectFileInfo, assemblyName, assemblyReferences,
-                projectReferences,
-                projectTypes, imports, sourceFiles, contentItems, packages, packageReferences,
-                targetVersions, ImmutableList<ProjectFile>.Empty, buildRoot, documentationFile);
+            return new ProjectFile(guid, document, projectFileInfo,
+                                   assemblyName, assemblyReferences,
+                                   projectReferences,
+                                   projectTypes, imports, sourceFiles,
+                                   contentItems, packages, packageReferences,
+                                   targetVersions, ImmutableList<ProjectFile>.Empty, buildRoot,
+                                   documentationFile);
         }
 
         private static Package ParseElement(XElement element)
@@ -52,6 +57,7 @@ namespace Solution.Parser.Project
             var id = element.Attribute("id")?.Value ?? string.Empty;
             var version = element.Attribute("version")?.Value ?? string.Empty;
             var targetFramework = element.Attribute("targetFramework")?.Value ?? string.Empty;
+
             return new Package(id, version, targetFramework);
         }
 
@@ -67,7 +73,6 @@ namespace Solution.Parser.Project
             else if (packageReferences.Any(package => sTestPackages.Any(testPackage => package.Include.Contains(testPackage))))
             {
                 yield return ProjectType.Test;
-
             }
 
             yield return ProjectType.C_Sharp;
@@ -76,15 +81,20 @@ namespace Solution.Parser.Project
         private static ImmutableList<Import> GetAllImports(XDocument document)
         {
             var result = document.ElementsBy(ParserHelper.Import);
+
             var imports = result.Select(item => new Import(item.AttributeBy(ParserHelper.Project)?.ValueOrDefault() ?? string.Empty))
-                .ToImmutableList();
+                                .ToImmutableList();
+
             return imports;
         }
 
-        private static ImmutableList<T> GetReferences<T>(XDocument document, string localName, Func<XElement, T> convertFunc) where T : ReferenceBase
+        private static ImmutableList<T> GetReferences<T>(XDocument document,
+                                                         string localName,
+                                                         Func<XElement, T> convertFunc) where T : ReferenceBase
         {
             var refrences = document.ElementsBy(localName);
             var result = refrences.Select(convertFunc);
+
             return result.ToImmutableList();
         }
 
@@ -103,30 +113,34 @@ namespace Solution.Parser.Project
         private static ImmutableList<Package> GetPackagesFrom(FileInfo projectFileInfo)
         {
             var packagesConfigFileInfo = new FileInfo(Path.Combine(projectFileInfo.Directory!.FullName, "packages.config"));
+
             if (packagesConfigFileInfo.Exists.IsFalse())
             {
                 return ImmutableList<Package>.Empty;
             }
 
             var packageDocument = XDocument.Load(packagesConfigFileInfo.FullName);
+
             return packageDocument.Descendants("package").Select(ParseElement).ToImmutableList();
         }
 
         private static ImmutableList<PackageReference> GetPackageReferencesFrom(XDocument document)
         {
             var packageReferences = document.ElementsBy("PackageReference");
+
             if (packageReferences.IsEmpty())
             {
                 return ImmutableList<PackageReference>.Empty;
             }
 
             return packageReferences.Select(p =>
-            {
-                var include = p.AttributeBy("Include")?.Value is null ? p.AttributeBy("Update")?.Value : p.AttributeBy("Include")?.Value;
-                var versionAttribute = p.AttributeBy("Version");
-                var version = versionAttribute?.Value ?? p.ElementBy("Version")?.Value;
-                return new PackageReference(include ?? string.Empty, version ?? string.Empty);
-            }).ToImmutableList();
+                                            {
+                                                var include = p.AttributeBy("Include")?.Value is null ? p.AttributeBy("Update")?.Value : p.AttributeBy("Include")?.Value;
+                                                var versionAttribute = p.AttributeBy("Version");
+                                                var version = versionAttribute?.Value ?? p.ElementBy("Version")?.Value;
+
+                                                return new PackageReference(include ?? string.Empty, version ?? string.Empty);
+                                            }).ToImmutableList();
         }
     }
 }

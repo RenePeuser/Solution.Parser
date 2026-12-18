@@ -10,7 +10,8 @@ namespace Solution.Parser.CSharp;
 
 public static class CSharpParser
 {
-    public static CSharpSyntaxTree Parse(this SyntaxTree syntaxTree, string filePath)
+    public static CSharpSyntaxTree Parse(this SyntaxTree syntaxTree,
+                                         string filePath)
     {
         Throw.IfNull(syntaxTree);
 

@@ -17,15 +17,15 @@ namespace Solution.Parser.CSharp.Test
         public void Delegates_Are_Reported_At_File_Level_And_Nested()
         {
             var parsed = ParseCode("""
-                namespace My.Sample;
+                                   namespace My.Sample;
 
-                public delegate int Transform(string input);
+                                   public delegate int Transform(string input);
 
-                public class Holder
-                {
-                    public delegate void Notify();
-                }
-                """);
+                                   public class Holder
+                                   {
+                                       public delegate void Notify();
+                                   }
+                                   """);
 
             var transform = parsed.Delegates.Single();
 
@@ -54,11 +54,11 @@ namespace Solution.Parser.CSharp.Test
         public void Indexers_Are_Reported()
         {
             var indexer = ParseCode("""
-                public class Holder
-                {
-                    public string this[int index] { get => "x"; set { } }
-                }
-                """).Classes.Single().Indexers.Single();
+                                    public class Holder
+                                    {
+                                        public string this[int index] { get => "x"; set { } }
+                                    }
+                                    """).Classes.Single().Indexers.Single();
 
             Assert.That.AreEqual("string",
                                  indexer.Type,
@@ -83,15 +83,15 @@ namespace Solution.Parser.CSharp.Test
         public void Operators_And_Conversions_Are_Reported()
         {
             var holder = ParseCode("""
-                public class Money
-                {
-                    public static Money operator +(Money left, Money right) => left;
+                                   public class Money
+                                   {
+                                       public static Money operator +(Money left, Money right) => left;
 
-                    public static implicit operator decimal(Money money) => 0m;
+                                       public static implicit operator decimal(Money money) => 0m;
 
-                    public static explicit operator Money(decimal value) => new Money();
-                }
-                """).Classes.Single();
+                                       public static explicit operator Money(decimal value) => new Money();
+                                   }
+                                   """).Classes.Single();
 
             Assert.That.HasCount(3,
                                  holder.Operators,
@@ -136,10 +136,10 @@ namespace Solution.Parser.CSharp.Test
         public void Record_Struct_Is_Told_Apart_From_Record_Class()
         {
             var parsed = ParseCode("""
-                public record Person(string Name);
-                public record struct Point(int X, int Y);
-                public record class Company(string Name);
-                """);
+                                   public record Person(string Name);
+                                   public record struct Point(int X, int Y);
+                                   public record class Company(string Name);
+                                   """);
 
             Assert.That.AreEqual(TypeKind.Record,
                                  parsed.Records.Single(r => r.Name == "Person").Kind,
@@ -161,19 +161,19 @@ namespace Solution.Parser.CSharp.Test
         public void Events_Are_Told_Apart_From_Event_Fields()
         {
             var holder = ParseCode("""
-                using System;
+                                   using System;
 
-                public class Holder
-                {
-                    public event EventHandler? Changed;
+                                   public class Holder
+                                   {
+                                       public event EventHandler? Changed;
 
-                    public event EventHandler Explicit
-                    {
-                        add { }
-                        remove { }
-                    }
-                }
-                """).Classes.Single();
+                                       public event EventHandler Explicit
+                                       {
+                                           add { }
+                                           remove { }
+                                       }
+                                   }
+                                   """).Classes.Single();
 
             Assert.That.AreEqual("Changed",
                                  holder.EventFields.Single().Name,
@@ -202,12 +202,12 @@ namespace Solution.Parser.CSharp.Test
         public void Type_Kinds_Are_Siblings()
         {
             var parsed = ParseCode("""
-                public class A { }
-                public interface IB { }
-                public record C();
-                public struct D { }
-                public enum E { X }
-                """);
+                                   public class A { }
+                                   public interface IB { }
+                                   public record C();
+                                   public struct D { }
+                                   public enum E { X }
+                                   """);
 
             Assert.That.IsOfType<Class>(parsed.Types.Single(t => t.Name == "A"),
                                         because: "a class must be modelled as a class",
@@ -225,11 +225,20 @@ namespace Solution.Parser.CSharp.Test
                                            because: "Struct used to derive from Class, so a rule over classes silently included structs",
                                            fix: "Keep Class, Struct, Record and Interface as siblings below TypeDeclaration");
 
-            Assert.That.HasCount(1, parsed.Classes, because: "the file declares exactly one class", fix: "Filter Types by the concrete model type");
-            Assert.That.HasCount(1, parsed.Interfaces, because: "the file declares exactly one interface", fix: "Filter Types by the concrete model type");
-            Assert.That.HasCount(1, parsed.Records, because: "the file declares exactly one record", fix: "Filter Types by the concrete model type");
-            Assert.That.HasCount(1, parsed.Structs, because: "the file declares exactly one struct", fix: "Filter Types by the concrete model type");
-            Assert.That.HasCount(1, parsed.Enums, because: "the file declares exactly one enum", fix: "Filter Types by the concrete model type");
+            Assert.That.HasCount(1, parsed.Classes, because: "the file declares exactly one class",
+                                 fix: "Filter Types by the concrete model type");
+
+            Assert.That.HasCount(1, parsed.Interfaces, because: "the file declares exactly one interface",
+                                 fix: "Filter Types by the concrete model type");
+
+            Assert.That.HasCount(1, parsed.Records, because: "the file declares exactly one record",
+                                 fix: "Filter Types by the concrete model type");
+
+            Assert.That.HasCount(1, parsed.Structs, because: "the file declares exactly one struct",
+                                 fix: "Filter Types by the concrete model type");
+
+            Assert.That.HasCount(1, parsed.Enums, because: "the file declares exactly one enum",
+                                 fix: "Filter Types by the concrete model type");
 
             Assert.That.HasCount(5,
                                  parsed.Types,

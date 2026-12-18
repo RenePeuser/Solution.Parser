@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 
@@ -75,7 +75,9 @@ namespace Solution.Parser.CSharp
     }
 
     /// <summary>The accessors of a property or indexer. A missing accessor is null.</summary>
-    public record PropertyAccessors(Accessor? Get, Accessor? Set, Accessor? Init)
+    public record PropertyAccessors(Accessor? Get,
+                                    Accessor? Set,
+                                    Accessor? Init)
     {
         public static PropertyAccessors None { get; } = new(null, null, null);
 

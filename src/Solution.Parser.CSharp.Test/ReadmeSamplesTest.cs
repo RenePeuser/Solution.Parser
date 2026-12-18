@@ -22,10 +22,12 @@ namespace Solution.Parser.CSharp.Test
             return ImmutableList.Create(ParseCode(code));
         }
 
-        private static void Finds(string[] expected, System.Collections.Generic.IEnumerable<string> findings, string rule)
+        private static void Finds(string[] expected,
+                                  System.Collections.Generic.IEnumerable<string> findings,
+                                  string rule)
         {
-            Assert.That.AreEqual<string>(expected,
-                                         findings.Select(f => f[(f.IndexOf("): ", System.StringComparison.Ordinal) + 3)..]),
+            Assert.That.AreEqual(expected,
+                                         findings.Select(f => f[(f.IndexOf("): ", StringComparison.Ordinal) + 3)..]),
                                          because: $"the README rule '{rule}' must find exactly the broken code",
                                          fix: ReadmeFix);
         }
@@ -34,12 +36,12 @@ namespace Solution.Parser.CSharp.Test
         public void Inject_The_Clock()
         {
             var trees = Trees("""
-                public class Billing(TimeProvider clock)
-                {
-                    public DateTime Due => DateTime.Now.AddDays(30);
-                    public DateTimeOffset Today() => clock.GetUtcNow();
-                }
-                """);
+                              public class Billing(TimeProvider clock)
+                              {
+                                  public DateTime Due => DateTime.Now.AddDays(30);
+                                  public DateTimeOffset Today() => clock.GetUtcNow();
+                              }
+                              """);
 
             var findings = from member in trees.MembersWithBody
                            from access in member.MemberAccesses
@@ -53,13 +55,13 @@ namespace Solution.Parser.CSharp.Test
         public void No_Async_Void()
         {
             var trees = Trees("""
-                public class View
-                {
-                    public async void Refresh() => await Task.Delay(1);
-                    private async void OnClick(object sender, EventArgs e) => await Task.Delay(1);
-                    public async Task SaveAsync() => await Task.Delay(1);
-                }
-                """);
+                              public class View
+                              {
+                                  public async void Refresh() => await Task.Delay(1);
+                                  private async void OnClick(object sender, EventArgs e) => await Task.Delay(1);
+                                  public async Task SaveAsync() => await Task.Delay(1);
+                              }
+                              """);
 
             var findings = from method in trees.Methods
                            where method.IsAsync && method.ReturnType.IsVoid
@@ -73,13 +75,13 @@ namespace Solution.Parser.CSharp.Test
         public void Awaitable_Methods_End_In_Async()
         {
             var trees = Trees("""
-                public class Store
-                {
-                    public Task<Order> Load(int id) => Task.FromResult(new Order());
-                    public ValueTask SaveAsync() => ValueTask.CompletedTask;
-                    public Order Find(int id) => new();
-                }
-                """);
+                              public class Store
+                              {
+                                  public Task<Order> Load(int id) => Task.FromResult(new Order());
+                                  public ValueTask SaveAsync() => ValueTask.CompletedTask;
+                                  public Order Find(int id) => new();
+                              }
+                              """);
 
             var findings = from method in trees.Methods
                            where method.ReturnType.IsTask && !method.Name.EndsWith("Async", StringComparison.Ordinal)
@@ -92,15 +94,15 @@ namespace Solution.Parser.CSharp.Test
         public void Log_With_Templates()
         {
             var trees = Trees("""
-                public class Checkout(ILogger<Checkout> logger)
-                {
-                    public void Pay(Order order)
-                    {
-                        logger.LogInformation($"Paying {order.Id}");
-                        logger.LogInformation("Paying {OrderId}", order.Id);
-                    }
-                }
-                """);
+                              public class Checkout(ILogger<Checkout> logger)
+                              {
+                                  public void Pay(Order order)
+                                  {
+                                      logger.LogInformation($"Paying {order.Id}");
+                                      logger.LogInformation("Paying {OrderId}", order.Id);
+                                  }
+                              }
+                              """);
 
             var findings = from call in trees.Invocations
                            where call.Name.StartsWith("Log", StringComparison.Ordinal) && call.Arguments.Any(a => a.Kind == ExpressionKind.InterpolatedString)
@@ -113,12 +115,12 @@ namespace Solution.Parser.CSharp.Test
         public void No_New_HttpClient()
         {
             var trees = Trees("""
-                public class Gateway(IHttpClientFactory factory)
-                {
-                    public HttpClient Create() => new HttpClient();
-                    public HttpClient Rent() => factory.CreateClient("api");
-                }
-                """);
+                              public class Gateway(IHttpClientFactory factory)
+                              {
+                                  public HttpClient Create() => new HttpClient();
+                                  public HttpClient Rent() => factory.CreateClient("api");
+                              }
+                              """);
 
             var findings = from member in trees.MembersWithBody
                            from creation in member.ObjectCreations
@@ -132,21 +134,23 @@ namespace Solution.Parser.CSharp.Test
         public void Records_Hold_No_Mutable_Collections()
         {
             var trees = Trees("""
-                public record Order(string Id, List<Line> Lines);
-                public record Invoice(string Id, ImmutableList<Line> Lines)
-                {
-                    public Dictionary<string, decimal> Taxes { get; init; } = [];
-                }
-                public record Line(string Sku, int Count);
-                """);
+                              public record Order(string Id, List<Line> Lines);
+                              public record Invoice(string Id, ImmutableList<Line> Lines)
+                              {
+                                  public Dictionary<string, decimal> Taxes { get; init; } = [];
+                              }
+                              public record Line(string Sku, int Count);
+                              """);
 
             var findings = from record in trees.Records
                            from property in record.Properties
                            where property.TypeReference.IsMutableCollection
                            select $"{property.Location}: {record.Name}.{property.Name} is a {property.TypeReference.Name}, use an immutable collection";
 
-            Finds(["Order.Lines is a List, use an immutable collection",
-                   "Invoice.Taxes is a Dictionary, use an immutable collection"],
+            Finds([
+                      "Order.Lines is a List, use an immutable collection",
+                      "Invoice.Taxes is a Dictionary, use an immutable collection"
+                  ],
                   findings,
                   "records hold no mutable collections");
         }
@@ -155,14 +159,14 @@ namespace Solution.Parser.CSharp.Test
         public void Getters_Do_Not_Throw()
         {
             var trees = Trees("""
-                public class Account
-                {
-                    private decimal? _balance;
-                    public decimal Balance => _balance ?? throw new InvalidOperationException("not loaded");
-                    public decimal Limit { get { if (_balance is null) throw new InvalidOperationException(); return 100; } }
-                    public bool IsLoaded => _balance is not null;
-                }
-                """);
+                              public class Account
+                              {
+                                  private decimal? _balance;
+                                  public decimal Balance => _balance ?? throw new InvalidOperationException("not loaded");
+                                  public decimal Limit { get { if (_balance is null) throw new InvalidOperationException(); return 100; } }
+                                  public bool IsLoaded => _balance is not null;
+                              }
+                              """);
 
             var findings = from property in trees.Properties
                            let getter = property.Accessors.Get
@@ -179,18 +183,18 @@ namespace Solution.Parser.CSharp.Test
         public void Null_Checks_Read_As_Null_Checks()
         {
             var trees = Trees("""
-                public class Guard
-                {
-                    public bool A(object x) => x != null;
-                    public bool B(object x) => x is { };
-                    public bool C(object x) => x is not null;
-                }
-                """);
+                              public class Guard
+                              {
+                                  public bool A(object x) => x != null;
+                                  public bool B(object x) => x is { };
+                                  public bool C(object x) => x is not null;
+                              }
+                              """);
 
             var findings = from member in trees.MembersWithBody
                            from expression in member.AllExpressions
                            where (expression.Operator is "==" or "!=" && expression.Right?.Kind == ExpressionKind.NullLiteral)
-                              || expression.Pattern is { Kind: PatternKind.Recursive, IsNotNull: true }
+                                 || expression.Pattern is { Kind: PatternKind.Recursive, IsNotNull: true }
                            select $"{expression.Location}: write {expression.SourceCode} as is null or is not null";
 
             Finds(["write x != null as is null or is not null", "write x is { } as is null or is not null"],
@@ -202,12 +206,12 @@ namespace Solution.Parser.CSharp.Test
         public void Switch_Expressions_Are_Exhaustive()
         {
             var trees = Trees("""
-                public class Pricing
-                {
-                    public decimal Rate(Tier tier) => tier switch { Tier.Gold => 0.2m, Tier.Silver => 0.1m };
-                    public decimal Fee(Tier tier) => tier switch { Tier.Gold => 0m, _ => 5m };
-                }
-                """);
+                              public class Pricing
+                              {
+                                  public decimal Rate(Tier tier) => tier switch { Tier.Gold => 0.2m, Tier.Silver => 0.1m };
+                                  public decimal Fee(Tier tier) => tier switch { Tier.Gold => 0m, _ => 5m };
+                              }
+                              """);
 
             var findings = from member in trees.MembersWithBody
                            from switchExpression in member.SwitchExpressions
@@ -221,17 +225,17 @@ namespace Solution.Parser.CSharp.Test
         public void Parameters_Are_Not_Reassigned()
         {
             var trees = Trees("""
-                public class Text
-                {
-                    public string Clean(string value) { value = value.Trim(); return value; }
-                    public string Tidy(string value) { var trimmed = value.Trim(); return trimmed; }
-                }
-                """);
+                              public class Text
+                              {
+                                  public string Clean(string value) { value = value.Trim(); return value; }
+                                  public string Tidy(string value) { var trimmed = value.Trim(); return trimmed; }
+                              }
+                              """);
 
             var findings = from method in trees.Methods
                            from assignment in method.AllExpressions
                            where assignment.Kind == ExpressionKind.Assignment
-                              && method.Parameters.Any(p => p.Name == assignment.Left?.Name)
+                                 && method.Parameters.Any(p => p.Name == assignment.Left?.Name)
                            select $"{assignment.Location}: do not assign to the parameter {assignment.Left!.Name}";
 
             Finds(["do not assign to the parameter value"], findings, "parameters are not reassigned");
@@ -241,16 +245,16 @@ namespace Solution.Parser.CSharp.Test
         public void Classic_Extensions_Move_Into_Extension_Blocks()
         {
             var trees = Trees("""
-                public static class StringExtensions
-                {
-                    public static string Shout(this string value) => value.ToUpper();
+                              public static class StringExtensions
+                              {
+                                  public static string Shout(this string value) => value.ToUpper();
 
-                    extension(string value)
-                    {
-                        public string Whisper() => value.ToLower();
-                    }
-                }
-                """);
+                                  extension(string value)
+                                  {
+                                      public string Whisper() => value.ToLower();
+                                  }
+                              }
+                              """);
 
             var findings = from type in trees.AllTypes()
                            where type.HasExtensionMembers
@@ -265,15 +269,15 @@ namespace Solution.Parser.CSharp.Test
         public void Endpoints_Require_Authorization()
         {
             var trees = Trees("""
-                public static class Endpoints
-                {
-                    public static void Map(WebApplication app)
-                    {
-                        app.MapGet("/orders", () => "all").WithName("orders");
-                        app.MapGet("/admin", () => "secret").RequireAuthorization();
-                    }
-                }
-                """);
+                              public static class Endpoints
+                              {
+                                  public static void Map(WebApplication app)
+                                  {
+                                      app.MapGet("/orders", () => "all").WithName("orders");
+                                      app.MapGet("/admin", () => "secret").RequireAuthorization();
+                                  }
+                              }
+                              """);
 
             var findings = from method in trees.Methods
                            from chain in method.InvocationChains
@@ -287,9 +291,9 @@ namespace Solution.Parser.CSharp.Test
         public void Quick_Start_Finds_Mutable_Properties()
         {
             var trees = Trees("""
-                namespace My.Sample;
-                public class Person { public string Name { get; set; } public int Age { get; init; } }
-                """);
+                              namespace My.Sample;
+                              public class Person { public string Name { get; set; } public int Age { get; init; } }
+                              """);
 
             var findings = from property in trees.Properties
                            where !property.IsReadOnly
@@ -302,19 +306,19 @@ namespace Solution.Parser.CSharp.Test
         public void Else_If_Chains_Stay_Short()
         {
             var trees = Trees("""
-                public class Shipping
-                {
-                    public decimal Cost(string zone)
-                    {
-                        if (zone == "DE") return 5;
-                        else if (zone == "AT") return 7;
-                        else if (zone == "CH") return 12;
-                        else return 20;
-                    }
+                              public class Shipping
+                              {
+                                  public decimal Cost(string zone)
+                                  {
+                                      if (zone == "DE") return 5;
+                                      else if (zone == "AT") return 7;
+                                      else if (zone == "CH") return 12;
+                                      else return 20;
+                                  }
 
-                    public decimal Fee(bool express) { if (express) return 10; else return 0; }
-                }
-                """);
+                                  public decimal Fee(bool express) { if (express) return 10; else return 0; }
+                              }
+                              """);
 
             var findings = from member in trees.MembersWithBody
                            from chain in member.IfStatements
@@ -328,27 +332,27 @@ namespace Solution.Parser.CSharp.Test
         public void No_Else_After_Return()
         {
             var trees = Trees("""
-                public class Orders
-                {
-                    public string Status(Order? order)
-                    {
-                        if (order is null)
-                        {
-                            return "missing";
-                        }
-                        else
-                        {
-                            return order.State;
-                        }
-                    }
+                              public class Orders
+                              {
+                                  public string Status(Order? order)
+                                  {
+                                      if (order is null)
+                                      {
+                                          return "missing";
+                                      }
+                                      else
+                                      {
+                                          return order.State;
+                                      }
+                                  }
 
-                    public string Label(Order? order)
-                    {
-                        if (order is null) return "missing";
-                        return order.Name;
-                    }
-                }
-                """);
+                                  public string Label(Order? order)
+                                  {
+                                      if (order is null) return "missing";
+                                      return order.Name;
+                                  }
+                              }
+                              """);
 
             var findings = from member in trees.MembersWithBody
                            from statement in member.IfStatements
@@ -362,29 +366,29 @@ namespace Solution.Parser.CSharp.Test
         public void No_Loop_Inside_A_Loop()
         {
             var trees = Trees("""
-                public class Report
-                {
-                    public int Matches(Order[] orders, Customer[] customers)
-                    {
-                        var count = 0;
-                        foreach (var order in orders)
-                        {
-                            for (var i = 0; i < customers.Length; i++)
-                            {
-                                if (customers[i].Id == order.CustomerId) count++;
-                            }
-                        }
-                        return count;
-                    }
+                              public class Report
+                              {
+                                  public int Matches(Order[] orders, Customer[] customers)
+                                  {
+                                      var count = 0;
+                                      foreach (var order in orders)
+                                      {
+                                          for (var i = 0; i < customers.Length; i++)
+                                          {
+                                              if (customers[i].Id == order.CustomerId) count++;
+                                          }
+                                      }
+                                      return count;
+                                  }
 
-                    public int Total(Order[] orders)
-                    {
-                        var total = 0;
-                        foreach (var order in orders) total += order.Sum;
-                        return total;
-                    }
-                }
-                """);
+                                  public int Total(Order[] orders)
+                                  {
+                                      var total = 0;
+                                      foreach (var order in orders) total += order.Sum;
+                                      return total;
+                                  }
+                              }
+                              """);
 
             var findings = from method in trees.Methods
                            from loop in method.Loops
@@ -398,24 +402,24 @@ namespace Solution.Parser.CSharp.Test
         public void No_Save_Inside_A_Loop()
         {
             var trees = Trees("""
-                public class Import(ShopContext db)
-                {
-                    public async Task RunAsync(Order[] orders)
-                    {
-                        foreach (var order in orders)
-                        {
-                            db.Orders.Add(order);
-                            await db.SaveChangesAsync();
-                        }
-                    }
+                              public class Import(ShopContext db)
+                              {
+                                  public async Task RunAsync(Order[] orders)
+                                  {
+                                      foreach (var order in orders)
+                                      {
+                                          db.Orders.Add(order);
+                                          await db.SaveChangesAsync();
+                                      }
+                                  }
 
-                    public async Task RunOnceAsync(Order[] orders)
-                    {
-                        foreach (var order in orders) db.Orders.Add(order);
-                        await db.SaveChangesAsync();
-                    }
-                }
-                """);
+                                  public async Task RunOnceAsync(Order[] orders)
+                                  {
+                                      foreach (var order in orders) db.Orders.Add(order);
+                                      await db.SaveChangesAsync();
+                                  }
+                              }
+                              """);
 
             var findings = from member in trees.MembersWithBody
                            from loop in member.Loops
@@ -430,19 +434,19 @@ namespace Solution.Parser.CSharp.Test
         public void No_Await_Inside_A_ForEach()
         {
             var trees = Trees("""
-                public class Mailer(IMailClient client)
-                {
-                    public async Task SendAllAsync(Mail[] mails)
-                    {
-                        foreach (var mail in mails)
-                        {
-                            await client.SendAsync(mail);
-                        }
-                    }
+                              public class Mailer(IMailClient client)
+                              {
+                                  public async Task SendAllAsync(Mail[] mails)
+                                  {
+                                      foreach (var mail in mails)
+                                      {
+                                          await client.SendAsync(mail);
+                                      }
+                                  }
 
-                    public Task SendTogetherAsync(Mail[] mails) => Task.WhenAll(mails.Select(client.SendAsync));
-                }
-                """);
+                                  public Task SendTogetherAsync(Mail[] mails) => Task.WhenAll(mails.Select(client.SendAsync));
+                              }
+                              """);
 
             var findings = from member in trees.MembersWithBody
                            from loop in member.ForEachLoops
@@ -456,17 +460,17 @@ namespace Solution.Parser.CSharp.Test
         public void Throw_Keeps_The_Stack_Trace()
         {
             var trees = Trees("""
-                public class Store
-                {
-                    public void Save()
-                    {
-                        try { Write(); }
-                        catch (IOException ex) { throw ex; }
-                        catch (TimeoutException ex) { throw new StoreException("timeout", ex); }
-                        catch (Exception) { throw; }
-                    }
-                }
-                """);
+                              public class Store
+                              {
+                                  public void Save()
+                                  {
+                                      try { Write(); }
+                                      catch (IOException ex) { throw ex; }
+                                      catch (TimeoutException ex) { throw new StoreException("timeout", ex); }
+                                      catch (Exception) { throw; }
+                                  }
+                              }
+                              """);
 
             var findings = from member in trees.MembersWithBody
                            from tryStatement in member.TryStatements

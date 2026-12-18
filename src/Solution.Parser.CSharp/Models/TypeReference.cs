@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using System.Collections.Generic;
@@ -31,7 +31,11 @@ namespace Solution.Parser.CSharp
     public sealed record TypeReference
     {
         /// <summary>Stands for a type that is not written, as for the parameter of <c>x =&gt; x * 2</c>.</summary>
-        public static TypeReference None { get; } = new() { Name = string.Empty, SourceCode = string.Empty };
+        public static TypeReference None { get; } = new()
+        {
+            Name = string.Empty,
+            SourceCode = string.Empty
+        };
 
         private static readonly ConcurrentDictionary<string, TypeReference> Patterns = new(StringComparer.Ordinal);
 
@@ -286,7 +290,8 @@ namespace Solution.Parser.CSharp
             return SourceCode;
         }
 
-        private static bool Matches(TypeReference actual, TypeReference pattern)
+        private static bool Matches(TypeReference actual,
+                                    TypeReference pattern)
         {
             if (pattern.IsNullable && !actual.IsNullable)
             {
@@ -334,7 +339,8 @@ namespace Solution.Parser.CSharp
         /// cover any leading part: <c>System.Environment</c> agrees with <c>Environment</c> in
         /// <c>Environment.SpecialFolder</c>, but <c>Other.Namespace</c> does not agree with <c>Microsoft.Extensions.Logging</c>.
         /// </summary>
-        private static bool QualifiersAgree(string pattern, string actual)
+        private static bool QualifiersAgree(string pattern,
+                                            string actual)
         {
             var (longer, shorter) = pattern.Length >= actual.Length ? (pattern, actual) : (actual, pattern);
 
@@ -370,52 +376,71 @@ namespace Solution.Parser.CSharp
         }.ToFrozenDictionary(StringComparer.Ordinal);
 
         private static readonly FrozenSet<string> Sequences = new[]
-        {
-            "IEnumerable", "ICollection", "IList", "IReadOnlyCollection", "IReadOnlyList", "ISet", "IReadOnlySet",
-            "List", "HashSet", "SortedSet", "LinkedList", "Queue", "Stack", "PriorityQueue",
-            "Collection", "ReadOnlyCollection", "ObservableCollection", "ReadOnlyObservableCollection",
-            "ImmutableArray", "ImmutableList", "ImmutableHashSet", "ImmutableSortedSet", "ImmutableQueue", "ImmutableStack",
-            "IImmutableList", "IImmutableSet", "IImmutableQueue", "IImmutableStack",
-            "FrozenSet", "ConcurrentBag", "ConcurrentQueue", "ConcurrentStack", "BlockingCollection", "IProducerConsumerCollection"
-        }.ToFrozenSet(StringComparer.Ordinal);
+                                                              {
+                                                                  "IEnumerable", "ICollection", "IList",
+                                                                  "IReadOnlyCollection", "IReadOnlyList", "ISet",
+                                                                  "IReadOnlySet", "List", "HashSet",
+                                                                  "SortedSet", "LinkedList", "Queue",
+                                                                  "Stack", "PriorityQueue", "Collection",
+                                                                  "ReadOnlyCollection", "ObservableCollection", "ReadOnlyObservableCollection",
+                                                                  "ImmutableArray", "ImmutableList", "ImmutableHashSet",
+                                                                  "ImmutableSortedSet", "ImmutableQueue", "ImmutableStack",
+                                                                  "IImmutableList", "IImmutableSet", "IImmutableQueue",
+                                                                  "IImmutableStack", "FrozenSet", "ConcurrentBag",
+                                                                  "ConcurrentQueue", "ConcurrentStack", "BlockingCollection",
+                                                                  "IProducerConsumerCollection"
+                                                              }.ToFrozenSet(StringComparer.Ordinal);
 
         private static readonly FrozenSet<string> ImmutableCollections = new[]
-        {
-            "ImmutableArray", "ImmutableList", "ImmutableHashSet", "ImmutableSortedSet", "ImmutableQueue", "ImmutableStack",
-            "IImmutableList", "IImmutableSet", "IImmutableQueue", "IImmutableStack",
-            "ImmutableDictionary", "ImmutableSortedDictionary", "IImmutableDictionary",
-            "FrozenSet", "FrozenDictionary"
-        }.ToFrozenSet(StringComparer.Ordinal);
+                                                                         {
+                                                                             "ImmutableArray", "ImmutableList", "ImmutableHashSet",
+                                                                             "ImmutableSortedSet", "ImmutableQueue", "ImmutableStack",
+                                                                             "IImmutableList", "IImmutableSet", "IImmutableQueue",
+                                                                             "IImmutableStack", "ImmutableDictionary", "ImmutableSortedDictionary",
+                                                                             "IImmutableDictionary", "FrozenSet", "FrozenDictionary"
+                                                                         }.ToFrozenSet(StringComparer.Ordinal);
 
         private static readonly FrozenSet<string> ReadOnlyCollections = new[]
-        {
-            "IEnumerable", "IReadOnlyCollection", "IReadOnlyList", "IReadOnlySet", "IReadOnlyDictionary",
-            "ReadOnlyCollection", "ReadOnlyObservableCollection", "ReadOnlyDictionary"
-        }.ToFrozenSet(StringComparer.Ordinal);
+                                                                        {
+                                                                            "IEnumerable", "IReadOnlyCollection", "IReadOnlyList",
+                                                                            "IReadOnlySet", "IReadOnlyDictionary", "ReadOnlyCollection",
+                                                                            "ReadOnlyObservableCollection", "ReadOnlyDictionary"
+                                                                        }.ToFrozenSet(StringComparer.Ordinal);
 
         /// <summary>Framework types whose values never change; the keyword types are recognised by <see cref="IsPredefined"/>.</summary>
         private static readonly FrozenSet<string> ImmutableScalars = new[]
-        {
-            "String", "Boolean", "Byte", "SByte", "Char", "Decimal", "Double", "Single", "Half",
-            "Int16", "UInt16", "Int32", "UInt32", "Int64", "UInt64", "Int128", "UInt128", "IntPtr", "UIntPtr", "BigInteger",
-            "Guid", "DateTime", "DateTimeOffset", "DateOnly", "TimeOnly", "TimeSpan", "TimeZoneInfo",
-            "Uri", "Version", "Type", "Index", "Range"
-        }.ToFrozenSet(StringComparer.Ordinal);
+                                                                     {
+                                                                         "String", "Boolean", "Byte",
+                                                                         "SByte", "Char", "Decimal",
+                                                                         "Double", "Single", "Half",
+                                                                         "Int16", "UInt16", "Int32",
+                                                                         "UInt32", "Int64", "UInt64",
+                                                                         "Int128", "UInt128", "IntPtr",
+                                                                         "UIntPtr", "BigInteger", "Guid",
+                                                                         "DateTime", "DateTimeOffset", "DateOnly",
+                                                                         "TimeOnly", "TimeSpan", "TimeZoneInfo",
+                                                                         "Uri", "Version", "Type",
+                                                                         "Index", "Range"
+                                                                     }.ToFrozenSet(StringComparer.Ordinal);
 
         /// <summary>Generic framework types that are immutable when their type arguments are.</summary>
         private static readonly FrozenSet<string> ImmutableWrappers = new[]
-        {
-            "Nullable", "KeyValuePair", "Tuple", "ValueTuple"
-        }.ToFrozenSet(StringComparer.Ordinal);
+                                                                      {
+                                                                          "Nullable", "KeyValuePair", "Tuple",
+                                                                          "ValueTuple"
+                                                                      }.ToFrozenSet(StringComparer.Ordinal);
 
         private static readonly FrozenSet<string> Dictionaries = new[]
-        {
-            "IDictionary", "IReadOnlyDictionary", "Dictionary", "SortedDictionary", "SortedList", "ReadOnlyDictionary",
-            "ConcurrentDictionary", "ImmutableDictionary", "ImmutableSortedDictionary", "IImmutableDictionary", "FrozenDictionary"
-        }.ToFrozenSet(StringComparer.Ordinal);
+                                                                 {
+                                                                     "IDictionary", "IReadOnlyDictionary", "Dictionary",
+                                                                     "SortedDictionary", "SortedList", "ReadOnlyDictionary",
+                                                                     "ConcurrentDictionary", "ImmutableDictionary", "ImmutableSortedDictionary",
+                                                                     "IImmutableDictionary", "FrozenDictionary"
+                                                                 }.ToFrozenSet(StringComparer.Ordinal);
     }
 
     /// <summary>One element of a tuple type, <c>int Id</c> in <c>(int Id, string Name)</c>.</summary>
     [DebuggerDisplay("{Type} {Name}")]
-    public sealed record TupleElement(string? Name, TypeReference Type);
+    public sealed record TupleElement(string? Name,
+                                      TypeReference Type);
 }

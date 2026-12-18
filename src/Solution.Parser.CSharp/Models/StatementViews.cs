@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Immutable;
 using System.Linq;
 
@@ -9,7 +9,8 @@ namespace Solution.Parser.CSharp
     /// use and then kept. A member and a statement share it, so <c>method.ForEachLoops</c> and
     /// <c>loop.ForEachLoops</c> mean the same, just for a different stretch of code.
     /// </summary>
-    internal sealed class StatementViews(ImmutableList<Statement> statements, Func<ImmutableList<Expression>> expressions)
+    internal sealed class StatementViews(ImmutableList<Statement> statements,
+                                         Func<ImmutableList<Expression>> expressions)
     {
         internal ImmutableList<Statement> All => statements;
 

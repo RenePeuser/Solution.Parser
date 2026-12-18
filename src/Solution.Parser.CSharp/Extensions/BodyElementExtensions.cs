@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -21,7 +21,8 @@ namespace Solution.Parser.CSharp
                        : node.DescendantNodesAndSelf(descendIntoChildren: child => child == node || child is not LocalFunctionStatementSyntax);
         }
 
-        internal static StringLiteral ToStringLiteral(this ExpressionSyntax node, string filePath)
+        internal static StringLiteral ToStringLiteral(this ExpressionSyntax node,
+                                                      string filePath)
         {
             return node is InterpolatedStringExpressionSyntax interpolated
                        ? interpolated.ToStringLiteral(filePath)
@@ -29,14 +30,16 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary>A simple member access or a member binding, as the scan collects them.</summary>
-        internal static MemberAccess ToMemberAccess(this ExpressionSyntax node, string filePath)
+        internal static MemberAccess ToMemberAccess(this ExpressionSyntax node,
+                                                    string filePath)
         {
             return node is MemberBindingExpressionSyntax binding
                        ? binding.ToMemberAccess(filePath)
                        : ((MemberAccessExpressionSyntax)node).ToSimpleMemberAccess(filePath);
         }
 
-        private static MemberAccess ToSimpleMemberAccess(this MemberAccessExpressionSyntax access, string filePath)
+        private static MemberAccess ToSimpleMemberAccess(this MemberAccessExpressionSyntax access,
+                                                         string filePath)
         {
             return new MemberAccess
             {
@@ -50,7 +53,8 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary><c>user?.Name</c>: the name is bound here, the target sits on the enclosing conditional access.</summary>
-        private static MemberAccess ToMemberAccess(this MemberBindingExpressionSyntax binding, string filePath)
+        private static MemberAccess ToMemberAccess(this MemberBindingExpressionSyntax binding,
+                                                   string filePath)
         {
             var target = binding.ConditionalTarget();
 
@@ -66,7 +70,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        internal static ObjectCreation ToObjectCreation(this BaseObjectCreationExpressionSyntax creation, string filePath)
+        internal static ObjectCreation ToObjectCreation(this BaseObjectCreationExpressionSyntax creation,
+                                                        string filePath)
         {
             var type = creation is ObjectCreationExpressionSyntax explicitCreation
                            ? explicitCreation.Type.ToTypeReference(filePath)
@@ -76,15 +81,16 @@ namespace Solution.Parser.CSharp
             {
                 TypeReference = type,
                 IsTargetTyped = creation is ImplicitObjectCreationExpressionSyntax,
-                Arguments = creation.ArgumentList?.Arguments.Select((a, i) => a.ToInvocationArgument(i, filePath)).ToImmutableList()
-                            ?? ImmutableList<InvocationArgument>.Empty,
+                Arguments = creation.ArgumentList?.Arguments.Select((a,
+                                                                     i) => a.ToInvocationArgument(i, filePath)).ToImmutableList()
+                                   ?? ImmutableList<InvocationArgument>.Empty,
                 Initializer = creation.Initializer?.ToSourceCode(),
                 InitializedMembers = creation.Initializer is { RawKind: (int)SyntaxKind.ObjectInitializerExpression } initializer
-                                         ? initializer.Expressions
-                                                      .OfType<AssignmentExpressionSyntax>()
-                                                      .Select(a => new InitializedMember(a.Left.ToSourceCode(), a.Right.ToExpression(filePath)))
-                                                      .ToImmutableList()
-                                         : ImmutableList<InitializedMember>.Empty,
+                                                ? initializer.Expressions
+                                                             .OfType<AssignmentExpressionSyntax>()
+                                                             .Select(a => new InitializedMember(a.Left.ToSourceCode(), a.Right.ToExpression(filePath)))
+                                                             .ToImmutableList()
+                                                : ImmutableList<InitializedMember>.Empty,
                 SourceNode = creation,
                 FilePath = filePath,
                 Location = creation.ToCodeLocation(filePath)
@@ -95,7 +101,8 @@ namespace Solution.Parser.CSharp
         /// The type a <c>new()</c> gets from its context, where the syntax tells it: the declared type of
         /// the variable, property or parameter it initialises.
         /// </summary>
-        private static TypeReference TargetType(this BaseObjectCreationExpressionSyntax creation, string filePath)
+        private static TypeReference TargetType(this BaseObjectCreationExpressionSyntax creation,
+                                                string filePath)
         {
             var declared = creation.Parent is EqualsValueClauseSyntax clause
                                ? clause.Parent switch
@@ -112,14 +119,15 @@ namespace Solution.Parser.CSharp
             return type.IsVar ? TypeReference.None : type;
         }
 
-        internal static StringLiteral ToStringLiteral(this LiteralExpressionSyntax literal, string filePath)
+        internal static StringLiteral ToStringLiteral(this LiteralExpressionSyntax literal,
+                                                      string filePath)
         {
             return new StringLiteral
             {
                 Value = literal.Token.ValueText,
                 IsVerbatim = literal.Token.IsVerbatimStringLiteral(),
                 IsRaw = literal.Token.Kind() is SyntaxKind.SingleLineRawStringLiteralToken or SyntaxKind.MultiLineRawStringLiteralToken
-                            or SyntaxKind.Utf8SingleLineRawStringLiteralToken or SyntaxKind.Utf8MultiLineRawStringLiteralToken,
+                                                                                                  or SyntaxKind.Utf8SingleLineRawStringLiteralToken or SyntaxKind.Utf8MultiLineRawStringLiteralToken,
                 EnclosingStatementNode = literal.FirstAncestorOrSelf<StatementSyntax>(),
                 SourceNode = literal,
                 FilePath = filePath,
@@ -127,7 +135,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        internal static StringLiteral ToStringLiteral(this InterpolatedStringExpressionSyntax interpolated, string filePath)
+        internal static StringLiteral ToStringLiteral(this InterpolatedStringExpressionSyntax interpolated,
+                                                      string filePath)
         {
             var expression = interpolated.ToExpression(filePath);
             var start = interpolated.StringStartToken.Kind();

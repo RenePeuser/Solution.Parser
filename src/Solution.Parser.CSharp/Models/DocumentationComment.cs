@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Diagnostics;
 
 namespace Solution.Parser.CSharp
@@ -32,5 +32,6 @@ namespace Solution.Parser.CSharp
     }
 
     [DebuggerDisplay("{Name}")]
-    public record DocumentedParameter(string Name, string Description);
+    public record DocumentedParameter(string Name,
+                                      string Description);
 }

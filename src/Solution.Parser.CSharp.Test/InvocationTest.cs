@@ -35,12 +35,12 @@ namespace Solution.Parser.CSharp.Test
                                  because: "the receiver tells calls of the same name apart",
                                  fix: InvocationFix);
 
-            Assert.That.AreEqual<string>(["\"url\"", "\"body\"", "true"],
+            Assert.That.AreEqual(["\"url\"", "\"body\"", "true"],
                                          call.Arguments.Select(a => a.Expression),
                                          because: "arguments are reported as written, in source order",
                                          fix: InvocationFix);
 
-            Assert.That.AreEqual<int>([0, 1, 2], call.Arguments.Select(a => a.Ordinal), because: "the ordinal is the position",
+            Assert.That.AreEqual([0, 1, 2], call.Arguments.Select(a => a.Ordinal), because: "the ordinal is the position",
                                       fix: InvocationFix);
 
             Assert.That.All(call.Arguments, a => !a.IsNamed, "is positional",
@@ -77,7 +77,7 @@ namespace Solution.Parser.CSharp.Test
                                   }
                                   """).Invocations;
 
-            Assert.That.AreEqual<string>(["ConfigureAwait", "PostAsync"],
+            Assert.That.AreEqual(["ConfigureAwait", "PostAsync"],
                                          calls.Select(c => c.Name),
                                          because: "both calls happen, the outer one comes first in a pre order walk",
                                          fix: InvocationFix);
@@ -109,12 +109,12 @@ namespace Solution.Parser.CSharp.Test
             Assert.That.AreEqual<string>(["int"], call.TypeArguments, because: "explicit type arguments are kept",
                                          fix: InvocationFix);
 
-            Assert.That.AreEqual<ArgumentRefKind>([ArgumentRefKind.Ref, ArgumentRefKind.Out],
+            Assert.That.AreEqual([ArgumentRefKind.Ref, ArgumentRefKind.Out],
                                                   call.Arguments.Select(a => a.RefKind),
                                                   because: "ref and out change what a call can do to its arguments",
                                                   fix: InvocationFix);
 
-            Assert.That.AreEqual<string>(["x", "var y"],
+            Assert.That.AreEqual(["x", "var y"],
                                          call.Arguments.Select(a => a.Expression),
                                          because: "the expression is written without its ref kind keyword",
                                          fix: InvocationFix);
@@ -136,12 +136,12 @@ namespace Solution.Parser.CSharp.Test
                                    }
                                    """).Classes.Single().Methods.Single();
 
-            Assert.That.AreEqual<string>(["ForEach", "Inside", "Local"],
+            Assert.That.AreEqual(["ForEach", "Inside", "Local"],
                                          method.Invocations.Select(i => i.Name),
                                          because: "a lambda has no model of its own, its calls happen on behalf of the member",
                                          fix: InvocationFix);
 
-            Assert.That.AreEqual<string>(["OnlyLocal"],
+            Assert.That.AreEqual(["OnlyLocal"],
                                          method.LocalFunctions.Single().Invocations.Select(i => i.Name),
                                          because: "a local function is reported on its own and owns its calls",
                                          fix: InvocationFix);
@@ -162,7 +162,7 @@ namespace Solution.Parser.CSharp.Test
                                   }
                                   """).Invocations;
 
-            Assert.That.AreEqual<string>(["Init", "Local", "Deep"],
+            Assert.That.AreEqual(["Init", "Local", "Deep"],
                                          calls.Select(c => c.Name),
                                          because: "a rule over all calls of a file must not miss constructors, nested types or local functions",
                                          fix: "Check CSharpSyntaxTree.MembersWithBody");

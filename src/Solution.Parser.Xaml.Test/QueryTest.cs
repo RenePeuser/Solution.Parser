@@ -50,7 +50,7 @@ namespace Solution.Parser.Xaml.Test
         {
             var tree = ParseFragment(Markup);
 
-            Assert.That.AreEqual<string>(["Header", "OkCaption"],
+            Assert.That.AreEqual(["Header", "OkCaption"],
                                          tree.AllBindings().Select(b => b.Path?.ValueText ?? string.Empty),
                                          because: "a rule over bound paths has to see every binding in the file",
                                          fix: "Check QueryExtensions.AllBindings and the descendant walk");
@@ -65,7 +65,7 @@ namespace Solution.Parser.Xaml.Test
                        .Select(r => r.ResourceKey)
                        .Order();
 
-            Assert.That.AreEqual<string>(["Accent", "OkButton", "Upper"],
+            Assert.That.AreEqual(["Accent", "OkButton", "Upper"],
                                          keys,
                                          because: "a rule checking that every referenced resource exists must see a key "
                                                   + "used inside a binding as well as one used on its own",

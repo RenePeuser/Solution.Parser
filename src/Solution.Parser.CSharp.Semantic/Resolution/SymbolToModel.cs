@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
@@ -41,7 +41,9 @@ namespace Solution.Parser.CSharp
             return method.Location == CodeLocation.None ? SymbolOrigin.Unknown : SymbolOrigin.Source;
         }
 
-        internal static Method ToMethod(IMethodSymbol symbol, Workspace workspace, CSharpCompilation compilation)
+        internal static Method ToMethod(IMethodSymbol symbol,
+                                        Workspace workspace,
+                                        CSharpCompilation compilation)
         {
             // The declaration, not the use: an extension method with its this parameter, a generic method
             // with its type parameters, the implementing part of a partial method.
@@ -51,17 +53,18 @@ namespace Solution.Parser.CSharp
             // A method is called many times; translating it once per call would build the same record
             // again and again, with several display strings each.
             return workspace.Methods.GetOrAdd(definition, d =>
-                                              {
-                                                  var origin = OriginOf(d, workspace, compilation);
-                                                  var method = (origin.IsSource ? FindDeclared(d, workspace) : null) ?? FromSymbol(d, origin);
+                                                          {
+                                                              var origin = OriginOf(d, workspace, compilation);
+                                                              var method = (origin.IsSource ? FindDeclared(d, workspace) : null) ?? FromSymbol(d, origin);
 
-                                                  Origins.AddOrUpdate(method, origin);
+                                                              Origins.AddOrUpdate(method, origin);
 
-                                                  return method;
-                                              });
+                                                              return method;
+                                                          });
         }
 
-        internal static Parameter ToParameter(IParameterSymbol parameter, string filePath)
+        internal static Parameter ToParameter(IParameterSymbol parameter,
+                                              string filePath)
         {
             var modifiers = ImmutableList.CreateBuilder<Modifier>();
 
@@ -69,12 +72,15 @@ namespace Solution.Parser.CSharp
             {
                 case RefKind.Ref:
                     modifiers.Add(Modifier.Ref);
+
                     break;
                 case RefKind.Out:
                     modifiers.Add(Modifier.Out);
+
                     break;
                 case RefKind.In or RefKind.RefReadOnlyParameter:
                     modifiers.Add(Modifier.In);
+
                     break;
             }
 
@@ -114,7 +120,8 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary>The very record the fast mode built for this declaration, found by its span in the cached tree.</summary>
-        private static Method? FindDeclared(IMethodSymbol definition, Workspace workspace)
+        private static Method? FindDeclared(IMethodSymbol definition,
+                                            Workspace workspace)
         {
             var declaration = definition.DeclaringSyntaxReferences.FirstOrDefault();
 
@@ -130,7 +137,8 @@ namespace Solution.Parser.CSharp
         /// A method only known from metadata, or a local function, which the fast mode reports as
         /// <see cref="LocalFunction"/> rather than as a method.
         /// </summary>
-        private static Method FromSymbol(IMethodSymbol definition, SymbolOrigin origin)
+        private static Method FromSymbol(IMethodSymbol definition,
+                                         SymbolOrigin origin)
         {
             var sourceLocation = definition.Locations.FirstOrDefault(l => l.IsInSource);
             var filePath = sourceLocation?.SourceTree?.FilePath ?? origin.Path;
@@ -153,16 +161,16 @@ namespace Solution.Parser.CSharp
                 ReturnType = TypeReference.Parse(definition.ReturnType.ToDisplayString(TypeFormat)),
                 Parameters = parameters,
                 TypeParameters = definition.TypeParameters
-                                           .Select(t => new TypeParameter(t.Name,
-                                                                          t.Variance switch
-                                                                          {
-                                                                              Microsoft.CodeAnalysis.VarianceKind.In => VarianceKind.In,
-                                                                              Microsoft.CodeAnalysis.VarianceKind.Out => VarianceKind.Out,
-                                                                              _ => VarianceKind.None
-                                                                          },
-                                                                          t.ConstraintTypes.Select(c => c.ToDisplayString(TypeFormat)).ToImmutableList(),
-                                                                          ImmutableList<Attribute>.Empty))
-                                           .ToImmutableList(),
+                                                  .Select(t => new TypeParameter(t.Name,
+                                                                                 t.Variance switch
+                                                                                 {
+                                                                                     Microsoft.CodeAnalysis.VarianceKind.In => VarianceKind.In,
+                                                                                     Microsoft.CodeAnalysis.VarianceKind.Out => VarianceKind.Out,
+                                                                                     _ => VarianceKind.None
+                                                                                 },
+                                                                                 t.ConstraintTypes.Select(c => c.ToDisplayString(TypeFormat)).ToImmutableList(),
+                                                                                 ImmutableList<Attribute>.Empty))
+                                                  .ToImmutableList(),
                 Modifiers = ModifiersOf(definition),
                 Accessibility = AccessibilityOf(definition.DeclaredAccessibility),
                 SourceCode = definition.ToDisplayString(),
@@ -171,7 +179,9 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private static SymbolOrigin OriginOf(IMethodSymbol definition, Workspace workspace, CSharpCompilation compilation)
+        private static SymbolOrigin OriginOf(IMethodSymbol definition,
+                                             Workspace workspace,
+                                             CSharpCompilation compilation)
         {
             if (definition.Locations.Any(l => l.IsInSource))
             {
@@ -188,20 +198,18 @@ namespace Solution.Parser.CSharp
             var package = workspace.PackageOf(path);
 
             return package is null
-                       ? new SymbolOrigin(SymbolOriginKind.Framework, assembly.Identity.Name, assembly.Identity.Version.ToString(), path)
-                       : new SymbolOrigin(SymbolOriginKind.Package, package.PackageId, package.Version, path);
+                       ? new SymbolOrigin(SymbolOriginKind.Framework, assembly.Identity.Name, assembly.Identity.Version.ToString(),
+                                          path)
+                       : new SymbolOrigin(SymbolOriginKind.Package, package.PackageId, package.Version,
+                                          path);
         }
 
         private static ImmutableList<Modifier> ModifiersOf(IMethodSymbol method)
         {
             return new (bool Applies, Modifier Modifier)[]
                    {
-                       (method.IsStatic, Modifier.Static),
-                       (method.IsAbstract, Modifier.Abstract),
-                       (method.IsVirtual, Modifier.Virtual),
-                       (method.IsOverride, Modifier.Override),
-                       (method.IsSealed, Modifier.Sealed),
-                       (method.IsExtern, Modifier.Extern),
+                       (method.IsStatic, Modifier.Static), (method.IsAbstract, Modifier.Abstract), (method.IsVirtual, Modifier.Virtual),
+                       (method.IsOverride, Modifier.Override), (method.IsSealed, Modifier.Sealed), (method.IsExtern, Modifier.Extern),
                        (method.IsAsync, Modifier.Async)
                    }.Where(m => m.Applies)
                     .Select(m => m.Modifier)

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
@@ -13,23 +13,27 @@ namespace Solution.Parser.Project
     [DebuggerDisplay("{Type} {Identity} ({DeclaredIn.Name})")]
     public sealed class MsBuildItem
     {
-        internal MsBuildItem(XElement element, MsBuildFile declaredIn)
+        internal MsBuildItem(XElement element,
+                             MsBuildFile declaredIn)
         {
             Element = element;
             DeclaredIn = declaredIn;
             Condition = MsBuildConditions.Of(element);
             Location = MsBuildLocation.Of(element, declaredIn.Path);
+
             Metadata = (from attribute in element.Attributes()
                         where !ItemAttributes.Contains(attribute.Name.LocalName)
                         select (attribute.Name.LocalName, attribute.Value))
                        .Concat(from child in element.Elements()
                                select (child.Name.LocalName, child.Value.Trim()))
-                       .GroupBy(metadata => metadata.Item1, StringComparer.OrdinalIgnoreCase)
+                       .GroupBy(metadata => metadata.LocalName, StringComparer.OrdinalIgnoreCase)
                        .ToImmutableDictionary(group => group.Key, group => group.Last().Item2, StringComparer.OrdinalIgnoreCase);
         }
 
         private static readonly ImmutableHashSet<string> ItemAttributes =
-            ImmutableHashSet.Create(StringComparer.OrdinalIgnoreCase, "Include", "Update", "Remove", "Exclude", "Condition", "Label");
+            ImmutableHashSet.Create(StringComparer.OrdinalIgnoreCase, "Include", "Update",
+                                    "Remove", "Exclude", "Condition",
+                                    "Label");
 
         /// <summary>The item type, the element name, as in <c>PackageReference</c>.</summary>
         public string Type => Element.Name.LocalName;

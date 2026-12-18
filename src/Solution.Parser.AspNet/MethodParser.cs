@@ -103,7 +103,7 @@ namespace Solution.Parser.AspNet
         }
 
         private ImmutableList<MethodInfo> FilterByReturnType(ImmutableList<MethodInfo> methods,
-                                                              Method method)
+                                                             Method method)
         {
             var filteredMethods = methods.Where(m =>
                                                 {

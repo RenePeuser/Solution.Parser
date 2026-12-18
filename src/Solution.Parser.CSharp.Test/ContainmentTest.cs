@@ -15,30 +15,30 @@ namespace Solution.Parser.CSharp.Test
     public class ContainmentTest
     {
         private const string Code = """
-            namespace My.Sample;
+                                    namespace My.Sample;
 
-            public class Outer
-            {
-                public void OuterMethod() { }
+                                    public class Outer
+                                    {
+                                        public void OuterMethod() { }
 
-                public class Inner
-                {
-                    public void InnerMethod() { }
+                                        public class Inner
+                                        {
+                                            public void InnerMethod() { }
 
-                    public class Deepest
-                    {
-                        public void DeepMethod() { }
-                    }
-                }
-            }
-            """;
+                                            public class Deepest
+                                            {
+                                                public void DeepMethod() { }
+                                            }
+                                        }
+                                    }
+                                    """;
 
         [TestMethod]
         public void File_Reports_Only_Top_Level_Types()
         {
             var parsed = ParseCode(Code);
 
-            Assert.That.AreEqual<string>(["Outer"],
+            Assert.That.AreEqual(["Outer"],
                                          parsed.Types.Select(t => t.Name),
                                          because: "Inner and Deepest are declared inside Outer, so Outer is the only type at file level",
                                          fix: "Build the file level list by descending through namespaces only, never into a type");
@@ -49,7 +49,7 @@ namespace Solution.Parser.CSharp.Test
         {
             var outer = ParseCode(Code).Classes.Single(c => c.Name == "Outer");
 
-            Assert.That.AreEqual<string>(["OuterMethod"],
+            Assert.That.AreEqual(["OuterMethod"],
                                          outer.Methods.Select(m => m.Name),
                                          because: "InnerMethod and DeepMethod belong to the nested types that declare them",
                                          fix: "Collect members from TypeDeclarationSyntax.Members instead of from DescendantNodes()");
@@ -60,12 +60,12 @@ namespace Solution.Parser.CSharp.Test
         {
             var outer = ParseCode(Code).Classes.Single(c => c.Name == "Outer");
 
-            Assert.That.AreEqual<string>(["Inner"],
+            Assert.That.AreEqual(["Inner"],
                                          outer.NestedTypes.Select(t => t.Name),
                                          because: "Deepest is a grandchild of Outer and belongs to Inner",
                                          fix: "Take nested types from the direct members and let the recursion happen one level at a time");
 
-            Assert.That.AreEqual<string>(["Deepest"],
+            Assert.That.AreEqual(["Deepest"],
                                          outer.NestedTypes.Single().NestedTypes.Select(t => t.Name),
                                          because: "Deepest is declared directly inside Inner",
                                          fix: "Check that a nested type is converted with the same walk as a top level one");
@@ -76,7 +76,7 @@ namespace Solution.Parser.CSharp.Test
         {
             var outer = ParseCode(Code).Classes.Single(c => c.Name == "Outer");
 
-            Assert.That.AreEqual<string>(["Inner", "Deepest"],
+            Assert.That.AreEqual(["Inner", "Deepest"],
                                          outer.DescendantTypes().Select(t => t.Name),
                                          because: "DescendantTypes is how a rule opts into the recursive walk that used to be the default",
                                          fix: "Check QueryExtensions.DescendantTypes, it must yield nested types depth first and exclude the type itself");
@@ -87,7 +87,7 @@ namespace Solution.Parser.CSharp.Test
         {
             var outer = ParseCode(Code).Classes.Single(c => c.Name == "Outer");
 
-            Assert.That.AreEqual<string>(["OuterMethod", "InnerMethod", "DeepMethod"],
+            Assert.That.AreEqual(["OuterMethod", "InnerMethod", "DeepMethod"],
                                          outer.AllMethods().Select(m => m.Name),
                                          because: "AllMethods is the named replacement for the old implicit recursion, so nothing is lost by the fix",
                                          fix: "Check QueryExtensions.AllMethods, it must flatten the type and all of its nested types");
@@ -98,7 +98,7 @@ namespace Solution.Parser.CSharp.Test
         {
             var parsed = ParseCode(Code);
 
-            Assert.That.AreEqual<string>(["Outer", "Inner", "Deepest"],
+            Assert.That.AreEqual(["Outer", "Inner", "Deepest"],
                                          parsed.AllTypes().Select(t => t.Name),
                                          because: "A rule over every type of a file needs one call that reaches nested types too",
                                          fix: "Check QueryExtensions.AllTypes, it must flatten Types with all of their nested types");

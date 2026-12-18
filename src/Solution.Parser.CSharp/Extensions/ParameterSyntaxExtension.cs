@@ -9,7 +9,9 @@ namespace Solution.Parser.CSharp
 {
     internal static class ParameterSyntaxExtension
     {
-        internal static Parameter ToParameter(this ParameterSyntax parameterSyntax, int ordinal, string filePath)
+        internal static Parameter ToParameter(this ParameterSyntax parameterSyntax,
+                                              int ordinal,
+                                              string filePath)
         {
             Throw.IfNull(parameterSyntax);
 

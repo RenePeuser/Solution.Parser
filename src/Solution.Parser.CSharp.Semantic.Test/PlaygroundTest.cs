@@ -28,27 +28,27 @@ namespace Solution.Parser.CSharp.Semantic.Test
         public void Dump_Every_Call_Of_A_Snippet()
         {
             var code = WithSymbols("""
-                using System.Net.Http;
-                using System.Threading.Tasks;
+                                   using System.Net.Http;
+                                   using System.Threading.Tasks;
 
-                public static class ClientExtensions
-                {
-                    public static Task AssertPostAsync(this HttpClient client, string url, string body, bool writeResponse = false) => Task.CompletedTask;
-                }
+                                   public static class ClientExtensions
+                                   {
+                                       public static Task AssertPostAsync(this HttpClient client, string url, string body, bool writeResponse = false) => Task.CompletedTask;
+                                   }
 
-                public class Tests
-                {
-                    private const bool Yes = true;
+                                   public class Tests
+                                   {
+                                       private const bool Yes = true;
 
-                    public async Task Post(HttpClient client)
-                    {
-                        await client.AssertPostAsync("url", "body", true);
-                        await client.AssertPostAsync("url", "body");
-                        await client.AssertPostAsync(writeResponse: Yes, body: "body", url: "url");
-                        System.Console.WriteLine($"done {client.BaseAddress}");
-                    }
-                }
-                """);
+                                       public async Task Post(HttpClient client)
+                                       {
+                                           await client.AssertPostAsync("url", "body", true);
+                                           await client.AssertPostAsync("url", "body");
+                                           await client.AssertPostAsync(writeResponse: Yes, body: "body", url: "url");
+                                           System.Console.WriteLine($"done {client.BaseAddress}");
+                                       }
+                                   }
+                                   """);
 
             var calls = code.AllTrees.Invocations;
 
@@ -57,7 +57,8 @@ namespace Solution.Parser.CSharp.Semantic.Test
                 Dump(call);
             }
 
-            Assert.That.All(calls, c => c.IsResolved, "is resolved", because: "the snippet compiles", fix: "Fix the snippet, see the output");
+            Assert.That.All(calls, c => c.IsResolved, "is resolved",
+                            because: "the snippet compiles", fix: "Fix the snippet, see the output");
         }
 
         [TestMethod]
@@ -71,10 +72,10 @@ namespace Solution.Parser.CSharp.Semantic.Test
             }
 
             var calls = project.Trees
-                            .Invocations
-                            .Where(c => MethodName.Length == 0 || c.Name == MethodName)
-                            .Take(20)
-                            .ToList();
+                               .Invocations
+                               .Where(c => MethodName.Length == 0 || c.Name == MethodName)
+                               .Take(20)
+                               .ToList();
 
             foreach (var call in calls)
             {

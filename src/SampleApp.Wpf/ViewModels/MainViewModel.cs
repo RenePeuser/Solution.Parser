@@ -5,11 +5,6 @@ namespace SampleApp.Wpf.ViewModels
 {
     public sealed class MainViewModel : ViewModelBase
     {
-        private string _searchTerm = string.Empty;
-        private PersonViewModel? _selectedPerson;
-        private bool _isBusy;
-        private string _errorMessage = string.Empty;
-
         public string Title => "People";
 
         public ObservableCollection<PersonViewModel> People { get; } = [];
@@ -20,42 +15,46 @@ namespace SampleApp.Wpf.ViewModels
 
         public string SearchTerm
         {
-            get => _searchTerm;
+            get;
+
             set
             {
-                _searchTerm = value;
+                field = value;
                 OnPropertyChanged();
             }
-        }
+        } = string.Empty;
 
         public PersonViewModel? SelectedPerson
         {
-            get => _selectedPerson;
+            get;
+
             set
             {
-                _selectedPerson = value;
+                field = value;
                 OnPropertyChanged();
             }
         }
 
         public bool IsBusy
         {
-            get => _isBusy;
+            get;
+
             set
             {
-                _isBusy = value;
+                field = value;
                 OnPropertyChanged();
             }
         }
 
         public string ErrorMessage
         {
-            get => _errorMessage;
+            get;
+
             set
             {
-                _errorMessage = value;
+                field = value;
                 OnPropertyChanged();
             }
-        }
+        } = string.Empty;
     }
 }

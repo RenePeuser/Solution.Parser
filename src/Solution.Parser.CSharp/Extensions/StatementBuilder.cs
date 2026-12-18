@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -14,7 +14,9 @@ namespace Solution.Parser.CSharp
     /// same instances. The calls and variables of a statement are cut out of the member's lists by
     /// position rather than collected again, which would walk nested statements over and over.
     /// </summary>
-    internal sealed class StatementBuilder(string filePath, ImmutableList<Invocation> invocations, ImmutableList<LocalVariable> localVariables)
+    internal sealed class StatementBuilder(string filePath,
+                                           ImmutableList<Invocation> invocations,
+                                           ImmutableList<LocalVariable> localVariables)
     {
         private readonly Dictionary<StatementSyntax, Statement> _built = new();
 
@@ -81,25 +83,26 @@ namespace Solution.Parser.CSharp
             {
                 Subject = switchExpression.GoverningExpression.ToExpression(filePath),
                 Arms = switchExpression.Arms
-                                       .Select(arm => new SwitchExpressionArm
-                                       {
-                                           Pattern = arm.Pattern.ToSourceCode(),
-                                           TypedPattern = arm.Pattern.ToPattern(filePath),
-                                           WhenClause = arm.WhenClause?.Condition.ToExpression(filePath),
-                                           Result = arm.Expression.ToExpression(filePath),
-                                           IsDiscard = arm.Pattern is DiscardPatternSyntax && arm.WhenClause is null,
-                                           SourceNode = arm,
-                                           FilePath = filePath,
-                                           Location = arm.ToCodeLocation(filePath)
-                                       })
-                                       .ToImmutableList(),
+                                              .Select(arm => new SwitchExpressionArm
+                                              {
+                                                  Pattern = arm.Pattern.ToSourceCode(),
+                                                  TypedPattern = arm.Pattern.ToPattern(filePath),
+                                                  WhenClause = arm.WhenClause?.Condition.ToExpression(filePath),
+                                                  Result = arm.Expression.ToExpression(filePath),
+                                                  IsDiscard = arm.Pattern is DiscardPatternSyntax && arm.WhenClause is null,
+                                                  SourceNode = arm,
+                                                  FilePath = filePath,
+                                                  Location = arm.ToCodeLocation(filePath)
+                                              })
+                                              .ToImmutableList(),
                 SourceNode = switchExpression,
                 FilePath = filePath,
                 Location = switchExpression.ToCodeLocation(filePath)
             };
         }
 
-        private Statement Create(StatementSyntax statement, Common c)
+        private Statement Create(StatementSyntax statement,
+                                 Common c)
         {
             return statement switch
             {
@@ -161,13 +164,30 @@ namespace Solution.Parser.CSharp
                     FilePath = filePath
                 },
 
-                ForStatementSyntax forStatement => Loop(StatementKind.For, forStatement.Statement, forStatement, c) with { Condition = forStatement.Condition.ToExpressionOrNull(filePath) },
+                ForStatementSyntax forStatement => Loop(StatementKind.For, forStatement.Statement, forStatement,
+                                                        c) with
+                {
+                    Condition = forStatement.Condition.ToExpressionOrNull(filePath)
+                },
 
-                CommonForEachStatementSyntax forEach => Loop(StatementKind.ForEach, forEach.Statement, forEach, c) with { Collection = forEach.Expression.ToExpression(filePath), IsAwait = forEach.AwaitKeyword.IsKind(SyntaxKind.AwaitKeyword) },
+                CommonForEachStatementSyntax forEach => Loop(StatementKind.ForEach, forEach.Statement, forEach,
+                                                             c) with
+                {
+                    Collection = forEach.Expression.ToExpression(filePath),
+                    IsAwait = forEach.AwaitKeyword.IsKind(SyntaxKind.AwaitKeyword)
+                },
 
-                WhileStatementSyntax whileStatement => Loop(StatementKind.While, whileStatement.Statement, whileStatement, c) with { Condition = whileStatement.Condition.ToExpression(filePath) },
+                WhileStatementSyntax whileStatement => Loop(StatementKind.While, whileStatement.Statement, whileStatement,
+                                                            c) with
+                {
+                    Condition = whileStatement.Condition.ToExpression(filePath)
+                },
 
-                DoStatementSyntax doStatement => Loop(StatementKind.Do, doStatement.Statement, doStatement, c) with { Condition = doStatement.Condition.ToExpression(filePath) },
+                DoStatementSyntax doStatement => Loop(StatementKind.Do, doStatement.Statement, doStatement,
+                                                      c) with
+                {
+                    Condition = doStatement.Condition.ToExpression(filePath)
+                },
 
                 UsingStatementSyntax usingStatement => new UsingStatement
                 {
@@ -209,7 +229,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private IfStatement CreateIf(IfStatementSyntax ifStatement, Common c)
+        private IfStatement CreateIf(IfStatementSyntax ifStatement,
+                                     Common c)
         {
             var then = Build(ifStatement.Statement);
             var otherwise = ifStatement.Else is null ? null : Build(ifStatement.Else.Statement);
@@ -229,7 +250,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private SwitchStatement CreateSwitch(SwitchStatementSyntax switchStatement, Common c)
+        private SwitchStatement CreateSwitch(SwitchStatementSyntax switchStatement,
+                                             Common c)
         {
             var sections = switchStatement.Sections
                                           .Select(section => new SwitchSection
@@ -259,11 +281,11 @@ namespace Solution.Parser.CSharp
         {
             var (pattern, typedPattern, when) = label switch
             {
-                CaseSwitchLabelSyntax caseLabel => (caseLabel.Value.ToSourceCode(), ToConstantPattern(caseLabel.Value), (Expression?)null),
+                CaseSwitchLabelSyntax caseLabel => (caseLabel.Value.ToSourceCode(), ToConstantPattern(caseLabel.Value), null),
                 CasePatternSwitchLabelSyntax patternLabel => (patternLabel.Pattern.ToSourceCode(),
                                                               patternLabel.Pattern.ToPattern(filePath),
                                                               patternLabel.WhenClause?.Condition.ToExpression(filePath)),
-                _ => ((string?)null, (Pattern?)null, (Expression?)null)
+                _ => (null, null, null)
             };
 
             // case 1: is no pattern in the syntax, yet means the constant pattern 1.
@@ -292,37 +314,38 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private TryStatement CreateTry(TryStatementSyntax tryStatement, Common c)
+        private TryStatement CreateTry(TryStatementSyntax tryStatement,
+                                       Common c)
         {
             var block = Build(tryStatement.Block);
             var finallyBlock = tryStatement.Finally is null ? null : Build(tryStatement.Finally.Block);
 
             var catches = tryStatement.Catches
                                       .Select(clause =>
-                                      {
-                                          // A throw inside a lambda in the catch block does not leave the catch.
-                                          var throws = clause.Block.BodyNodes()
-                                                             .Where(n => n is ThrowStatementSyntax or ThrowExpressionSyntax)
-                                                             .Where(n => n.FirstAncestorOrSelf<AnonymousFunctionExpressionSyntax>() is not { } lambda ||
-                                                                         !clause.Block.Span.Contains(lambda.Span))
-                                                             .ToList();
+                                              {
+                                                  // A throw inside a lambda in the catch block does not leave the catch.
+                                                  var throws = clause.Block.BodyNodes()
+                                                                     .Where(n => n is ThrowStatementSyntax or ThrowExpressionSyntax)
+                                                                     .Where(n => n.FirstAncestorOrSelf<AnonymousFunctionExpressionSyntax>() is not { } lambda ||
+                                                                                 !clause.Block.Span.Contains(lambda.Span))
+                                                                     .ToList();
 
-                                          return new CatchClause
-                                          {
-                                              ExceptionType = clause.Declaration?.Type.ToTypeReference(filePath) ?? TypeReference.None,
-                                              VariableName = clause.Declaration?.Identifier.ValueText is { Length: > 0 } name ? name : null,
-                                              Filter = clause.Filter?.FilterExpression.ToExpression(filePath),
-                                              Block = Build(clause.Block),
-                                              IsRethrowing = throws.Any(t => t is ThrowStatementSyntax { Expression: null }),
-                                              IsThrowing = throws.Count > 0,
-                                              SourceNode = clause,
-                                              FilePath = filePath,
-                                              Location = clause.ToCodeLocation(filePath)
-                                          };
-                                      })
+                                                  return new CatchClause
+                                                  {
+                                                      ExceptionType = clause.Declaration?.Type.ToTypeReference(filePath) ?? TypeReference.None,
+                                                      VariableName = clause.Declaration?.Identifier.ValueText is { Length: > 0 } name ? name : null,
+                                                      Filter = clause.Filter?.FilterExpression.ToExpression(filePath),
+                                                      Block = Build(clause.Block),
+                                                      IsRethrowing = throws.Any(t => t is ThrowStatementSyntax { Expression: null }),
+                                                      IsThrowing = throws.Count > 0,
+                                                      SourceNode = clause,
+                                                      FilePath = filePath,
+                                                      Location = clause.ToCodeLocation(filePath)
+                                                  };
+                                              })
                                       .ToImmutableList();
 
-            IEnumerable<Statement> children = [block, ..catches.Select(c => c.Block), ..(finallyBlock is null ? [] : new[] { finallyBlock })];
+            IEnumerable<Statement> children = [block, .. catches.Select(c => c.Block), .. finallyBlock is null ? [] : new[] { finallyBlock }];
 
             return new TryStatement
             {
@@ -338,7 +361,10 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private LoopStatement Loop(StatementKind kind, StatementSyntax body, StatementSyntax loop, Common c)
+        private LoopStatement Loop(StatementKind kind,
+                                   StatementSyntax body,
+                                   StatementSyntax loop,
+                                   Common c)
         {
             var built = Build(body);
 
@@ -356,9 +382,11 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary>The variables a statement declares in its head, before its body starts.</summary>
-        private ImmutableList<LocalVariable> VariablesBefore(SyntaxNode statement, SyntaxNode body)
+        private ImmutableList<LocalVariable> VariablesBefore(SyntaxNode statement,
+                                                             SyntaxNode body)
         {
-            return SpanSearch.InSpan(_variables, v => v.NameStart, statement.SpanStart, body.SpanStart);
+            return SpanSearch.InSpan(_variables, v => v.NameStart, statement.SpanStart,
+                                     body.SpanStart);
         }
 
         /// <summary>
@@ -369,17 +397,21 @@ namespace Solution.Parser.CSharp
         {
             var declarators = declaration.Variables.Select(v => v.SpanStart).ToHashSet();
 
-            return SpanSearch.InSpan(_variables, v => v.NameStart, declaration.SpanStart, declaration.Span.End)
-                .Where(v => declarators.Contains(v.NameStart))
-                .ToImmutableList();
+            return SpanSearch.InSpan(_variables, v => v.NameStart, declaration.SpanStart,
+                                     declaration.Span.End)
+                             .Where(v => declarators.Contains(v.NameStart))
+                             .ToImmutableList();
         }
 
         private ImmutableList<Invocation> InvocationsIn(SyntaxNode node)
         {
-            return SpanSearch.InSpan(_invocations, i => i.Location.SpanStart, node.SpanStart, node.Span.End);
+            return SpanSearch.InSpan(_invocations, i => i.Location.SpanStart, node.SpanStart,
+                                     node.Span.End);
         }
 
-        private Statement Plain(StatementKind kind, Common c, ImmutableList<Statement>? children = null)
+        private Statement Plain(StatementKind kind,
+                                Common c,
+                                ImmutableList<Statement>? children = null)
         {
             return new Statement
             {
@@ -393,6 +425,8 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary>What every statement carries, computed once in <see cref="Build(StatementSyntax)"/>.</summary>
-        private readonly record struct Common(StatementSyntax Node, CodeLocation Location, ImmutableList<Invocation> Invocations);
+        private readonly record struct Common(StatementSyntax Node,
+                                              CodeLocation Location,
+                                              ImmutableList<Invocation> Invocations);
     }
 }

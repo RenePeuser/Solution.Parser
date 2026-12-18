@@ -120,8 +120,8 @@ namespace Solution.Parser.CSharp
                 IEnumerable<Expression?> children =
                 [
                     Operand, Left, Right, Condition, WhenTrue, WhenFalse, Target,
-                    ..Arguments, ..Elements, ..InterpolatedParts.Select(p => p.Hole),
-                    ..Pattern?.DescendantsAndSelf().Select(p => p.Value) ?? []
+                    .. Arguments, .. Elements, .. InterpolatedParts.Select(p => p.Hole),
+                    .. Pattern?.DescendantsAndSelf().Select(p => p.Value) ?? []
                 ];
 
                 return children.OfType<Expression>().OrderBy(e => e.Location.SpanStart).ToImmutableList();
@@ -153,12 +153,12 @@ namespace Solution.Parser.CSharp
         }
 
         public bool IsLiteral => Kind is ExpressionKind.StringLiteral or ExpressionKind.NumericLiteral or ExpressionKind.BooleanLiteral
-                                     or ExpressionKind.CharLiteral or ExpressionKind.NullLiteral or ExpressionKind.DefaultLiteral;
+                                      or ExpressionKind.CharLiteral or ExpressionKind.NullLiteral or ExpressionKind.DefaultLiteral;
 
         /// <summary>
         /// True when the expression is a type name: <c>DateTime</c> in <c>DateTime.Now</c>, written as
         /// <c>DateTime</c>, <c>System.DateTime</c> or <c>global::System.DateTime</c>. A keyword equals its framework
-        /// name, so <c>string</c> names <c>String</c>. Matches the way <see cref="CSharp.TypeReference.Is{T}"/> does.
+        /// name, so <c>string</c> names <c>String</c>. Matches the way <see cref="TypeReference.Is{T}"/> does.
         /// </summary>
         /// <example><c>access.Name is "Now" or "UtcNow" &amp;&amp; access.Target?.NamesType&lt;DateTime&gt;() == true</c></example>
         public bool NamesType<T>()
@@ -178,7 +178,7 @@ namespace Solution.Parser.CSharp
 
             var written = SourceCode.Replace("global::", string.Empty, System.StringComparison.Ordinal).Trim();
 
-            return written.Length > 0 && CSharp.TypeReference.Parse(written).Is(typeName);
+            return written.Length > 0 && TypeReference.Parse(written).Is(typeName);
         }
 
         /// <summary>

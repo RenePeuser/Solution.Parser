@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.IO;
@@ -19,9 +19,11 @@ namespace Solution.Parser.CSharp
         /// to the assemblies of the running runtime when no reference pack is found, which is close
         /// enough for binding and better than leaving <c>System</c> unresolved.
         /// </summary>
-        internal static ImmutableList<string> For(string? targetFramework, ImmutableList<string> frameworkReferences)
+        internal static ImmutableList<string> For(string? targetFramework,
+                                                  ImmutableList<string> frameworkReferences)
         {
             var tfm = BaseTfm(targetFramework);
+
             var frameworks = frameworkReferences.Contains("Microsoft.NETCore.App")
                                  ? frameworkReferences
                                  : frameworkReferences.Insert(0, "Microsoft.NETCore.App");
@@ -40,14 +42,16 @@ namespace Solution.Parser.CSharp
         /// The source generators the shared frameworks ship next to their reference assemblies, like the
         /// regex and the JSON generator, in <c>packs/Microsoft.NETCore.App.Ref/10.0.0/analyzers/dotnet/cs</c>.
         /// </summary>
-        internal static ImmutableList<string> AnalyzersFor(string? targetFramework, ImmutableList<string> frameworkReferences)
+        internal static ImmutableList<string> AnalyzersFor(string? targetFramework,
+                                                           ImmutableList<string> frameworkReferences)
         {
             var frameworks = frameworkReferences.Contains("Microsoft.NETCore.App")
                                  ? frameworkReferences
                                  : frameworkReferences.Insert(0, "Microsoft.NETCore.App");
 
             return RefDirectoriesOf(BaseTfm(targetFramework), frameworks)
-                   .Select(d => Path.GetFullPath(Path.Combine(d, "..", "..", "analyzers", "dotnet", "cs")))
+                   .Select(d => Path.GetFullPath(Path.Combine(d, "..", "..",
+                                                              "analyzers", "dotnet", "cs")))
                    .Where(Directory.Exists)
                    .SelectMany(d => Directory.EnumerateFiles(d, "*.dll"))
                    .ToImmutableList();
@@ -63,7 +67,8 @@ namespace Solution.Parser.CSharp
                           .ToImmutableList();
         }
 
-        private static ImmutableList<string> RefDirectoriesOf(string? tfm, ImmutableList<string> frameworks)
+        private static ImmutableList<string> RefDirectoriesOf(string? tfm,
+                                                              ImmutableList<string> frameworks)
         {
             if (tfm is null)
             {
@@ -89,7 +94,8 @@ namespace Solution.Parser.CSharp
                        : frameworkReference;
         }
 
-        private static string? FindRefDirectory(string framework, string tfm)
+        private static string? FindRefDirectory(string framework,
+                                                string tfm)
         {
             var packRoot = Path.Combine(DotnetRoot(), "packs", framework + ".Ref");
 
@@ -99,12 +105,12 @@ namespace Solution.Parser.CSharp
             }
 
             return Directory.EnumerateDirectories(packRoot)
-                                        .Select(versionDirectory => (Version: ParseVersion(Path.GetFileName(versionDirectory)),
-                                                                     Directory: Path.Combine(versionDirectory, "ref", tfm)))
-                                        .Where(v => v.Version is not null && Directory.Exists(v.Directory))
-                                        .OrderByDescending(v => v.Version)
-                                        .Select(v => v.Directory)
-                                        .FirstOrDefault();
+                            .Select(versionDirectory => (Version: ParseVersion(Path.GetFileName(versionDirectory)),
+                                                         Directory: Path.Combine(versionDirectory, "ref", tfm)))
+                            .Where(v => v.Version is not null && Directory.Exists(v.Directory))
+                            .OrderByDescending(v => v.Version)
+                            .Select(v => v.Directory)
+                            .FirstOrDefault();
         }
 
         /// <summary>The installation the running runtime belongs to: <c>dotnet/shared/Microsoft.NETCore.App/10.0.x</c> sits three levels below it.</summary>
@@ -119,7 +125,8 @@ namespace Solution.Parser.CSharp
 
             var runtimeDirectory = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
 
-            return Path.GetFullPath(Path.Combine(runtimeDirectory, "..", "..", ".."));
+            return Path.GetFullPath(Path.Combine(runtimeDirectory, "..", "..",
+                                                 ".."));
         }
 
         /// <summary>"net10.0-windows7.0" compiles against the "net10.0" reference pack; "netstandard2.0" and the like have none.</summary>

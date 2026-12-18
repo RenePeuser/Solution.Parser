@@ -121,12 +121,12 @@ namespace Solution.Parser.Xaml.Test
         public void Resources_Read_Through_A_Nested_Resource_Dictionary_The_Same_Way()
         {
             var tree = ParseFragment("""
-                <UserControl.Resources>
-                  <ResourceDictionary>
-                    <Style x:Key="OkButton" TargetType="Button" />
-                  </ResourceDictionary>
-                </UserControl.Resources>
-                """);
+                                     <UserControl.Resources>
+                                       <ResourceDictionary>
+                                         <Style x:Key="OkButton" TargetType="Button" />
+                                       </ResourceDictionary>
+                                     </UserControl.Resources>
+                                     """);
 
             Assert.That.HasCount(1,
                                  tree.Root.Resources,
@@ -142,10 +142,10 @@ namespace Solution.Parser.Xaml.Test
         public void The_Document_Element_Decides_The_Root_Type()
         {
             var window = ParseXaml("""
-                <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                        x:Class="My.Sample.MainWindow" />
-                """).Root;
+                                   <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                                           xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                                           x:Class="My.Sample.MainWindow" />
+                                   """).Root;
 
             Assert.That.IsOfType<Window>(window,
                                          because: "the document element is a Window",

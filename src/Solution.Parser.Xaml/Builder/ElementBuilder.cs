@@ -19,12 +19,15 @@ namespace Solution.Parser.Xaml
     {
         private readonly XamlPropertyParser _propertyParser = new();
 
-        internal ElementBase Build(XElement element, XamlParseContext context)
+        internal ElementBase Build(XElement element,
+                                   XamlParseContext context)
         {
             return Apply(CreateEmpty(element.Name.LocalName), ToParts(element, context));
         }
 
-        internal Root BuildRoot(XElement element, XamlParseContext context, string fallbackName)
+        internal Root BuildRoot(XElement element,
+                                XamlParseContext context,
+                                string fallbackName)
         {
             var parts = ToParts(element, context);
             var root = (Root)Apply(CreateEmptyRoot(element.Name.LocalName), parts);
@@ -39,7 +42,7 @@ namespace Solution.Parser.Xaml
 
             var withRootParts = root with
             {
-                FullyQualifiedName = declaredClass.IsNullOrWhiteSpace() ? fallbackName : declaredClass!,
+                FullyQualifiedName = declaredClass.IsNullOrWhiteSpace() ? fallbackName : declaredClass,
                 XmlnsDeclarations = xmlnsDeclarations
             };
 
@@ -48,7 +51,8 @@ namespace Solution.Parser.Xaml
             return withRootParts;
         }
 
-        private ElementParts ToParts(XElement element, XamlParseContext context)
+        private ElementParts ToParts(XElement element,
+                                     XamlParseContext context)
         {
             var properties = element.Attributes()
                                     .Where(a => !a.IsNamespaceDeclaration)
@@ -87,7 +91,8 @@ namespace Solution.Parser.Xaml
             return element.Name.LocalName.Contains('.');
         }
 
-        private PropertyElement ToPropertyElement(XElement element, XamlParseContext context)
+        private PropertyElement ToPropertyElement(XElement element,
+                                                  XamlParseContext context)
         {
             var localName = element.Name.LocalName;
             var separator = localName.IndexOf('.');
@@ -141,7 +146,11 @@ namespace Solution.Parser.Xaml
                 _ => value.ValueText
             };
 
-            return new DataContext { FullyQualifiedName = name, Value = value };
+            return new DataContext
+            {
+                FullyQualifiedName = name,
+                Value = value
+            };
         }
 
         /// <summary>
@@ -163,7 +172,8 @@ namespace Solution.Parser.Xaml
             }
         }
 
-        private static ElementBase Apply(ElementBase element, ElementParts parts)
+        private static ElementBase Apply(ElementBase element,
+                                         ElementParts parts)
         {
             return element with
             {

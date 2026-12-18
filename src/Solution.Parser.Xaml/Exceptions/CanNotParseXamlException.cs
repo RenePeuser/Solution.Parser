@@ -12,7 +12,8 @@ namespace Solution.Parser.Xaml
         {
         }
 
-        public CanNotParseXamlException(string message, Exception innerException) : base(message, innerException)
+        public CanNotParseXamlException(string message,
+                                        Exception innerException) : base(message, innerException)
         {
         }
     }

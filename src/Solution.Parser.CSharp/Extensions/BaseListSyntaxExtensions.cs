@@ -7,7 +7,8 @@ namespace Solution.Parser.CSharp
 {
     internal static class BaseListSyntaxExtensions
     {
-        internal static ImmutableList<BaseType> ToBaseTypes(this BaseListSyntax baseListSyntax, string filePath)
+        internal static ImmutableList<BaseType> ToBaseTypes(this BaseListSyntax baseListSyntax,
+                                                            string filePath)
         {
             Throw.IfNull(baseListSyntax);
 

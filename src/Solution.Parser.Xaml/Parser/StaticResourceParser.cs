@@ -10,7 +10,9 @@ namespace Solution.Parser.Xaml
             return token.Name.EqualsTo("StaticResource") || token.Name.EqualsTo("ThemeResource");
         }
 
-        public PropertyValue Parse(MarkupToken token, XamlLocation location, XamlParseContext context)
+        public PropertyValue Parse(MarkupToken token,
+                                   XamlLocation location,
+                                   XamlParseContext context)
         {
             return new StaticResource(token.RawValue)
             {
@@ -29,7 +31,9 @@ namespace Solution.Parser.Xaml
         /// The key being looked up. A key written as <c>{x:Type Button}</c> resolves to the type name,
         /// so both spellings of a default style key compare equal.
         /// </summary>
-        internal static string ToResourceKey(this MarkupToken token, XamlLocation location, XamlParseContext context)
+        internal static string ToResourceKey(this MarkupToken token,
+                                             XamlLocation location,
+                                             XamlParseContext context)
         {
             var key = token.NamedOrFirstPositional("ResourceKey");
 
@@ -39,8 +43,8 @@ namespace Solution.Parser.Xaml
             }
 
             return MarkupExtensionTokenizer.IsMarkupExtension(key)
-                ? key.ToTypeName(location, context)
-                : key.Split(':').Last();
+                       ? key.ToTypeName(location, context)
+                       : key.Split(':').Last();
         }
     }
 }

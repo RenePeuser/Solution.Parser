@@ -18,15 +18,23 @@ namespace Solution.Parser.AspNet
 
     internal interface IRenameFilesAndFolders
     {
-        void Rename(IDirectoryInfo directoryInfo, string originalName, string newName);
-        void Rename2(IDirectoryInfo directoryInfo, string originalName, string newName);
+        void Rename(IDirectoryInfo directoryInfo,
+                    string originalName,
+                    string newName);
+
+        void Rename2(IDirectoryInfo directoryInfo,
+                     string originalName,
+                     string newName);
     }
 
     internal sealed class RenameFilesAndFolders : IRenameFilesAndFolders
     {
-        public void Rename(IDirectoryInfo directoryInfo, string originalName, string newName)
+        public void Rename(IDirectoryInfo directoryInfo,
+                           string originalName,
+                           string newName)
         {
             var folders = directoryInfo.EnumerateDirectories("*.*", SearchOption.AllDirectories);
+
             foreach (var folder in folders)
             {
                 if (folder.Name.Contains(originalName))
@@ -36,9 +44,11 @@ namespace Solution.Parser.AspNet
             }
 
             var allFiles = directoryInfo.EnumerateFiles("*.*", SearchOption.AllDirectories);
+
             foreach (var fileInfo in allFiles)
             {
                 var content = File.ReadAllText(fileInfo.FullName);
+
                 if (content.Contains(originalName))
                 {
                     var newContent = content.Replace(originalName, newName);
@@ -52,32 +62,38 @@ namespace Solution.Parser.AspNet
             }
         }
 
-        public void Rename2(IDirectoryInfo directoryInfo, string originalName, string newName)
+        public void Rename2(IDirectoryInfo directoryInfo,
+                            string originalName,
+                            string newName)
         {
             var newDirectories = GetNewDirectories();
 
             IEnumerable<DirectoryInfo> GetNewDirectories()
             {
                 var folders = directoryInfo.EnumerateDirectories($"{originalName}*", SearchOption.AllDirectories);
+
                 foreach (var folder in folders)
                 {
                     if (folder.Name.Contains(originalName))
                     {
                         var destDirName = folder.FullName.Replace(originalName, newName);
+
                         if (Directory.Exists(destDirName).IsFalse())
                         {
                             Directory.Move(folder.FullName, destDirName);
+
                             yield return new DirectoryInfo(new System.IO.DirectoryInfo(destDirName));
                         }
                     }
                 }
             }
 
-
             var allFiles = newDirectories.SelectMany(f => f.EnumerateFiles("*.*", SearchOption.AllDirectories));
+
             foreach (var fileInfo in allFiles)
             {
                 var content = File.ReadAllText(fileInfo.FullName);
+
                 if (content.Contains(originalName))
                 {
                     var newContent = content.Replace(originalName, newName);

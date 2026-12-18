@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Diagnostics;
 
 namespace Solution.Parser.CSharp
@@ -16,7 +16,10 @@ namespace Solution.Parser.CSharp
     /// </code>
     /// </example>
     [DebuggerDisplay("#pragma warning {Action} {string.Join(\", \", Ids),nq}")]
-    public record PragmaWarning(PragmaWarningAction Action, ImmutableList<string> Ids, string? Comment, CodeLocation Location)
+    public record PragmaWarning(PragmaWarningAction Action,
+                                ImmutableList<string> Ids,
+                                string? Comment,
+                                CodeLocation Location)
     {
         /// <summary>
         /// True when no id is written, as in <c>#pragma warning disable</c>, which switches off every warning.
@@ -28,6 +31,7 @@ namespace Solution.Parser.CSharp
     public enum PragmaWarningAction
     {
         Disable,
+
         Restore
     }
 }

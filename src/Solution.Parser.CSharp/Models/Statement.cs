@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
@@ -156,7 +156,8 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary>What a statement holds besides statements, cut out of the body's lists on first use.</summary>
-        private sealed class StatementContents(Statement statement, BodyIndex index)
+        private sealed class StatementContents(Statement statement,
+                                               BodyIndex index)
         {
             internal ImmutableList<Expression> Awaits => field ??= index.AwaitsIn(statement);
 
@@ -179,7 +180,7 @@ namespace Solution.Parser.CSharp
         /// does. An <c>else</c> after such a branch is not needed, the code can go on after the <c>if</c>.
         /// </summary>
         public bool EndsWithJump => Kind is StatementKind.Return or StatementKind.Throw or StatementKind.Break
-                                        or StatementKind.Continue or StatementKind.Goto or StatementKind.YieldBreak ||
+                                         or StatementKind.Continue or StatementKind.Goto or StatementKind.YieldBreak ||
                                     (Kind == StatementKind.Block && Children.LastOrDefault()?.EndsWithJump == true);
 
         /// <summary>
@@ -193,7 +194,7 @@ namespace Solution.Parser.CSharp
         {
             get
             {
-                IEnumerable<Expression?> expressions = this switch
+                var expressions = this switch
                 {
                     ExpressionStatement e => [e.Expression],
                     LocalDeclarationStatement d => d.Variables.Select(v => v.InitializerExpression),
@@ -201,10 +202,10 @@ namespace Solution.Parser.CSharp
                     ThrowStatement t => [t.Value],
                     YieldStatement y => [y.Value],
                     IfStatement i => [i.Condition],
-                    LoopStatement l => [..l.Variables.Select(v => v.InitializerExpression), l.Condition, l.Collection],
-                    SwitchStatement s => [s.Subject, ..s.Labels.SelectMany(l => new[] { l.Value, l.WhenClause })],
+                    LoopStatement l => [.. l.Variables.Select(v => v.InitializerExpression), l.Condition, l.Collection],
+                    SwitchStatement s => [s.Subject, .. s.Labels.SelectMany(l => new[] { l.Value, l.WhenClause })],
                     TryStatement t => t.Catches.Select(c => c.Filter),
-                    UsingStatement u => [u.ResourceExpression, ..u.Variables.Select(v => v.InitializerExpression)],
+                    UsingStatement u => [u.ResourceExpression, .. u.Variables.Select(v => v.InitializerExpression)],
                     LockStatement l => [l.Target],
                     _ => []
                 };

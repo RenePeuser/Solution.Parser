@@ -7,7 +7,8 @@ namespace Solution.Parser.CSharp
 {
     internal static class MethodDeclarationSyntaxExtensions
     {
-        internal static Method ToMethod(this MethodDeclarationSyntax methodDeclarationSyntax, string filePath)
+        internal static Method ToMethod(this MethodDeclarationSyntax methodDeclarationSyntax,
+                                        string filePath)
         {
             Throw.IfNull(methodDeclarationSyntax);
 
@@ -56,7 +57,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        internal static ImmutableList<Method> ToMethods(this ImmutableList<MethodDeclarationSyntax> methodDeclarationSyntaxes, string filePath)
+        internal static ImmutableList<Method> ToMethods(this ImmutableList<MethodDeclarationSyntax> methodDeclarationSyntaxes,
+                                                        string filePath)
         {
             Throw.IfNull(methodDeclarationSyntaxes);
 

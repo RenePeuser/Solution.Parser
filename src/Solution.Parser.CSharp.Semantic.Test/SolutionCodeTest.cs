@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using AspNetCore.Simple.MsTest.Sdk;
@@ -43,6 +43,7 @@ namespace Solution.Parser.CSharp.Semantic.Test
             var production = solution.ProductionTrees.Select(t => t.FileName).ToHashSet();
 
             Assert.That.IsTrue(solution.UnitTestTrees.Count > 0, because: "the solution has test projects", fix: SolutionCodeFix);
+
             Assert.That.IsFalse(solution.UnitTestTrees.Any(t => production.Contains(t.FileName)),
                                 because: "a file of a test project is no production code",
                                 fix: "Check CodeBase.UnitTestTrees, it reads Solution.UnitTestProjects");
@@ -57,6 +58,7 @@ namespace Solution.Parser.CSharp.Semantic.Test
             var trees = project.Trees;
 
             Assert.That.IsTrue(trees.Count > 0, because: "the C# parser has source files", fix: SolutionCodeFix);
+
             Assert.That.All(trees,
                             t => solution.AllTrees.Any(s => ReferenceEquals(s, t)),
                             "is the very tree the solution holds",

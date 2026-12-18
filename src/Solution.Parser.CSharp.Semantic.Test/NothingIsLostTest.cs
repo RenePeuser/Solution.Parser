@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using AspNetCore.Simple.MsTest.Sdk;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -35,17 +35,27 @@ namespace Solution.Parser.CSharp.Semantic.Test
             AreAllFound("types", Trees, tree => tree.Classes.Count + tree.Records.Count + tree.Structs.Count + tree.Interfaces.Count + tree.Enums.Count,
                         root => root.DescendantNodes().Count(n => n is BaseTypeDeclarationSyntax and not ExtensionBlockDeclarationSyntax));
 
-            AreAllFound("classes", Trees, tree => tree.Classes.Count, root => root.DescendantNodes().OfType<ClassDeclarationSyntax>().Count());
-            AreAllFound("records", Trees, tree => tree.Records.Count, root => root.DescendantNodes().OfType<RecordDeclarationSyntax>().Count());
-            AreAllFound("structs", Trees, tree => tree.Structs.Count, root => root.DescendantNodes().OfType<StructDeclarationSyntax>().Count());
-            AreAllFound("interfaces", Trees, tree => tree.Interfaces.Count, root => root.DescendantNodes().OfType<InterfaceDeclarationSyntax>().Count());
-            AreAllFound("enums", Trees, tree => tree.Enums.Count, root => root.DescendantNodes().OfType<EnumDeclarationSyntax>().Count());
+            AreAllFound("classes", Trees, tree => tree.Classes.Count,
+                        root => root.DescendantNodes().OfType<ClassDeclarationSyntax>().Count());
+
+            AreAllFound("records", Trees, tree => tree.Records.Count,
+                        root => root.DescendantNodes().OfType<RecordDeclarationSyntax>().Count());
+
+            AreAllFound("structs", Trees, tree => tree.Structs.Count,
+                        root => root.DescendantNodes().OfType<StructDeclarationSyntax>().Count());
+
+            AreAllFound("interfaces", Trees, tree => tree.Interfaces.Count,
+                        root => root.DescendantNodes().OfType<InterfaceDeclarationSyntax>().Count());
+
+            AreAllFound("enums", Trees, tree => tree.Enums.Count,
+                        root => root.DescendantNodes().OfType<EnumDeclarationSyntax>().Count());
         }
 
         [TestMethod]
         public void Every_Member_Is_Found()
         {
-            AreAllFound("methods", Trees, tree => tree.Methods.Count, root => root.DescendantNodes().OfType<MethodDeclarationSyntax>().Count());
+            AreAllFound("methods", Trees, tree => tree.Methods.Count,
+                        root => root.DescendantNodes().OfType<MethodDeclarationSyntax>().Count());
 
             AreAllFound("fields", Trees, tree => tree.Fields.Count,
                         root => root.DescendantNodes().OfType<FieldDeclarationSyntax>().Sum(f => f.Declaration.Variables.Count));
@@ -81,7 +91,10 @@ namespace Solution.Parser.CSharp.Semantic.Test
                                fix: "Keep the tree lists in CodeBase, so SyntaxTreeListExtensions can remember what it built for them");
         }
 
-        private static void AreAllFound(string what, IReadOnlyList<CSharpSyntaxTree> trees, System.Func<CSharpSyntaxTree, int> parsed, System.Func<Microsoft.CodeAnalysis.SyntaxNode, int> roslyn)
+        private static void AreAllFound(string what,
+                                        IReadOnlyList<CSharpSyntaxTree> trees,
+                                        System.Func<CSharpSyntaxTree, int> parsed,
+                                        System.Func<Microsoft.CodeAnalysis.SyntaxNode, int> roslyn)
         {
             var differences = (from tree in trees
                                let expected = roslyn(RoslynTree.ParseText(tree.SourceCode).GetRoot())

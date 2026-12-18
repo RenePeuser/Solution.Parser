@@ -7,7 +7,8 @@ namespace Solution.Parser.CSharp
 {
     internal static class PropertyDeclarationSyntaxExtensions
     {
-        internal static Property ToProperty(this PropertyDeclarationSyntax propertyDeclarationSyntax, string filePath)
+        internal static Property ToProperty(this PropertyDeclarationSyntax propertyDeclarationSyntax,
+                                            string filePath)
         {
             Throw.IfNull(propertyDeclarationSyntax);
 

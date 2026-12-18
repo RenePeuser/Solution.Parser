@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Argument.Check;
@@ -28,12 +28,14 @@ namespace Solution.Parser.Core
         /// </summary>
         /// <param name="findings">What the rule found, each rendered with <c>ToString()</c>.</param>
         /// <param name="rule">What the rule demands, the headline of the failure.</param>
-        public static void ShouldBeEmpty<T>(this IEnumerable<T> findings, string rule)
+        public static void ShouldBeEmpty<T>(this IEnumerable<T> findings,
+                                            string rule)
         {
             Throw.IfNull(findings);
             Throw.IfNullOrWhiteSpace(rule);
 
             var lines = findings.Select(f => f?.ToString() ?? string.Empty).ToList();
+
             if (lines.Count == 0)
             {
                 return;
@@ -62,14 +64,17 @@ namespace Solution.Parser.Core
             Findings = [];
         }
 
-        public CodeRuleViolationException(string message, Exception innerException)
+        public CodeRuleViolationException(string message,
+                                          Exception innerException)
             : base(message, innerException)
         {
             Rule = string.Empty;
             Findings = [];
         }
 
-        internal CodeRuleViolationException(string rule, IReadOnlyList<string> findings, string message)
+        internal CodeRuleViolationException(string rule,
+                                            IReadOnlyList<string> findings,
+                                            string message)
             : base(message)
         {
             Rule = rule;

@@ -173,7 +173,7 @@ namespace Solution.Parser.Xaml.Test
         {
             var tree = ParseXaml(Window);
 
-            Assert.That.AreEqual<string>(["Done", "(Grid.Column)"],
+            Assert.That.AreEqual(["Done", "(Grid.Column)"],
                                          tree.OfTypeName("Binding").Select(b => b["Path"]?.PropertyValue?.ValueText ?? string.Empty),
                                          because: "bindings written as elements inside a MultiBinding are ordinary elements",
                                          fix: "Check ElementBuilder, a <Binding> element is a normal child");

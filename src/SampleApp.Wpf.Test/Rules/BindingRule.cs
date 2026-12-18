@@ -34,12 +34,14 @@ namespace SampleApp.Wpf.Test.Rules
                                                                   IEnumerable<TypeDeclaration> types)
         {
             var viewModelName = view.DeclaredViewModel();
+
             if (viewModelName.IsNullOrEmpty())
             {
                 return ImmutableList<string>.Empty;
             }
 
             var viewModel = types.FirstOrDefault(t => t.Name.EqualsTo(viewModelName));
+
             if (viewModel is null)
             {
                 return ImmutableList.Create($"{view.Root.Location}: there is no type named {viewModelName}");
@@ -49,6 +51,7 @@ namespace SampleApp.Wpf.Test.Rules
 
             return view.AllBindings()
                        .Select(b => b.Path?.ValueText ?? string.Empty)
+
                        // A dot binds to the data context itself and a nested path needs the semantic
                        // model to follow, which this parser deliberately does not build.
                        .Where(path => !path.IsNullOrEmpty() && !path.Contains('.'))

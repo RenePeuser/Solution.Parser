@@ -1,7 +1,7 @@
 ﻿using System;
-using System.Linq;
 using System.Collections.Immutable;
 using System.Diagnostics;
+using System.Linq;
 
 namespace Solution.Parser.CSharp
 {
@@ -47,15 +47,14 @@ namespace Solution.Parser.CSharp
             return IsInterpolated ? string.Concat(Parts.Select(p => p.IsHole ? holePlaceholder : p.Text)) : Value;
         }
 
-        private string? _enclosingStatement;
-
         private readonly SourceSlice? _enclosingStatementSlice;
 
         /// <summary>The source of the statement the string is written in, for quoting it in a finding; null outside a statement.</summary>
         public string? EnclosingStatement
         {
-            get => _enclosingStatement ??= _enclosingStatementSlice?.ToString();
-            init => _enclosingStatement = value;
+            get => field ??= _enclosingStatementSlice?.ToString();
+
+            init;
         }
 
         /// <summary>Sets <see cref="EnclosingStatement"/> by its node, cut out on first use.</summary>

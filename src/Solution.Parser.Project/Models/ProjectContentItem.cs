@@ -7,7 +7,9 @@ namespace Solution.Parser.Project
     [DebuggerDisplay("{CopyToOutputDirectory}")]
     public class ProjectContentItem
     {
-        internal ProjectContentItem(string include, CopyToOutputDirectory copyToOutputDirectory, FileInfo fileInfo)
+        internal ProjectContentItem(string include,
+                                    CopyToOutputDirectory copyToOutputDirectory,
+                                    FileInfo fileInfo)
         {
             FileInfo = fileInfo;
             CopyToOutputDirectory = copyToOutputDirectory;

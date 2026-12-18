@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -10,7 +10,9 @@ namespace Solution.Parser.Project
     /// turn into a clickable link, so a failing rule points straight at the line in the csproj or props.
     /// </summary>
     [DebuggerDisplay("{ToString(),nq}")]
-    public record MsBuildLocation(string FilePath, int Line, int Column)
+    public record MsBuildLocation(string FilePath,
+                                  int Line,
+                                  int Column)
     {
         public override string ToString()
         {
@@ -18,7 +20,8 @@ namespace Solution.Parser.Project
         }
 
         /// <summary>Line info is only there when the document was loaded with <see cref="LoadOptions.SetLineInfo"/>.</summary>
-        internal static MsBuildLocation Of(XObject xObject, string filePath)
+        internal static MsBuildLocation Of(XObject xObject,
+                                           string filePath)
         {
             return xObject is IXmlLineInfo lineInfo && lineInfo.HasLineInfo()
                        ? new MsBuildLocation(filePath, lineInfo.LineNumber, lineInfo.LinePosition)

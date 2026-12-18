@@ -81,8 +81,8 @@ namespace Solution.Parser.Xaml
                                ?? ImmutableList<ElementBase>.Empty;
 
                 return declared.Count.EqualsTo(1) && declared[0] is ResourceDictionaryElement dictionary
-                    ? dictionary.Children
-                    : declared;
+                           ? dictionary.Children
+                           : declared;
             }
         }
 

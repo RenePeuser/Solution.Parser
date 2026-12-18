@@ -21,16 +21,16 @@ namespace Solution.Parser.CSharp.Test
         public void File_Scoped_Namespace_Is_Part_Of_The_Name()
         {
             var parsed = ParseCode("""
-                namespace My.Sample;
+                                   namespace My.Sample;
 
-                public record Person(string First);
-                public interface IThing { }
-                public enum Color { Red }
-                public struct Point { }
-                public class Holder { }
-                """);
+                                   public record Person(string First);
+                                   public interface IThing { }
+                                   public enum Color { Red }
+                                   public struct Point { }
+                                   public class Holder { }
+                                   """);
 
-            Assert.That.AreEqual<string>(["My.Sample.Person", "My.Sample.IThing", "My.Sample.Color", "My.Sample.Point", "My.Sample.Holder"],
+            Assert.That.AreEqual(["My.Sample.Person", "My.Sample.IThing", "My.Sample.Color", "My.Sample.Point", "My.Sample.Holder"],
                                          parsed.Types.Select(t => t.FullyQualifiedName),
                                          because: "a file scoped namespace qualifies every declaration kind, not only classes",
                                          fix: FileScopedFix);
@@ -73,18 +73,18 @@ namespace Solution.Parser.CSharp.Test
         public void Nested_Types_And_Members_Carry_The_Whole_Path()
         {
             var parsed = ParseCode("""
-                namespace My.Sample;
+                                   namespace My.Sample;
 
-                public class Outer
-                {
-                    public class Inner
-                    {
-                        public int Value { get; set; }
+                                   public class Outer
+                                   {
+                                       public class Inner
+                                       {
+                                           public int Value { get; set; }
 
-                        public void Go() { }
-                    }
-                }
-                """);
+                                           public void Go() { }
+                                       }
+                                   }
+                                   """);
 
             var inner = parsed.Classes.Single(c => c.Name == "Outer").NestedTypes.Single();
 
@@ -108,9 +108,9 @@ namespace Solution.Parser.CSharp.Test
         public void Each_Declaration_Reports_Its_Own_Namespace()
         {
             var parsed = ParseCode("""
-                namespace First { public class A { } }
-                namespace Second { public class B { } }
-                """);
+                                   namespace First { public class A { } }
+                                   namespace Second { public class B { } }
+                                   """);
 
             Assert.That.AreEqual("First",
                                  parsed.Types.Single(t => t.Name == "A").Namespace.Name,
@@ -122,7 +122,7 @@ namespace Solution.Parser.CSharp.Test
                                  because: "the second namespace of a file must not be reported as the first one",
                                  fix: "Resolve the namespace by walking up from the declaration instead of taking the first one in the file");
 
-            Assert.That.AreEqual<string>(["First", "Second"],
+            Assert.That.AreEqual(["First", "Second"],
                                          parsed.Namespaces.Select(n => n.Name),
                                          because: "a file may declare more than one namespace and all of them are worth reporting",
                                          fix: "Check CSharpSyntaxTree.Namespaces, it must list every namespace in source order");

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -11,7 +11,8 @@ namespace Solution.Parser.CSharp
     /// </summary>
     internal static class QualifiedNameExtensions
     {
-        internal static string BuildFullyQualifiedName(this SyntaxNode declaration, string name)
+        internal static string BuildFullyQualifiedName(this SyntaxNode declaration,
+                                                       string name)
         {
             var qualifiers = EnclosingQualifiers(declaration).Reverse().ToList();
             qualifiers.Add(name);

@@ -17,15 +17,15 @@ namespace Solution.Parser.CSharp.Test
         public void Syntax_Tree_Is_The_Declaration_Not_The_File()
         {
             var parsed = ParseCode("""
-                namespace My.Sample;
+                                   namespace My.Sample;
 
-                public class Holder
-                {
-                    private int _value;
+                                   public class Holder
+                                   {
+                                       private int _value;
 
-                    public void Go() { }
-                }
-                """);
+                                       public void Go() { }
+                                   }
+                                   """);
 
             var holder = parsed.Classes.Single();
 
@@ -51,7 +51,7 @@ namespace Solution.Parser.CSharp.Test
         {
             var holder = ParseCode("public class Holder { private int _a, _b, _c; }").Classes.Single();
 
-            Assert.That.AreEqual<string>(["_a", "_b", "_c"],
+            Assert.That.AreEqual(["_a", "_b", "_c"],
                                          holder.Fields.Select(f => f.Name),
                                          because: "all three variables are fields, and a rule over field names must see every one of them",
                                          fix: "Emit one Field per VariableDeclaratorSyntax instead of reading Declaration.Variables[0]");
@@ -73,12 +73,12 @@ namespace Solution.Parser.CSharp.Test
         public void Field_Initializer_And_Flags_Are_Reported()
         {
             var holder = ParseCode("""
-                public class Holder
-                {
-                    private const string Name = "x";
-                    private readonly int? _count;
-                }
-                """).Classes.Single();
+                                   public class Holder
+                                   {
+                                       private const string Name = "x";
+                                       private readonly int? _count;
+                                   }
+                                   """).Classes.Single();
 
             var name = holder.Fields.Single(f => f.Name == "Name");
             var count = holder.Fields.Single(f => f.Name == "_count");
@@ -112,15 +112,15 @@ namespace Solution.Parser.CSharp.Test
         public void Read_Only_Follows_The_Accessors()
         {
             var holder = ParseCode("""
-                public class Holder
-                {
-                    public int Mutable { get; set; }
-                    public int InitOnly { get; init; }
-                    public int GetOnly { get; }
-                    public int Expression => 42;
-                    public int Blocks { get { return 1; } set { } }
-                }
-                """).Classes.Single();
+                                   public class Holder
+                                   {
+                                       public int Mutable { get; set; }
+                                       public int InitOnly { get; init; }
+                                       public int GetOnly { get; }
+                                       public int Expression => 42;
+                                       public int Blocks { get { return 1; } set { } }
+                                   }
+                                   """).Classes.Single();
 
             Assert.That.IsFalse(holder.Properties.Single(p => p.Name == "Mutable").IsReadOnly,
                                 because: "a property with a set accessor is writable",
@@ -151,12 +151,12 @@ namespace Solution.Parser.CSharp.Test
         public void Property_Accessors_Are_Described()
         {
             var holder = ParseCode("""
-                public class Holder
-                {
-                    public int Value { get; private set; }
-                    public int Computed => 1;
-                }
-                """).Classes.Single();
+                                   public class Holder
+                                   {
+                                       public int Value { get; private set; }
+                                       public int Computed => 1;
+                                   }
+                                   """).Classes.Single();
 
             var value = holder.Properties.Single(p => p.Name == "Value");
             var computed = holder.Properties.Single(p => p.Name == "Computed");
@@ -189,15 +189,15 @@ namespace Solution.Parser.CSharp.Test
         public void Nullable_Reads_The_Type_Not_The_Question_Mark()
         {
             var holder = ParseCode("""
-                using System.Collections.Generic;
+                                   using System.Collections.Generic;
 
-                public class Holder
-                {
-                    public List<int?> Items { get; set; }
-                    public string? Text { get; set; }
-                    public string Plain { get; set; }
-                }
-                """).Classes.Single();
+                                   public class Holder
+                                   {
+                                       public List<int?> Items { get; set; }
+                                       public string? Text { get; set; }
+                                       public string Plain { get; set; }
+                                   }
+                                   """).Classes.Single();
 
             Assert.That.IsFalse(holder.Properties.Single(p => p.Name == "Items").IsNullable,
                                 because: "List<int?> is a non nullable list, the question mark belongs to the type argument",
@@ -216,19 +216,19 @@ namespace Solution.Parser.CSharp.Test
         public void Method_Details_Are_Reported()
         {
             var holder = ParseCode("""
-                using System.Collections.Generic;
-                using System.Threading.Tasks;
+                                   using System.Collections.Generic;
+                                   using System.Threading.Tasks;
 
-                public class Holder
-                {
-                    public async Task<int> LoadAsync(int id, string name = "x") => await Task.FromResult(id);
+                                   public class Holder
+                                   {
+                                       public async Task<int> LoadAsync(int id, string name = "x") => await Task.FromResult(id);
 
-                    public IEnumerable<int> Walk()
-                    {
-                        yield return 1;
-                    }
-                }
-                """).Classes.Single();
+                                       public IEnumerable<int> Walk()
+                                       {
+                                           yield return 1;
+                                       }
+                                   }
+                                   """).Classes.Single();
 
             var load = holder.Methods.Single(m => m.Name == "LoadAsync");
             var walk = holder.Methods.Single(m => m.Name == "Walk");
@@ -278,11 +278,11 @@ namespace Solution.Parser.CSharp.Test
         public void Primary_Constructor_Is_Reported_As_A_Constructor()
         {
             var parsed = ParseCode("""
-                public class Service(int retries, string name)
-                {
-                    public Service(int retries) : this(retries, "default") { }
-                }
-                """);
+                                   public class Service(int retries, string name)
+                                   {
+                                       public Service(int retries) : this(retries, "default") { }
+                                   }
+                                   """);
 
             var service = parsed.Classes.Single();
 
@@ -305,7 +305,7 @@ namespace Solution.Parser.CSharp.Test
                                  because: "constructor chaining is what a rule about duplicated initialisation looks for",
                                  fix: "Map the initializer keyword to This or Base");
 
-            Assert.That.AreEqual<string>(["retries", "name"],
+            Assert.That.AreEqual(["retries", "name"],
                                          service.Parameters.Select(p => p.Name),
                                          because: "the primary constructor wins over the longest declared constructor",
                                          fix: "Prefer the type parameter list over the constructor with the most parameters");
@@ -316,7 +316,7 @@ namespace Solution.Parser.CSharp.Test
         {
             var person = ParseCode("public record Person(string First, int Age);").Records.Single();
 
-            Assert.That.AreEqual<string>(["First", "Age"],
+            Assert.That.AreEqual(["First", "Age"],
                                          person.Parameters.Select(p => p.Name),
                                          because: "the positional parameters of a record are what most record rules inspect",
                                          fix: "Read the parameters from RecordDeclarationSyntax.ParameterList");
@@ -330,17 +330,17 @@ namespace Solution.Parser.CSharp.Test
         public void Enum_Members_Carry_Their_Value()
         {
             var color = ParseCode("""
-                using System;
+                                  using System;
 
-                [Flags]
-                public enum Color : byte
-                {
-                    Red = 1,
-                    Green = 2,
-                    Both = Red | Green,
-                    Unset
-                }
-                """).Enums.Single();
+                                  [Flags]
+                                  public enum Color : byte
+                                  {
+                                      Red = 1,
+                                      Green = 2,
+                                      Both = Red | Green,
+                                      Unset
+                                  }
+                                  """).Enums.Single();
 
             Assert.That.AreEqual("byte",
                                  color.UnderlyingType,

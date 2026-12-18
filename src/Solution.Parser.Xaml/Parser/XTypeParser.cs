@@ -10,7 +10,9 @@ namespace Solution.Parser.Xaml
             return token.Name.EqualsTo("Type");
         }
 
-        public PropertyValue Parse(MarkupToken token, XamlLocation location, XamlParseContext context)
+        public PropertyValue Parse(MarkupToken token,
+                                   XamlLocation location,
+                                   XamlParseContext context)
         {
             return new XTypeMarkupExtension(token.RawValue)
             {

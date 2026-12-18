@@ -20,15 +20,14 @@ namespace Solution.Parser.CSharp
     [DebuggerDisplay("{SourceCode}")]
     public abstract record CodeElement
     {
-        private string? _sourceCode;
-
         private readonly SourceSlice _sourceSlice;
 
         /// <summary>The source text of this element only, not of the whole file.</summary>
         public string SourceCode
         {
-            get => _sourceCode ??= _sourceSlice.ToString();
-            init => _sourceCode = value;
+            get => field ??= _sourceSlice.ToString();
+
+            init;
         }
 
         public required string FilePath { get; init; }
@@ -72,7 +71,8 @@ namespace Solution.Parser.CSharp
     /// Where a piece of text sits in the text of its file. The file text is shared by every element of
     /// the file and by <see cref="CSharpSyntaxTree.SourceCode"/>, so keeping it costs nothing extra.
     /// </summary>
-    internal readonly struct SourceSlice(SourceText? text, TextSpan span)
+    internal readonly struct SourceSlice(SourceText? text,
+                                         TextSpan span)
     {
         internal static SourceSlice Of(SyntaxNode node)
         {

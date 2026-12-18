@@ -17,7 +17,8 @@ namespace Solution.Parser.Xaml.Test
             "Check MarkupExtensionTokenizer, a value is markup only when it starts with an unescaped brace, "
             + "and its arguments split on top level commas";
 
-        private static PropertyValue? ValueOf(string attributes, string propertyName)
+        private static PropertyValue? ValueOf(string attributes,
+                                              string propertyName)
         {
             return ParseFragment($"<TextBlock {attributes} />").OfTypeName("TextBlock").Single()[propertyName]?.PropertyValue;
         }
@@ -217,11 +218,11 @@ namespace Solution.Parser.Xaml.Test
         public void A_Well_Formed_File_Reports_No_Diagnostics()
         {
             var tree = ParseFragment("""
-                <StackPanel>
-                  <TextBlock Text="{Binding Amount, StringFormat={0:#,##0.00}, Converter={StaticResource C}}" ToolTip="Note: press F1" />
-                  <Button Content="{x:Static local:Texts.Save}" Tag="{x:Null}" Margin="0,0,5,0" Width="12.5" />
-                </StackPanel>
-                """);
+                                     <StackPanel>
+                                       <TextBlock Text="{Binding Amount, StringFormat={0:#,##0.00}, Converter={StaticResource C}}" ToolTip="Note: press F1" />
+                                       <Button Content="{x:Static local:Texts.Save}" Tag="{x:Null}" Margin="0,0,5,0" Width="12.5" />
+                                     </StackPanel>
+                                     """);
 
             Assert.That.HasCount(0,
                                  tree.Diagnostics,

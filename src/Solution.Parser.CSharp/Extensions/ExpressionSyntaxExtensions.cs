@@ -11,9 +11,10 @@ namespace Solution.Parser.CSharp
     internal static class ExpressionSyntaxExtensions
     {
         /// <summary>Null in, null out, so an optional initializer or default value maps in one line.</summary>
-        internal static Expression? ToExpressionOrNull(this ExpressionSyntax? expression, string filePath)
+        internal static Expression? ToExpressionOrNull(this ExpressionSyntax? expression,
+                                                       string filePath)
         {
-            return expression is null ? null : expression.ToExpression(filePath);
+            return expression?.ToExpression(filePath);
         }
 
         /// <summary>
@@ -59,7 +60,8 @@ namespace Solution.Parser.CSharp
             }
         }
 
-        internal static Expression ToExpression(this ExpressionSyntax expression, string filePath)
+        internal static Expression ToExpression(this ExpressionSyntax expression,
+                                                string filePath)
         {
             if (_built is null)
             {
@@ -75,7 +77,8 @@ namespace Solution.Parser.CSharp
             return built;
         }
 
-        private static Expression Build(ExpressionSyntax expression, string filePath)
+        private static Expression Build(ExpressionSyntax expression,
+                                        string filePath)
         {
             var location = expression.ToCodeLocation(filePath);
 
@@ -177,36 +180,31 @@ namespace Solution.Parser.CSharp
             public bool IsConditional { get; init; }
         }
 
-        private static Shape Classify(this ExpressionSyntax expression, string filePath)
+        private static Shape Classify(this ExpressionSyntax expression,
+                                      string filePath)
         {
             return expression switch
             {
                 LiteralExpressionSyntax literal => Of(literal.Kind() switch
-                                                      {
-                                                          SyntaxKind.StringLiteralExpression or SyntaxKind.Utf8StringLiteralExpression => ExpressionKind.StringLiteral,
-                                                          SyntaxKind.NumericLiteralExpression => ExpressionKind.NumericLiteral,
-                                                          SyntaxKind.TrueLiteralExpression or SyntaxKind.FalseLiteralExpression => ExpressionKind.BooleanLiteral,
-                                                          SyntaxKind.CharacterLiteralExpression => ExpressionKind.CharLiteral,
-                                                          SyntaxKind.NullLiteralExpression => ExpressionKind.NullLiteral,
-                                                          SyntaxKind.DefaultLiteralExpression => ExpressionKind.DefaultLiteral,
-                                                          _ => ExpressionKind.Other
-                                                      }) with
-                                                  {
-                                                      LiteralValue = literal.IsKind(SyntaxKind.Utf8StringLiteralExpression) || literal.IsKind(SyntaxKind.StringLiteralExpression)
-                                                                         ? literal.Token.ValueText
-                                                                         : literal.Token.Value
-                                                  },
-
-                InterpolatedStringExpressionSyntax interpolated => Of(ExpressionKind.InterpolatedString) with
                 {
-                    InterpolatedParts = interpolated.Contents.Select(c => c.ToPart(filePath)).ToImmutableList()
+                    SyntaxKind.StringLiteralExpression or SyntaxKind.Utf8StringLiteralExpression => ExpressionKind.StringLiteral,
+                    SyntaxKind.NumericLiteralExpression => ExpressionKind.NumericLiteral,
+                    SyntaxKind.TrueLiteralExpression or SyntaxKind.FalseLiteralExpression => ExpressionKind.BooleanLiteral,
+                    SyntaxKind.CharacterLiteralExpression => ExpressionKind.CharLiteral,
+                    SyntaxKind.NullLiteralExpression => ExpressionKind.NullLiteral,
+                    SyntaxKind.DefaultLiteralExpression => ExpressionKind.DefaultLiteral,
+                    _ => ExpressionKind.Other
+                }) with
+                {
+                    LiteralValue = literal.IsKind(SyntaxKind.Utf8StringLiteralExpression) || literal.IsKind(SyntaxKind.StringLiteralExpression)
+                                                                              ? literal.Token.ValueText
+                                                                              : literal.Token.Value
                 },
 
+                InterpolatedStringExpressionSyntax interpolated => Of(ExpressionKind.InterpolatedString) with { InterpolatedParts = interpolated.Contents.Select(c => c.ToPart(filePath)).ToImmutableList() },
+
                 InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "nameof" } } nameOf
-                    when nameOf.ArgumentList.Arguments.Count == 1 => Of(ExpressionKind.NameOf) with
-                    {
-                        LiteralValue = LastName(nameOf.ArgumentList.Arguments[0].Expression)
-                    },
+                    when nameOf.ArgumentList.Arguments.Count == 1 => Of(ExpressionKind.NameOf) with { LiteralValue = LastName(nameOf.ArgumentList.Arguments[0].Expression) },
 
                 InvocationExpressionSyntax invocation => invocation.Expression.Classify(filePath) switch
                 {
@@ -268,10 +266,10 @@ namespace Solution.Parser.CSharp
                 {
                     TypeReference = arrayCreation.Type.ToTypeReference(filePath),
                     Arguments = arrayCreation.Type.RankSpecifiers
-                                             .SelectMany(r => r.Sizes)
-                                             .Where(s => s is not OmittedArraySizeExpressionSyntax)
-                                             .Select(s => s.ToExpression(filePath))
-                                             .ToImmutableList(),
+                                                                                            .SelectMany(r => r.Sizes)
+                                                                                            .Where(s => s is not OmittedArraySizeExpressionSyntax)
+                                                                                            .Select(s => s.ToExpression(filePath))
+                                                                                            .ToImmutableList(),
                     Elements = arrayCreation.Initializer.ToElements(filePath)
                 },
 
@@ -281,15 +279,9 @@ namespace Solution.Parser.CSharp
 
                 ImplicitStackAllocArrayCreationExpressionSyntax implicitStackAlloc => Of(ExpressionKind.ArrayCreation) with { Elements = implicitStackAlloc.Initializer.ToElements(filePath) },
 
-                CollectionExpressionSyntax collection => Of(ExpressionKind.CollectionExpression) with
-                {
-                    Elements = collection.Elements.Select(e => e.ToElement(filePath)).ToImmutableList()
-                },
+                CollectionExpressionSyntax collection => Of(ExpressionKind.CollectionExpression) with { Elements = collection.Elements.Select(e => e.ToElement(filePath)).ToImmutableList() },
 
-                AnonymousObjectCreationExpressionSyntax anonymous => Of(ExpressionKind.AnonymousObject) with
-                {
-                    Elements = anonymous.Initializers.Select(i => i.Expression.ToExpression(filePath)).ToImmutableList()
-                },
+                AnonymousObjectCreationExpressionSyntax anonymous => Of(ExpressionKind.AnonymousObject) with { Elements = anonymous.Initializers.Select(i => i.Expression.ToExpression(filePath)).ToImmutableList() },
 
                 AnonymousFunctionExpressionSyntax lambda => Of(ExpressionKind.Lambda) with { Operand = lambda.ExpressionBody.ToExpressionOrNull(filePath) },
 
@@ -382,10 +374,7 @@ namespace Solution.Parser.CSharp
                     Arguments = elementAccess.ArgumentList.ToArguments(filePath)
                 },
 
-                TupleExpressionSyntax tuple => Of(ExpressionKind.Tuple) with
-                {
-                    Elements = tuple.Arguments.Select(a => a.Expression.ToExpression(filePath)).ToImmutableList()
-                },
+                TupleExpressionSyntax tuple => Of(ExpressionKind.Tuple) with { Elements = tuple.Arguments.Select(a => a.Expression.ToExpression(filePath)).ToImmutableList() },
 
                 WithExpressionSyntax with => Of(ExpressionKind.With) with
                 {
@@ -396,16 +385,10 @@ namespace Solution.Parser.CSharp
                 QueryExpressionSyntax => Of(ExpressionKind.Query),
 
                 // ["key"] = value in an object initializer: an element access on the object being built.
-                ImplicitElementAccessSyntax implicitAccess => Of(ExpressionKind.ElementAccess) with
-                {
-                    Arguments = implicitAccess.ArgumentList.ToArguments(filePath)
-                },
+                ImplicitElementAccessSyntax implicitAccess => Of(ExpressionKind.ElementAccess) with { Arguments = implicitAccess.ArgumentList.ToArguments(filePath) },
 
                 // { "key", value } in a collection initializer: the arguments of one Add call.
-                InitializerExpressionSyntax initializer => Of(ExpressionKind.ElementInitializer) with
-                {
-                    Elements = initializer.Expressions.Select(e => e.ToExpression(filePath)).ToImmutableList()
-                },
+                InitializerExpressionSyntax initializer => Of(ExpressionKind.ElementInitializer) with { Elements = initializer.Expressions.Select(e => e.ToExpression(filePath)).ToImmutableList() },
 
                 ThisExpressionSyntax => Of(ExpressionKind.This),
 
@@ -427,7 +410,8 @@ namespace Solution.Parser.CSharp
         /// <c>?.</c> whose right side holds the binding. In <c>a?.b?.c</c> the target of <c>.c</c> is
         /// <c>a?.b</c>, and the target of <c>.b</c> is <c>a</c>.
         /// </summary>
-        private static Expression? ConditionalTarget(SyntaxNode binding, string filePath)
+        private static Expression? ConditionalTarget(SyntaxNode binding,
+                                                     string filePath)
         {
             for (var parent = binding.Parent; parent is not null; parent = parent.Parent)
             {
@@ -440,7 +424,8 @@ namespace Solution.Parser.CSharp
             return null;
         }
 
-        private static ImmutableList<Expression> ToArguments(this BaseArgumentListSyntax? arguments, string filePath)
+        private static ImmutableList<Expression> ToArguments(this BaseArgumentListSyntax? arguments,
+                                                             string filePath)
         {
             return arguments is null || arguments.Arguments.Count == 0
                        ? ImmutableList<Expression>.Empty
@@ -448,14 +433,16 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary>The expressions in the braces: <c>X = 1</c> of an object initializer, <c>1</c> of an array initializer.</summary>
-        private static ImmutableList<Expression> ToElements(this InitializerExpressionSyntax? initializer, string filePath)
+        private static ImmutableList<Expression> ToElements(this InitializerExpressionSyntax? initializer,
+                                                            string filePath)
         {
             return initializer is null || initializer.Expressions.Count == 0
                        ? ImmutableList<Expression>.Empty
                        : initializer.Expressions.Select(e => e.ToExpression(filePath)).ToImmutableList();
         }
 
-        private static Expression ToElement(this CollectionElementSyntax element, string filePath)
+        private static Expression ToElement(this CollectionElementSyntax element,
+                                            string filePath)
         {
             return element switch
             {
@@ -479,7 +466,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private static InterpolatedStringPart ToPart(this InterpolatedStringContentSyntax content, string filePath)
+        private static InterpolatedStringPart ToPart(this InterpolatedStringContentSyntax content,
+                                                     string filePath)
         {
             return content switch
             {
@@ -501,9 +489,10 @@ namespace Solution.Parser.CSharp
         private static string Unescape(InterpolatedStringTextSyntax text)
         {
             var value = text.TextToken.ValueText;
+
             var isRaw = text.Parent is InterpolatedStringExpressionSyntax interpolated &&
                         interpolated.StringStartToken.Kind() is SyntaxKind.InterpolatedSingleLineRawStringStartToken
-                            or SyntaxKind.InterpolatedMultiLineRawStringStartToken;
+                                                             or SyntaxKind.InterpolatedMultiLineRawStringStartToken;
 
             return isRaw ? value : value.Replace("{{", "{").Replace("}}", "}");
         }

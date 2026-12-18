@@ -27,15 +27,13 @@ namespace Solution.Parser.CSharp
     /// </remarks>
     public sealed class CodeBase
     {
-        private readonly Workspace _workspace;
-
         private readonly System.Collections.Concurrent.ConcurrentDictionary<string, ImmutableList<CSharpSyntaxTree>> _projectTrees = new(Workspace.PathComparer);
 
         private CodeBase(Workspace workspace,
                          SolutionFile? solution,
                          bool hasSymbols)
         {
-            _workspace = workspace;
+            Workspace = workspace;
             Solution = solution;
             HasSymbols = hasSymbols;
         }
@@ -51,13 +49,13 @@ namespace Solution.Parser.CSharp
         /// parsed once, and handing out the same list lets <c>trees.Methods</c> and the other lists of many
         /// files be built once as well, however often a rule suite asks for them.
         /// </summary>
-        public ImmutableList<CSharpSyntaxTree> AllTrees => field ??= TreesOf(_workspace.Projects);
+        public ImmutableList<CSharpSyntaxTree> AllTrees => field ??= TreesOf(Workspace.Projects);
 
         internal ImmutableList<CSharpSyntaxTree> ProductionTrees => field ??= Solution is null ? AllTrees : Trees(Solution.ProductionProjects);
 
         internal ImmutableList<CSharpSyntaxTree> UnitTestTrees => field ??= Solution is null ? ImmutableList<CSharpSyntaxTree>.Empty : Trees(Solution.UnitTestProjects);
 
-        internal Workspace Workspace => _workspace;
+        internal Workspace Workspace { get; }
 
         internal static CodeBase Open(SolutionFile solution)
         {
@@ -117,9 +115,9 @@ namespace Solution.Parser.CSharp
                 return this;
             }
 
-            _workspace.EnableSymbols();
+            Workspace.EnableSymbols();
 
-            return new CodeBase(_workspace, Solution, hasSymbols: true);
+            return new CodeBase(Workspace, Solution, hasSymbols: true);
         }
 
         internal ImmutableList<CSharpSyntaxTree> Trees(ProjectFile project)
@@ -136,7 +134,7 @@ namespace Solution.Parser.CSharp
 
             var keys = projects.Select(p => p.Path).ToImmutableHashSet(Workspace.PathComparer);
 
-            return TreesOf(_workspace.Projects.Where(p => keys.Contains(p.Key)));
+            return TreesOf(Workspace.Projects.Where(p => keys.Contains(p.Key)));
         }
 
         /// <summary>
@@ -161,12 +159,12 @@ namespace Solution.Parser.CSharp
 
             // Building is cheap and one project waits for the ones it references, so that stays in
             // order; binding every method body is what costs, and the compilations share nothing there.
-            foreach (var project in _workspace.Projects)
+            foreach (var project in Workspace.Projects)
             {
-                _workspace.Compilation(project.Key);
+                Workspace.Compilation(project.Key);
             }
 
-            return _workspace.Projects
+            return Workspace.Projects
                              .SelectInOrder(p => Diagnostics(p.Key))
                              .SelectMany(d => d)
                              .ToImmutableList();
@@ -179,7 +177,7 @@ namespace Solution.Parser.CSharp
                 throw SymbolsNotLoaded.Exception("CompilationDiagnostics()");
             }
 
-            return _workspace.Compilation(projectKey)
+            return Workspace.Compilation(projectKey)
                              .Compilation
                              .GetDiagnostics()
                              .Where(d => d.Severity >= DiagnosticSeverity.Warning)
@@ -189,7 +187,7 @@ namespace Solution.Parser.CSharp
 
         private ImmutableList<CSharpSyntaxTree> TreesOf(System.Collections.Generic.IEnumerable<ProjectInput> projects)
         {
-            return _workspace.Models(projects.SelectMany(p => p.SourceFiles).Distinct(Workspace.PathComparer));
+            return Workspace.Models(projects.SelectMany(p => p.SourceFiles).Distinct(Workspace.PathComparer));
         }
 
         private static ParseDiagnostic ToParseDiagnostic(Diagnostic diagnostic)

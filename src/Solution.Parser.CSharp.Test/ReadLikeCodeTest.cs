@@ -15,66 +15,66 @@ namespace Solution.Parser.CSharp.Test
     public class ReadLikeCodeTest
     {
         private const string Shop = """
-            namespace Shop;
+                                    namespace Shop;
 
-            public class Order
-            {
-                private readonly int _count;
+                                    public class Order
+                                    {
+                                        private readonly int _count;
 
-                public Order(int count) => _count = count;
+                                        public Order(int count) => _count = count;
 
-                public string Id { get; init; } = "";
+                                        public string Id { get; init; } = "";
 
-                public void Ship()
-                {
-                    foreach (var line in Lines())
-                    {
-                        while (line.Open) { line.Close(); }
-                    }
-                }
+                                        public void Ship()
+                                        {
+                                            foreach (var line in Lines())
+                                            {
+                                                while (line.Open) { line.Close(); }
+                                            }
+                                        }
 
-                public class Line
-                {
-                    public bool Open { get; set; }
+                                        public class Line
+                                        {
+                                            public bool Open { get; set; }
 
-                    public void Close() { var closed = true; }
-                }
+                                            public void Close() { var closed = true; }
+                                        }
 
-                public record Shipped(string Id);
+                                        public record Shipped(string Id);
 
-                public enum State { Open, Done }
-            }
+                                        public enum State { Open, Done }
+                                    }
 
-            public interface IOrderStore { void Save(Order order); }
+                                    public interface IOrderStore { void Save(Order order); }
 
-            public record Customer(string Name);
+                                    public record Customer(string Name);
 
-            public record struct Money(decimal Amount);
+                                    public record struct Money(decimal Amount);
 
-            public struct Weight { }
+                                    public struct Weight { }
 
-            public static class OrderExtensions
-            {
-                extension(Order order)
-                {
-                    public bool IsBig => true;
+                                    public static class OrderExtensions
+                                    {
+                                        extension(Order order)
+                                        {
+                                            public bool IsBig => true;
 
-                    public void Archive() { }
-                }
-            }
-            """;
+                                            public void Archive() { }
+                                        }
+                                    }
+                                    """;
 
         private static readonly CSharpSyntaxTree Tree = ParseCode(Shop);
 
         [TestMethod]
         public void A_File_Lists_Every_Class_Nested_Ones_Included()
         {
-            Assert.That.AreEqual<string>(["Order", "Line", "OrderExtensions"],
+            Assert.That.AreEqual(["Order", "Line", "OrderExtensions"],
                                          Tree.Classes.Select(c => c.Name),
                                          because: "Line is a class of the file, even though it is written inside Order",
                                          fix: "Build CSharpSyntaxTree.Classes from every type at any depth");
 
-            Assert.That.AreEqual<string>(["Shipped", "Customer", "Money"],
+            Assert.That.AreEqual(["Shipped", "Customer", "Money"],
                                          Tree.Records.Select(r => r.Name),
                                          because: "a record, nested or a record struct, is a record and no class or struct",
                                          fix: "Build CSharpSyntaxTree.Records from every type at any depth");
@@ -83,7 +83,7 @@ namespace Solution.Parser.CSharp.Test
                                because: "every kind of type has its list, nested ones included",
                                fix: "Check Structs, Enums and Interfaces on CSharpSyntaxTree");
 
-            Assert.That.AreEqual<string>(["Order", "IOrderStore", "Customer", "Money", "Weight", "OrderExtensions"],
+            Assert.That.AreEqual(["Order", "IOrderStore", "Customer", "Money", "Weight", "OrderExtensions"],
                                          Tree.Types.Select(t => t.Name),
                                          because: "Types stays the structure as written, the types at file level holding their nested ones",
                                          fix: "Leave CSharpSyntaxTree.Types at file level");
@@ -92,12 +92,12 @@ namespace Solution.Parser.CSharp.Test
         [TestMethod]
         public void A_File_Lists_Every_Member()
         {
-            Assert.That.AreEqual<string>(["Ship", "Close", "Save", "Archive"],
+            Assert.That.AreEqual(["Ship", "Close", "Save", "Archive"],
                                          Tree.Methods.Select(m => m.Name),
                                          because: "the methods of nested types, interfaces and extension blocks are methods of the file",
                                          fix: "Build CSharpSyntaxTree.Methods from every type at any depth and its extension blocks");
 
-            Assert.That.AreEqual<string>(["Id", "Open", "Id", "Name", "Amount", "IsBig"],
+            Assert.That.AreEqual(["Id", "Open", "Id", "Name", "Amount", "IsBig"],
                                          Tree.Properties.Select(p => p.Name),
                                          because: "positional record properties and extension properties count as well",
                                          fix: "Build CSharpSyntaxTree.Properties from every type at any depth and its extension blocks");
@@ -122,7 +122,7 @@ namespace Solution.Parser.CSharp.Test
                            from inner in loop.Loops
                            select $"{@class.Name}.{method.Name}: {inner.Kind} in {loop.Kind}";
 
-            Assert.That.AreEqual<string>(["Order.Ship: While in ForEach"],
+            Assert.That.AreEqual(["Order.Ship: While in ForEach"],
                                          findings,
                                          because: "this is how a developer reads the code, and how the rule should read",
                                          fix: "Keep Classes, Methods, Loops and Statement.Loops in step");
@@ -137,12 +137,12 @@ namespace Solution.Parser.CSharp.Test
                 ParseCode("public record B(int Id) { public void Run() { Go(); } }")
             ];
 
-            Assert.That.AreEqual<string>(["A", "Nested"],
+            Assert.That.AreEqual(["A", "Nested"],
                                          trees.Classes.Select(c => c.Name),
                                          because: "trees.Classes is every class of every file",
                                          fix: "Check SyntaxTreeListExtensions.Classes");
 
-            Assert.That.AreEqual<string>(["Go", "Deep", "Run"],
+            Assert.That.AreEqual(["Go", "Deep", "Run"],
                                          trees.Methods.Select(m => m.Name),
                                          because: "trees.Methods is every method of every file",
                                          fix: "Check SyntaxTreeListExtensions.Methods");
@@ -154,7 +154,7 @@ namespace Solution.Parser.CSharp.Test
 
             var array = trees.ToArray();
 
-            Assert.That.AreEqual<string>(["Go", "Deep", "Run"],
+            Assert.That.AreEqual(["Go", "Deep", "Run"],
                                          array.Methods.Select(m => m.Name),
                                          because: "any sequence of files works, not only an immutable list",
                                          fix: "Compute the lists for a sequence that is no ImmutableList");

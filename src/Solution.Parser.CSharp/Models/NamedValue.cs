@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 
 namespace Solution.Parser.CSharp
 {
@@ -8,7 +8,10 @@ namespace Solution.Parser.CSharp
     /// walking parameters, constructors, primary constructors, fields, properties and locals one by one.
     /// </summary>
     [DebuggerDisplay("{Kind} {TypeReference} {Name}")]
-    public sealed record NamedValue(string Name, TypeReference TypeReference, NamedValueKind Kind, DeclarationBase Declaration)
+    public sealed record NamedValue(string Name,
+                                    TypeReference TypeReference,
+                                    NamedValueKind Kind,
+                                    DeclarationBase Declaration)
     {
         public CodeLocation Location => Declaration.Location;
     }

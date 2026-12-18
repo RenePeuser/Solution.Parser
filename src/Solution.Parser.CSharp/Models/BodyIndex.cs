@@ -17,12 +17,19 @@ namespace Solution.Parser.CSharp
     internal sealed class BodyIndex
     {
         private Statement[] _statements = [];
+
         private LocalVariable[] _localVariables = [];
+
         private ObjectCreation[] _objectCreations = [];
+
         private StringLiteral[] _stringLiterals = [];
+
         private MemberAccess[] _memberAccesses = [];
+
         private Lambda[] _lambdas = [];
+
         private SwitchExpression[] _switchExpressions = [];
+
         private Expression[] _awaits = [];
 
         /// <summary>Fills the index once the whole body is built; until then every statement reads it as empty.</summary>
@@ -45,10 +52,13 @@ namespace Solution.Parser.CSharp
         internal ImmutableList<Statement>? StatementsInside(Statement statement)
         {
             var (start, end) = SpanOf(statement);
-            var candidates = SpanSearch.InSpan(_statements, s => s.Location.SpanStart, start, start + 1);
+
+            var candidates = SpanSearch.InSpan(_statements, s => s.Location.SpanStart, start,
+                                               start + 1);
 
             return candidates.Any(c => ReferenceEquals(c, statement))
-                       ? SpanSearch.InSpan(_statements, s => s.Location.SpanStart, start + 1, end)
+                       ? SpanSearch.InSpan(_statements, s => s.Location.SpanStart, start + 1,
+                                           end)
                        : null;
         }
 
@@ -66,12 +76,14 @@ namespace Solution.Parser.CSharp
 
         internal ImmutableList<Expression> AwaitsIn(Statement statement) => In(_awaits, statement);
 
-        private static ImmutableList<T> In<T>(T[] sorted, Statement statement)
+        private static ImmutableList<T> In<T>(T[] sorted,
+                                              Statement statement)
             where T : CodeElement
         {
             var (start, end) = SpanOf(statement);
 
-            return SpanSearch.InSpan(sorted, e => e.Location.SpanStart, start, end);
+            return SpanSearch.InSpan(sorted, e => e.Location.SpanStart, start,
+                                     end);
         }
 
         private static (int Start, int End) SpanOf(Statement statement)
@@ -116,7 +128,8 @@ namespace Solution.Parser.CSharp
     }
 
     /// <summary>A cached value together with the instance it was computed for.</summary>
-    internal sealed class Cached<T>(object owner, T value)
+    internal sealed class Cached<T>(object owner,
+                                    T value)
         where T : class
     {
         internal object Owner { get; } = owner;
@@ -132,7 +145,9 @@ namespace Solution.Parser.CSharp
         /// computes its own. Owner and value are swapped in as one reference, so a reader on another
         /// thread never sees the value of one with the owner of the other.
         /// </summary>
-        internal static T For<TOwner, T>(ref Unequated<Cached<T>> slot, TOwner owner, Func<TOwner, T> create)
+        internal static T For<TOwner, T>(ref Unequated<Cached<T>> slot,
+                                         TOwner owner,
+                                         Func<TOwner, T> create)
             where TOwner : class
             where T : class
         {

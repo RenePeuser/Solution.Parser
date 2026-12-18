@@ -23,8 +23,10 @@ namespace Solution.Parser.Nuspec
             return NuSpecParser.Parse(fileInfo);
         }
 
-        internal NuspecFile(FileInfo fileInfo, XDocument document,
-            ImmutableList<FrameworkAssembly> frameworkAssemblies, ImmutableList<Dependency> dependencies)
+        internal NuspecFile(FileInfo fileInfo,
+                            XDocument document,
+                            ImmutableList<FrameworkAssembly> frameworkAssemblies,
+                            ImmutableList<Dependency> dependencies)
         {
             Throw.IfNull(fileInfo);
             Throw.IfNull(document);

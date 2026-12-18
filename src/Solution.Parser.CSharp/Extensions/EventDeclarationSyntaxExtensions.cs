@@ -9,7 +9,8 @@ namespace Solution.Parser.CSharp
 {
     internal static class EventDeclarationSyntaxExtensions
     {
-        internal static Event ToEvent(this EventDeclarationSyntax eventDeclarationSyntax, string filePath)
+        internal static Event ToEvent(this EventDeclarationSyntax eventDeclarationSyntax,
+                                      string filePath)
         {
             Throw.IfNull(eventDeclarationSyntax);
 
@@ -38,7 +39,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        internal static ImmutableList<Event> ToEvents(this ImmutableList<EventDeclarationSyntax> eventDeclarationSyntaxes, string filePath)
+        internal static ImmutableList<Event> ToEvents(this ImmutableList<EventDeclarationSyntax> eventDeclarationSyntaxes,
+                                                      string filePath)
         {
             return eventDeclarationSyntaxes.Select(item => item.ToEvent(filePath)).ToImmutableList();
         }

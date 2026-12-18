@@ -19,7 +19,7 @@ namespace Solution.Parser.CSharp.Test
                                  because: "the name is what a rule compares, without the type arguments",
                                  fix: "Take the identifier of the GenericNameSyntax, not its source");
 
-            Assert.That.AreEqual<string>(["string", "List<int?>"],
+            Assert.That.AreEqual(["string", "List<int?>"],
                                          type.TypeArguments.Select(t => t.SourceCode),
                                          because: "every type argument is a type of its own",
                                          fix: "Map each entry of the TypeArgumentList through ToTypeReference");
@@ -200,10 +200,10 @@ namespace Solution.Parser.CSharp.Test
         public void Base_Types_Match_By_Type_Argument()
         {
             var holder = ParseCode("""
-                public class Holder : System.Collections.ObjectModel.Collection<int>, IDisposable, IEquatable<Holder>
-                {
-                }
-                """).Classes.Single();
+                                   public class Holder : System.Collections.ObjectModel.Collection<int>, IDisposable, IEquatable<Holder>
+                                   {
+                                   }
+                                   """).Classes.Single();
 
             Assert.That.IsTrue(holder.Implements<System.IDisposable>() && holder.InheritsFrom<System.Collections.ObjectModel.Collection<int>>(),
                                because: "a rule should not have to write nameof for a framework type it can reference",
@@ -234,8 +234,8 @@ namespace Solution.Parser.CSharp.Test
                                 because: "only whole names match",
                                 fix: "Compare through Is, not through Contains on the source");
 
-            Assert.That.AreEqual<string>(["Id", "Dates"],
-                                         type.TypeArguments.Single().TupleElements.Select(e => e.Name!),
+            Assert.That.AreEqual(["Id", "Dates"],
+                                         type.TypeArguments.Single().TupleElements.Select(e => e.Name),
                                          because: "the names of the tuple elements are part of the contract",
                                          fix: "Read the identifier of each TupleElementSyntax");
         }
@@ -245,15 +245,15 @@ namespace Solution.Parser.CSharp.Test
         public void Declarations_Carry_Their_Type_Taken_Apart()
         {
             var holder = ParseCode("""
-                public class Holder : Base<int>, IDisposable
-                {
-                    private readonly ILogger<Holder> _logger;
+                                   public class Holder : Base<int>, IDisposable
+                                   {
+                                       private readonly ILogger<Holder> _logger;
 
-                    public IReadOnlyList<string> Names { get; } = [];
+                                       public IReadOnlyList<string> Names { get; } = [];
 
-                    public async Task<List<Order>> LoadAsync(CancellationToken token) => [];
-                }
-                """).Classes.Single();
+                                       public async Task<List<Order>> LoadAsync(CancellationToken token) => [];
+                                   }
+                                   """).Classes.Single();
 
             Assert.That.AreEqual("ILogger",
                                  holder.Fields.Single().TypeReference.Name,

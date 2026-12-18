@@ -13,7 +13,9 @@ namespace Solution.Parser.Xaml
             return token.Name.EqualsTo("Null");
         }
 
-        public PropertyValue Parse(MarkupToken token, XamlLocation location, XamlParseContext context)
+        public PropertyValue Parse(MarkupToken token,
+                                   XamlLocation location,
+                                   XamlParseContext context)
         {
             return new NullExtension(token.RawValue)
             {

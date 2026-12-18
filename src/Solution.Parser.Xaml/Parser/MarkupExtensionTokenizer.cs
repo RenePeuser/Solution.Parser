@@ -56,17 +56,20 @@ namespace Solution.Parser.Xaml
         /// Tokenises a markup extension. Returns false for unbalanced braces or a missing name rather
         /// than throwing, so one broken attribute costs a diagnostic instead of the whole file.
         /// </summary>
-        internal static bool TryTokenize(string value, out MarkupToken token)
+        internal static bool TryTokenize(string value,
+                                         out MarkupToken token)
         {
             token = null!;
 
             var trimmed = value.Trim();
+
             if (trimmed.Length < 2 || !trimmed.StartsWith('{') || !trimmed.EndsWith('}'))
             {
                 return false;
             }
 
             var inner = trimmed[1..^1];
+
             if (!IsBalanced(inner))
             {
                 return false;
@@ -74,6 +77,7 @@ namespace Solution.Parser.Xaml
 
             var nameLength = NameLength(inner);
             var fullName = inner[..nameLength].Trim();
+
             if (fullName.Length.Equals(0))
             {
                 return false;
@@ -85,7 +89,8 @@ namespace Solution.Parser.Xaml
 
             var arguments = SplitArguments(inner[nameLength..]).Select(ToArgument).ToImmutableList();
 
-            token = new MarkupToken(value, prefix, name, arguments);
+            token = new MarkupToken(value, prefix, name,
+                                    arguments);
 
             return true;
         }
@@ -117,6 +122,7 @@ namespace Solution.Parser.Xaml
         private static MarkupArgument ToArgument(string argument)
         {
             var separator = TopLevelEqualsIndex(argument);
+
             if (separator < 0)
             {
                 return new MarkupArgument(null, Clean(argument));
@@ -141,12 +147,14 @@ namespace Solution.Parser.Xaml
                 if (current.Equals('\\'))
                 {
                     i++;
+
                     continue;
                 }
 
                 if (current.Equals('\''))
                 {
                     quoted = !quoted;
+
                     continue;
                 }
 
@@ -159,9 +167,11 @@ namespace Solution.Parser.Xaml
                 {
                     case '{':
                         depth++;
+
                         break;
                     case '}':
                         depth--;
+
                         break;
                     case '=' when depth.Equals(0):
                         return i;
@@ -191,6 +201,7 @@ namespace Solution.Parser.Xaml
                 {
                     builder.Append(current).Append(arguments[i + 1]);
                     i++;
+
                     continue;
                 }
 
@@ -198,6 +209,7 @@ namespace Solution.Parser.Xaml
                 {
                     quoted = !quoted;
                     builder.Append(current);
+
                     continue;
                 }
 
@@ -207,13 +219,17 @@ namespace Solution.Parser.Xaml
                     {
                         case '{':
                             depth++;
+
                             break;
                         case '}':
                             depth--;
+
                             break;
                         case ',' when depth.Equals(0):
                             yield return builder.ToString();
+
                             builder.Clear();
+
                             continue;
                     }
                 }
@@ -240,12 +256,14 @@ namespace Solution.Parser.Xaml
             }
 
             var builder = new StringBuilder(trimmed.Length);
+
             for (var i = 0; i < trimmed.Length; i++)
             {
                 if (trimmed[i].Equals('\\') && i + 1 < trimmed.Length)
                 {
                     builder.Append(trimmed[i + 1]);
                     i++;
+
                     continue;
                 }
 
@@ -267,12 +285,14 @@ namespace Solution.Parser.Xaml
                 if (current.Equals('\\'))
                 {
                     i++;
+
                     continue;
                 }
 
                 if (current.Equals('\''))
                 {
                     quoted = !quoted;
+
                     continue;
                 }
 

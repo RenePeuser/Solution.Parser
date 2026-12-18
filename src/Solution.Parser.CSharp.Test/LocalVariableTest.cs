@@ -11,26 +11,26 @@ namespace Solution.Parser.CSharp.Test
         private static Method ParseMethod(string body)
         {
             return ParseCode($$"""
-                public class Holder
-                {
-                    public async Task Go(object input, string[] items)
-                    {
-                {{body}}
-                    }
-                }
-                """).Classes.Single().Methods.Single();
+                               public class Holder
+                               {
+                                   public async Task Go(object input, string[] items)
+                                   {
+                               {{body}}
+                                   }
+                               }
+                               """).Classes.Single().Methods.Single();
         }
 
         [TestMethod]
         public void Declaration_Is_Reported_With_Type_Initializer_And_Location()
         {
             var method = ParseMethod("""
-                        var count = 3;
-                        string? name = null;
-                        const int Max = 10;
-                """);
+                                             var count = 3;
+                                             string? name = null;
+                                             const int Max = 10;
+                                     """);
 
-            Assert.That.AreEqual<string>(["count", "name", "Max"],
+            Assert.That.AreEqual(["count", "name", "Max"],
                                          method.LocalVariables.Select(v => v.Name),
                                          because: "every declared variable must be visible to a rule, in source order",
                                          fix: "Collect each VariableDeclaratorSyntax inside the body");
@@ -70,10 +70,10 @@ namespace Solution.Parser.CSharp.Test
         public void Using_Is_Recognised_With_The_Calls_Of_The_Initializer()
         {
             var method = ParseMethod("""
-                        using var provider = factory.GetQueryProvider();
-                        await using (var connection = Open()) { }
-                        var leaked = factory.GetQueryProvider();
-                """);
+                                             using var provider = factory.GetQueryProvider();
+                                             await using (var connection = Open()) { }
+                                             var leaked = factory.GetQueryProvider();
+                                     """);
 
             var provider = method.LocalVariables.Named("provider").Single();
 
@@ -101,33 +101,35 @@ namespace Solution.Parser.CSharp.Test
         public void Every_Kind_Of_Declaration_Is_Found()
         {
             var method = ParseMethod("""
-                        for (var i = 0; i < 3; i++) { }
-                        foreach (var item in items) { }
-                        foreach (var (key, value) in pairs) { }
-                        try { } catch (InvalidOperationException ex) { }
-                        if (input is string text) { }
-                        if (input is { } any) { }
-                        int.TryParse("1", out var number);
-                        var (first, second) = (1, 2);
-                        switch (input) { case var other: break; }
-                """);
+                                             for (var i = 0; i < 3; i++) { }
+                                             foreach (var item in items) { }
+                                             foreach (var (key, value) in pairs) { }
+                                             try { } catch (InvalidOperationException ex) { }
+                                             if (input is string text) { }
+                                             if (input is { } any) { }
+                                             int.TryParse("1", out var number);
+                                             var (first, second) = (1, 2);
+                                             switch (input) { case var other: break; }
+                                     """);
 
-            Assert.That.AreEqual<string>(["i", "item", "key", "value", "ex", "text", "any", "number", "first", "second", "other"],
+            Assert.That.AreEqual(["i", "item", "key", "value", "ex", "text", "any", "number", "first", "second", "other"],
                                          method.LocalVariables.Select(v => v.Name),
                                          because: "a variable is a variable however it is declared",
                                          fix: "Collect declarators, foreach and catch identifiers and single variable designations");
 
-            Assert.That.AreEqual<LocalVariableKind>([LocalVariableKind.For,
-                                                     LocalVariableKind.ForEach,
-                                                     LocalVariableKind.ForEach,
-                                                     LocalVariableKind.ForEach,
-                                                     LocalVariableKind.Catch,
-                                                     LocalVariableKind.Pattern,
-                                                     LocalVariableKind.Pattern,
-                                                     LocalVariableKind.OutArgument,
-                                                     LocalVariableKind.Deconstruction,
-                                                     LocalVariableKind.Deconstruction,
-                                                     LocalVariableKind.Pattern],
+            Assert.That.AreEqual([
+                                                        LocalVariableKind.For,
+                                                        LocalVariableKind.ForEach,
+                                                        LocalVariableKind.ForEach,
+                                                        LocalVariableKind.ForEach,
+                                                        LocalVariableKind.Catch,
+                                                        LocalVariableKind.Pattern,
+                                                        LocalVariableKind.Pattern,
+                                                        LocalVariableKind.OutArgument,
+                                                        LocalVariableKind.Deconstruction,
+                                                        LocalVariableKind.Deconstruction,
+                                                        LocalVariableKind.Pattern
+                                                    ],
                                                     method.LocalVariables.Select(v => v.Kind),
                                                     because: "the kind tells a rule where the variable comes from",
                                                     fix: "Derive the kind from the node that holds the declaration");
@@ -157,16 +159,16 @@ namespace Solution.Parser.CSharp.Test
         public void Lambda_Variables_Belong_To_The_Member_Local_Functions_Report_Their_Own()
         {
             var method = ParseMethod("""
-                        Func<int> make = () => { var inLambda = 1; return inLambda; };
-                        int Helper() { var inLocal = 2; return inLocal; }
-                """);
+                                             Func<int> make = () => { var inLambda = 1; return inLambda; };
+                                             int Helper() { var inLocal = 2; return inLocal; }
+                                     """);
 
-            Assert.That.AreEqual<string>(["make", "inLambda"],
+            Assert.That.AreEqual(["make", "inLambda"],
                                          method.LocalVariables.Select(v => v.Name),
                                          because: "a lambda has no model of its own, a local function has",
                                          fix: "Stop the search at a LocalFunctionStatementSyntax, as for the calls");
 
-            Assert.That.AreEqual<string>(["inLocal"],
+            Assert.That.AreEqual(["inLocal"],
                                          method.LocalFunctions.Single().LocalVariables.Select(v => v.Name),
                                          because: "the local function reports the variables declared in it",
                                          fix: "Pass the local function body through ToLocalVariables");
@@ -177,7 +179,7 @@ namespace Solution.Parser.CSharp.Test
         {
             var variables = ParseMethod("        int a = 1, b = 2;").LocalVariables;
 
-            Assert.That.AreEqual<string>(["a", "b"],
+            Assert.That.AreEqual(["a", "b"],
                                          variables.Select(v => v.Name),
                                          because: "both are variables",
                                          fix: "Emit one LocalVariable per VariableDeclaratorSyntax");
@@ -193,15 +195,15 @@ namespace Solution.Parser.CSharp.Test
         public void All_Local_Variables_Of_A_File()
         {
             var tree = ParseCode("""
-                public class Outer
-                {
-                    public Outer() { var inCtor = 1; }
-                    public void Go() => int.TryParse("1", out var inExpression);
-                    public class Inner { void Run() { var inNested = 2; } }
-                }
-                """);
+                                 public class Outer
+                                 {
+                                     public Outer() { var inCtor = 1; }
+                                     public void Go() => int.TryParse("1", out var inExpression);
+                                     public class Inner { void Run() { var inNested = 2; } }
+                                 }
+                                 """);
 
-            Assert.That.AreEqual<string>(["inCtor", "inExpression", "inNested"],
+            Assert.That.AreEqual(["inCtor", "inExpression", "inNested"],
                                          tree.LocalVariables.Select(v => v.Name).Order(),
                                          because: "a file wide rule starts from every variable of every member",
                                          fix: "Walk every type and member with a body in CSharpSyntaxTree.LocalVariables");

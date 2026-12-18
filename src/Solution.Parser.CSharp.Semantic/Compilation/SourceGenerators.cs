@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -26,7 +26,9 @@ namespace Solution.Parser.CSharp
 
         private static readonly IAnalyzerAssemblyLoader Loader = new LoadFromLoader();
 
-        internal static CSharpCompilation Run(CSharpCompilation compilation, ImmutableList<string> analyzerPaths, CSharpParseOptions parseOptions)
+        internal static CSharpCompilation Run(CSharpCompilation compilation,
+                                              ImmutableList<string> analyzerPaths,
+                                              CSharpParseOptions parseOptions)
         {
             var generators = analyzerPaths.SelectMany(path => Loaded.GetOrAdd(path, Load)).ToImmutableList();
 
@@ -52,7 +54,8 @@ namespace Solution.Parser.CSharp
         /// The analyzer assemblies a package brings for C#. A package that ships one folder per Roslyn
         /// version gets the newest folder this Roslyn can load.
         /// </summary>
-        internal static ImmutableList<string> OfPackage(string packageDirectory, IEnumerable<string> files)
+        internal static ImmutableList<string> OfPackage(string packageDirectory,
+                                                        IEnumerable<string> files)
         {
             var analyzers = files.Where(f => f.StartsWith("analyzers/dotnet/", StringComparison.OrdinalIgnoreCase)
                                              && f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)
@@ -61,6 +64,7 @@ namespace Solution.Parser.CSharp
                                  .ToList();
 
             var roslyn = typeof(CSharpCompilation).Assembly.GetName().Version ?? new Version(0, 0);
+
             var bestRoslyn = analyzers.Select(a => a.Roslyn)
                                       .Where(v => v is not null && v <= roslyn)
                                       .Max();

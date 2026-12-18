@@ -19,16 +19,15 @@ namespace Solution.Parser.AspNet
 
     internal sealed class NugetUpdater
     {
-        internal async Task UpdateAsync(SolutionFile solutionFile, ProjectFile project)
+        internal async Task UpdateAsync(SolutionFile solutionFile,
+                                        ProjectFile project)
         {
             // 1. Get all nuget packages in solution
             var allNugetPackagesInSolution = solutionFile.Projects.SelectMany(p => p.PackageReferences).Select(p => new
             {
                 Package = p,
                 NugetVersion = NuGet.Versioning.NuGetVersion.Parse(p.Version)
-
             }).ToImmutableList();
-
 
             // 2. Read csproj first, we do not want write continuously the same file, just once if needed
             var csprojContent = await File.ReadAllTextAsync(project.Path).ConfigureAwait(false);
@@ -39,6 +38,7 @@ namespace Solution.Parser.AspNet
             {
                 // If package not included in the client csproj go next.
                 var otherPackages = allNugetPackagesInSolution.Where(p => p.Package.Include.EqualsTo(package.Include)).ToImmutableList();
+
                 if (otherPackages.IsEmpty)
                 {
                     continue;
@@ -49,6 +49,7 @@ namespace Solution.Parser.AspNet
 
                 // Detect highest nuget version
                 var maxVersion = otherPackages.MaxBy(p => p.NugetVersion.Version);
+
                 if (maxVersion.IsNull())
                 {
                     continue;

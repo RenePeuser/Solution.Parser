@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.IO;
@@ -25,12 +25,14 @@ namespace Solution.Parser.Project
         /// <summary>Central package management, from the project folder upwards.</summary>
         public const string DirectoryPackagesProps = "Directory.Packages.props";
 
-        internal MsBuildFile(FileInfo fileInfo, XDocument document)
+        internal MsBuildFile(FileInfo fileInfo,
+                             XDocument document)
         {
             FileInfo = fileInfo;
             Document = document;
 
             var root = document.Root;
+
             var elements = root is null
                                ? ImmutableList<XElement>.Empty
                                : root.Descendants().Where(element => !IsInTarget(element)).ToImmutableList();
@@ -70,7 +72,8 @@ namespace Solution.Parser.Project
         /// </summary>
         /// <param name="fileName">As in <see cref="DirectoryBuildProps"/>.</param>
         /// <param name="startDirectory">The project folder, or the solution folder.</param>
-        public static MsBuildFile? Find(string fileName, DirectoryInfo startDirectory)
+        public static MsBuildFile? Find(string fileName,
+                                        DirectoryInfo startDirectory)
         {
             Throw.IfNullOrWhiteSpace(fileName);
             Throw.IfNull(startDirectory);
@@ -147,6 +150,7 @@ namespace Solution.Parser.Project
         {
             var conditions = element.AncestorsAndSelf()
                                     .TakeWhile(ancestor => ancestor.Parent is not null)
+
                                     // An Otherwise has no condition of its own, it applies when no When does
                                     .Select(ancestor => ancestor.Name.LocalName == "Otherwise" ? "otherwise" : ancestor.Attribute("Condition")?.Value.Trim())
                                     .Where(condition => !string.IsNullOrEmpty(condition))

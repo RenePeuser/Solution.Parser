@@ -30,7 +30,8 @@ namespace Solution.Parser.Xaml
         /// The value of a named argument, falling back to the first positional one. Most extensions
         /// accept both spellings, as in <c>{Binding Foo}</c> and <c>{Binding Path=Foo}</c>.
         /// </summary>
-        internal static string NamedOrFirstPositional(this MarkupToken token, string name)
+        internal static string NamedOrFirstPositional(this MarkupToken token,
+                                                      string name)
         {
             return token[name] ?? token.FirstPositionalArgument;
         }
@@ -39,7 +40,9 @@ namespace Solution.Parser.Xaml
         /// Resolves an argument that names a type, whether written plainly, with a prefix or wrapped in
         /// <c>{x:Type ...}</c>.
         /// </summary>
-        internal static string ToTypeName(this string value, XamlLocation location, XamlParseContext context)
+        internal static string ToTypeName(this string value,
+                                          XamlLocation location,
+                                          XamlParseContext context)
         {
             if (value.IsNullOrWhiteSpace())
             {

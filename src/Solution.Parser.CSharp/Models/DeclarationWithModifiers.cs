@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Diagnostics;
 
 namespace Solution.Parser.CSharp
@@ -25,7 +25,12 @@ namespace Solution.Parser.CSharp
         /// <c>public string Name</c> of a property or field. With its own location, so a finding that quotes
         /// it points at exactly that text.
         /// </summary>
-        public CodePart Header => Spans?.Header(FilePath) ?? new CodePart { SourceCode = SourceCode, FilePath = FilePath, Location = Location };
+        public CodePart Header => Spans?.Header(FilePath) ?? new CodePart
+        {
+            SourceCode = SourceCode,
+            FilePath = FilePath,
+            Location = Location
+        };
 
         public ImmutableList<Attribute> Attributes { get; init; } = ImmutableList<Attribute>.Empty;
 

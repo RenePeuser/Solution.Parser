@@ -5,7 +5,11 @@ namespace Solution.Parser.Project
     [DebuggerDisplay("Reference = {HintPath}")]
     public class AssemblyReference : ReferenceBase
     {
-        internal AssemblyReference(string include, bool copyLocal, string hintPath, bool specificVersion, string name)
+        internal AssemblyReference(string include,
+                                   bool copyLocal,
+                                   string hintPath,
+                                   bool specificVersion,
+                                   string name)
             : base(include, copyLocal, name)
         {
             HintPath = hintPath;

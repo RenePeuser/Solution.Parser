@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 
 namespace Solution.Parser.CSharp
@@ -54,7 +54,8 @@ namespace Solution.Parser.CSharp
             /// False when the call is not resolved, the method has no such parameter or the value is not a
             /// constant the compiler knows.
             /// </summary>
-            public bool Passes(string parameterName, object? value)
+            public bool Passes(string parameterName,
+                               object? value)
             {
                 return call.ArgumentFor(parameterName)?.Is(value) == true;
             }

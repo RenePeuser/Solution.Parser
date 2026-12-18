@@ -10,7 +10,8 @@ namespace Solution.Parser.CSharp
         /// <summary>
         /// One <see cref="Field"/> per declared variable, so <c>private int _a, _b;</c> reports both.
         /// </summary>
-        internal static ImmutableList<Field> ToFields(this FieldDeclarationSyntax fieldDeclarationSyntax, string filePath)
+        internal static ImmutableList<Field> ToFields(this FieldDeclarationSyntax fieldDeclarationSyntax,
+                                                      string filePath)
         {
             Throw.IfNull(fieldDeclarationSyntax);
 
@@ -27,28 +28,29 @@ namespace Solution.Parser.CSharp
             var location = fieldDeclarationSyntax.ToCodeLocation(filePath);
 
             return declaration.Variables.Select(variable => new Field
-                              {
-                                  Name = variable.Identifier.Text,
-                                  FullyQualifiedName = fieldDeclarationSyntax.BuildFullyQualifiedName(variable.Identifier.Text),
-                                  Type = type,
-                                  TypeReference = typeReference,
-                                  Modifiers = modifiers,
-                                  Accessibility = accessibility,
-                                  Attributes = attributes,
-                                  Documentation = documentation,
-                                  Initializer = variable.Initializer?.ToInitializer(),
-                                  InitializerExpression = variable.Initializer?.Value.ToExpression(filePath),
-                                  IsNullable = declaration.Type is NullableTypeSyntax,
-                                  IsPartOfMultiVariableDeclaration = isMultiVariable,
-                                  SourceCode = fieldDeclarationSyntax.ToSourceCode(),
-                                  FilePath = filePath,
-                                  DeclarationNode = variable,
-                                  Location = location
-                              })
+            {
+                Name = variable.Identifier.Text,
+                FullyQualifiedName = fieldDeclarationSyntax.BuildFullyQualifiedName(variable.Identifier.Text),
+                Type = type,
+                TypeReference = typeReference,
+                Modifiers = modifiers,
+                Accessibility = accessibility,
+                Attributes = attributes,
+                Documentation = documentation,
+                Initializer = variable.Initializer?.ToInitializer(),
+                InitializerExpression = variable.Initializer?.Value.ToExpression(filePath),
+                IsNullable = declaration.Type is NullableTypeSyntax,
+                IsPartOfMultiVariableDeclaration = isMultiVariable,
+                SourceCode = fieldDeclarationSyntax.ToSourceCode(),
+                FilePath = filePath,
+                DeclarationNode = variable,
+                Location = location
+            })
                               .ToImmutableList();
         }
 
-        internal static ImmutableList<Field> ToFields(this ImmutableList<FieldDeclarationSyntax> fieldDeclarationSyntaxes, string filePath)
+        internal static ImmutableList<Field> ToFields(this ImmutableList<FieldDeclarationSyntax> fieldDeclarationSyntaxes,
+                                                      string filePath)
         {
             return fieldDeclarationSyntaxes.SelectMany(f => f.ToFields(filePath)).ToImmutableList();
         }

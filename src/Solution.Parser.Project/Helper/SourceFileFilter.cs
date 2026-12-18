@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Immutable;
 using System.IO;
 using System.IO.Enumeration;
@@ -10,11 +10,11 @@ namespace Solution.Parser.Project
     {
         // What EnumerateFiles("*.*", AllDirectories) used, so the files come in the same order as before.
         private static readonly EnumerationOptions Options = new()
-                                                             {
-                                                                 RecurseSubdirectories = true,
-                                                                 AttributesToSkip = 0,
-                                                                 IgnoreInaccessible = false
-                                                             };
+        {
+            RecurseSubdirectories = true,
+            AttributesToSkip = 0,
+            IgnoreInaccessible = false
+        };
 
         /// <summary>
         /// Everything under the project directory except build output. A bin or obj folder is not even
@@ -29,10 +29,10 @@ namespace Solution.Parser.Project
             var files = new FileSystemEnumerable<FileInfo>(projectDirectory.FullName,
                                                            (ref entry) => (FileInfo)entry.ToFileSystemInfo(),
                                                            Options)
-                        {
-                            ShouldIncludePredicate = (ref entry) => !entry.IsDirectory,
-                            ShouldRecursePredicate = (ref entry) => !IsBuildOutput(entry.FileName)
-                        };
+            {
+                ShouldIncludePredicate = (ref entry) => !entry.IsDirectory,
+                ShouldRecursePredicate = (ref entry) => !IsBuildOutput(entry.FileName)
+            };
 
             return files.ToImmutableList();
         }

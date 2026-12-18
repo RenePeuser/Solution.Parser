@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 
@@ -11,7 +11,10 @@ namespace Solution.Parser.CSharp
     internal static class SpanSearch
     {
         /// <summary>The items starting in [<paramref name="start"/>, <paramref name="end"/>), found by binary search.</summary>
-        internal static ImmutableList<T> InSpan<T>(IReadOnlyList<T> sorted, Func<T, int> startOf, int start, int end)
+        internal static ImmutableList<T> InSpan<T>(IReadOnlyList<T> sorted,
+                                                   Func<T, int> startOf,
+                                                   int start,
+                                                   int end)
         {
             int low = 0, high = sorted.Count;
 

@@ -93,64 +93,77 @@ namespace Solution.Parser.CSharp
             return scan;
         }
 
-        private void Add(SyntaxNode node, SyntaxNode? root)
+        private void Add(SyntaxNode node,
+                         SyntaxNode? root)
         {
             switch (node)
             {
                 case InvocationExpressionSyntax invocation:
                     Invocations.Add(invocation);
+
                     break;
 
                 case VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax }:
                 case CatchDeclarationSyntax:
                 case SingleVariableDesignationSyntax:
                     Variables.Add(node);
+
                     break;
 
                 case ForEachStatementSyntax forEach:
                     Variables.Add(forEach);
                     Statements.Add(forEach);
+
                     break;
 
                 case LocalFunctionStatementSyntax localFunction:
                     LocalFunctions.Add(localFunction);
                     LocalFunctions.AddRange(localFunction.DescendantNodes().OfType<LocalFunctionStatementSyntax>());
                     Statements.Add(localFunction);
+
                     break;
 
                 case YieldStatementSyntax yieldStatement:
                     HasYield |= !yieldStatement.Ancestors().TakeWhile(a => a != root).Any(a => a is AnonymousFunctionExpressionSyntax);
                     Statements.Add(yieldStatement);
+
                     break;
 
                 case StatementSyntax statement when statement != root:
                     Statements.Add(statement);
+
                     break;
 
                 case BaseObjectCreationExpressionSyntax creation:
                     ObjectCreations.Add(creation);
+
                     break;
 
                 case LiteralExpressionSyntax literal when literal.IsKind(SyntaxKind.StringLiteralExpression) || literal.IsKind(SyntaxKind.Utf8StringLiteralExpression):
                 case InterpolatedStringExpressionSyntax:
                     Strings.Add((ExpressionSyntax)node);
+
                     break;
 
                 case MemberAccessExpressionSyntax access when access.IsKind(SyntaxKind.SimpleMemberAccessExpression):
                 case MemberBindingExpressionSyntax:
                     MemberAccesses.Add((ExpressionSyntax)node);
+
                     break;
 
                 case SwitchExpressionSyntax switchExpression:
                     SwitchExpressions.Add(switchExpression);
+
                     break;
 
                 case AnonymousFunctionExpressionSyntax lambda:
                     Lambdas.Add(lambda);
+
                     break;
 
                 case AwaitExpressionSyntax await:
                     Awaits.Add(await);
+
                     break;
             }
         }

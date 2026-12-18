@@ -30,7 +30,8 @@ namespace Solution.Parser.AspNet
     {
         private readonly Regex _parameterRegEx = ParamaterRegEx();
 
-        internal ImmutableList<string> BuildFrom(ImmutableList<string> baseUrls, Method method)
+        internal ImmutableList<string> BuildFrom(ImmutableList<string> baseUrls,
+                                                 Method method)
         {
             var immutableListBuilder = ImmutableList.CreateBuilder<string>();
 
@@ -39,6 +40,7 @@ namespace Solution.Parser.AspNet
             {
                 // 2. Iterate over all http methods
                 var httpMethods = method.Attributes.Where(a => a.Name.StartWith("Http")).ToImmutableList();
+
                 foreach (var httpMethod in httpMethods)
                 {
                     var httpMethodRoute = httpMethod.Arguments.FirstOrDefault()?.Trim('"') ?? string.Empty;
@@ -48,7 +50,9 @@ namespace Solution.Parser.AspNet
 
                     if (routes.IsEmpty())
                     {
-                        var urlWithParams = BuildUrlInternal(method, baseUrl, string.Empty, httpMethodRoute);
+                        var urlWithParams = BuildUrlInternal(method, baseUrl, string.Empty,
+                                                             httpMethodRoute);
+
                         immutableListBuilder.Add(urlWithParams);
 
                         continue;
@@ -56,28 +60,31 @@ namespace Solution.Parser.AspNet
 
                     foreach (var route in routes)
                     {
-                        var urlWithParams = BuildUrlInternal(method, baseUrl, route, httpMethodRoute);
+                        var urlWithParams = BuildUrlInternal(method, baseUrl, route,
+                                                             httpMethodRoute);
+
                         immutableListBuilder.Add(urlWithParams);
                     }
                 }
-
             }
 
             return immutableListBuilder.ToImmutable();
         }
 
-        private string BuildUrlInternal(Method method, string baseUrl, string route, string httpMethodTemplate)
+        private string BuildUrlInternal(Method method,
+                                        string baseUrl,
+                                        string route,
+                                        string httpMethodTemplate)
         {
-            var relativeUrl = route.IsNullOrWhiteSpace() ?
-                                    $"{baseUrl.TrimEnd('/')}/{httpMethodTemplate.TrimStart('/')}" :
-                                    $"{baseUrl.TrimEnd('/')}/{route}/{httpMethodTemplate.TrimStart('/')}";
+            var relativeUrl = route.IsNullOrWhiteSpace() ? $"{baseUrl.TrimEnd('/')}/{httpMethodTemplate.TrimStart('/')}" : $"{baseUrl.TrimEnd('/')}/{route}/{httpMethodTemplate.TrimStart('/')}";
 
             var urlParameters = _parameterRegEx.Matches(relativeUrl).Select(m => m.Value);
+
             urlParameters.ForEach(param =>
-            {
-                var normalizedParameter = param.FirstCharToLower();
-                relativeUrl = relativeUrl.Replace(param, normalizedParameter);
-            });
+                                  {
+                                      var normalizedParameter = param.FirstCharToLower();
+                                      relativeUrl = relativeUrl.Replace(param, normalizedParameter);
+                                  });
 
             // Specific file parameter notation have to be replaced too.
             relativeUrl = relativeUrl.Replace("**", string.Empty);

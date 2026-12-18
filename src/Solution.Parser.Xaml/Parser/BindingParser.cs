@@ -14,7 +14,9 @@ namespace Solution.Parser.Xaml
             return token.Name.EqualsTo("Binding");
         }
 
-        public PropertyValue Parse(MarkupToken token, XamlLocation location, XamlParseContext context)
+        public PropertyValue Parse(MarkupToken token,
+                                   XamlLocation location,
+                                   XamlParseContext context)
         {
             var relativeSource = ParseOrNull(token["RelativeSource"], location, context);
 
@@ -49,7 +51,9 @@ namespace Solution.Parser.Xaml
             return path.IsNullOrWhiteSpace() ? "." : path;
         }
 
-        private static PropertyValue? ParseOrNull(string? value, XamlLocation location, XamlParseContext context)
+        private static PropertyValue? ParseOrNull(string? value,
+                                                  XamlLocation location,
+                                                  XamlParseContext context)
         {
             return value is null ? null : context.ParseValue(value, location);
         }

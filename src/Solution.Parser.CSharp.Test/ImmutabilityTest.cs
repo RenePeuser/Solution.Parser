@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using AspNetCore.Simple.MsTest.Sdk;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static Solution.Parser.CSharp.Test.ParseHelper;
@@ -33,15 +33,16 @@ namespace Solution.Parser.CSharp.Test
         [DataRow("HashSet<int>", "mutable")]
         [DataRow("ConcurrentDictionary<string, int>", "mutable")]
         [DataRow("ObservableCollection<int>", "mutable")]
-        public void A_Collection_Is_Exactly_One_Of_Immutable_Read_Only_And_Mutable(string type, string expected)
+        public void A_Collection_Is_Exactly_One_Of_Immutable_Read_Only_And_Mutable(string type,
+                                                                                   string expected)
         {
             var reference = TypeOf(type);
 
             string[] actual =
             [
-                ..reference.IsImmutableCollection ? new[] { "immutable" } : [],
-                ..reference.IsReadOnlyCollection ? new[] { "read only" } : [],
-                ..reference.IsMutableCollection ? new[] { "mutable" } : []
+                .. reference.IsImmutableCollection ? new[] { "immutable" } : [],
+                .. reference.IsReadOnlyCollection ? new[] { "read only" } : [],
+                .. reference.IsMutableCollection ? new[] { "mutable" } : []
             ];
 
             Assert.That.AreEqual<string>([expected],
@@ -70,7 +71,8 @@ namespace Solution.Parser.CSharp.Test
         [DataRow("(int Id, List<int> Lines)", false)]
         [DataRow("Order", false)]
         [DataRow("ImmutableList<Order>", false)]
-        public void Immutable_Means_All_The_Way_Down(string type, bool expected)
+        public void Immutable_Means_All_The_Way_Down(string type,
+                                                     bool expected)
         {
             Assert.That.AreEqual(expected,
                                  TypeOf(type).IsImmutable,
@@ -82,11 +84,11 @@ namespace Solution.Parser.CSharp.Test
         public void Own_Types_Count_When_The_Rule_Says_So()
         {
             var tree = ParseCode("""
-                public record Order(string Id, ImmutableList<Line> Lines);
-                public record Line(string Sku, int Count);
-                public class Cart { public List<Line> Lines { get; } = []; }
-                public record Invoice(ImmutableList<Order> Orders, Cart Cart);
-                """);
+                                 public record Order(string Id, ImmutableList<Line> Lines);
+                                 public record Line(string Sku, int Count);
+                                 public class Cart { public List<Line> Lines { get; } = []; }
+                                 public record Invoice(ImmutableList<Order> Orders, Cart Cart);
+                                 """);
 
             // A rule's own notion: a record whose properties are all init only.
             var immutable = tree.Records.Where(r => r.Properties.All(p => !p.HasSetter)).Select(r => r.Name).ToHashSet();
@@ -107,22 +109,22 @@ namespace Solution.Parser.CSharp.Test
         public void A_Positional_Record_Reports_Its_Properties()
         {
             var tree = ParseCode("""
-                namespace Shop;
+                                 namespace Shop;
 
-                public record Order([property: JsonPropertyName("id")] string Id, List<Line> Lines, [Required] string Note)
-                {
-                    public string Note { get; set; } = Note;
-                    public int Count => Lines.Count;
-                }
+                                 public record Order([property: JsonPropertyName("id")] string Id, List<Line> Lines, [Required] string Note)
+                                 {
+                                     public string Note { get; set; } = Note;
+                                     public int Count => Lines.Count;
+                                 }
 
-                public record struct Point(int X, int Y);
-                public readonly record struct Size(int Width, int Height);
-                public class Service(ILogger logger);
-                """);
+                                 public record struct Point(int X, int Y);
+                                 public readonly record struct Size(int Width, int Height);
+                                 public class Service(ILogger logger);
+                                 """);
 
             var order = tree.Records.Single(r => r.Name == "Order");
 
-            Assert.That.AreEqual<string>(["Id", "Lines", "Note", "Count"],
+            Assert.That.AreEqual(["Id", "Lines", "Note", "Count"],
                                          order.Properties.Select(p => p.Name),
                                          because: "the compiler writes a property for every parameter the record does not declare itself",
                                          fix: "Synthesize the positional properties in TypeDeclarationSyntaxExtensions.ToProperties");

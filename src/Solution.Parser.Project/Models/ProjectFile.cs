@@ -65,9 +65,13 @@ namespace Solution.Parser.Project
         }
 
         private readonly Lazy<MsBuildFile> _msBuildFile;
+
         private readonly Lazy<ImmutableList<MsBuildFile>> _directoryBuildProps;
+
         private readonly Lazy<ImmutableList<MsBuildFile>> _directoryBuildTargets;
+
         private readonly Lazy<MsBuildFile?> _directoryPackagesProps;
+
         private readonly Lazy<ImmutableList<MsBuildFile>> _msBuildFiles;
 
         /// <summary>Parses the csproj at <paramref name="path"/>, on its own, without its solution.</summary>

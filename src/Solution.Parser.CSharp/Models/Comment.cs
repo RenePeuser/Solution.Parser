@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -33,7 +33,8 @@ namespace Solution.Parser.CSharp
                               || Text.StartsWith("HACK", System.StringComparison.OrdinalIgnoreCase);
 
         /// <summary>The comments of a file, read from its text on first use; tokenizing is far cheaper than parsing.</summary>
-        internal static ImmutableList<Comment> Of(string sourceCode, string filePath)
+        internal static ImmutableList<Comment> Of(string sourceCode,
+                                                  string filePath)
         {
             var text = SourceText.From(sourceCode);
 
@@ -44,7 +45,9 @@ namespace Solution.Parser.CSharp
                                 .ToImmutableList();
         }
 
-        private static Comment? ToComment(SyntaxTrivia trivia, SourceText text, string filePath)
+        private static Comment? ToComment(SyntaxTrivia trivia,
+                                          SourceText text,
+                                          string filePath)
         {
             var kind = trivia.Kind() switch
             {
@@ -64,16 +67,17 @@ namespace Solution.Parser.CSharp
             var part = CodePart.Of(text, span, filePath);
 
             return new Comment
-                   {
-                       Kind = kind.Value,
-                       Text = TextOf(written, kind.Value),
-                       Slice = new SourceSlice(text, span),
-                       FilePath = filePath,
-                       Location = part.Location
-                   };
+            {
+                Kind = kind.Value,
+                Text = TextOf(written, kind.Value),
+                Slice = new SourceSlice(text, span),
+                FilePath = filePath,
+                Location = part.Location
+            };
         }
 
-        private static string TextOf(string written, CommentKind kind)
+        private static string TextOf(string written,
+                                     CommentKind kind)
         {
             var lines = written.ReplaceLineEndings("\n").Split('\n').Select(line => line.Trim());
 

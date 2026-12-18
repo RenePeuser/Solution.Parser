@@ -9,7 +9,9 @@ namespace Solution.Parser.Xaml
             return token.Name.EqualsTo("DynamicResource");
         }
 
-        public PropertyValue Parse(MarkupToken token, XamlLocation location, XamlParseContext context)
+        public PropertyValue Parse(MarkupToken token,
+                                   XamlLocation location,
+                                   XamlParseContext context)
         {
             return new DynamicResource(token.RawValue)
             {

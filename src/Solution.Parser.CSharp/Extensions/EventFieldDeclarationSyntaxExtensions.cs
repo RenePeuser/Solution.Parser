@@ -10,7 +10,8 @@ namespace Solution.Parser.CSharp
         /// <summary>
         /// One <see cref="EventField"/> per declared variable, mirroring how fields are reported.
         /// </summary>
-        internal static ImmutableList<EventField> ToEventFields(this EventFieldDeclarationSyntax eventFieldSyntax, string filePath)
+        internal static ImmutableList<EventField> ToEventFields(this EventFieldDeclarationSyntax eventFieldSyntax,
+                                                                string filePath)
         {
             Throw.IfNull(eventFieldSyntax);
 
@@ -24,22 +25,22 @@ namespace Solution.Parser.CSharp
             var isMultiVariable = declaration.Variables.Count > 1;
 
             return declaration.Variables.Select(variable => new EventField
-                              {
-                                  Name = variable.Identifier.ValueText,
-                                  FullyQualifiedName = eventFieldSyntax.BuildFullyQualifiedName(variable.Identifier.ValueText),
-                                  Type = type,
-                                  TypeReference = typeReference,
-                                  Modifiers = modifiers,
-                                  Accessibility = accessibility,
-                                  Attributes = attributes,
-                                  Documentation = documentation,
-                                  Initializer = variable.Initializer?.ToInitializer(),
-                                  IsPartOfMultiVariableDeclaration = isMultiVariable,
-                                  SourceCode = eventFieldSyntax.ToSourceCode(),
-                                  FilePath = filePath,
-                                  DeclarationNode = variable,
-                                  Location = variable.ToCodeLocation(filePath)
-                              })
+            {
+                Name = variable.Identifier.ValueText,
+                FullyQualifiedName = eventFieldSyntax.BuildFullyQualifiedName(variable.Identifier.ValueText),
+                Type = type,
+                TypeReference = typeReference,
+                Modifiers = modifiers,
+                Accessibility = accessibility,
+                Attributes = attributes,
+                Documentation = documentation,
+                Initializer = variable.Initializer?.ToInitializer(),
+                IsPartOfMultiVariableDeclaration = isMultiVariable,
+                SourceCode = eventFieldSyntax.ToSourceCode(),
+                FilePath = filePath,
+                DeclarationNode = variable,
+                Location = variable.ToCodeLocation(filePath)
+            })
                               .ToImmutableList();
         }
 

@@ -1,11 +1,12 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 
 namespace Solution.Parser.Project
 {
     [DebuggerDisplay("{Include} : {Version}")]
     public class PackageReference
     {
-        internal PackageReference(string include, string version)
+        internal PackageReference(string include,
+                                  string version)
         {
             Include = include;
             Version = version;

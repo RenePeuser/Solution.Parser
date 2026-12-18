@@ -16,7 +16,7 @@ namespace SampleApp.Wpf.Test
         [TestMethod]
         public void Every_View_Of_The_Application_Is_Found_Through_The_Solution()
         {
-            Assert.That.AreEqual<string>(["App.xaml", "Controls.xaml", "MainWindow.xaml", "PersonView.xaml"],
+            Assert.That.AreEqual(["App.xaml", "Controls.xaml", "MainWindow.xaml", "PersonView.xaml"],
                                          SampleApp.Views.Select(v => Path.GetFileName(v.FilePath)).Order(),
                                          because: "walking solution to project to files is the entry point a consumer uses",
                                          fix: "Check ProjectFile.SourceFiles and the GetXamlFiles() view");
@@ -79,7 +79,7 @@ namespace SampleApp.Wpf.Test
         [TestMethod]
         public void The_Themes_File_Declares_The_Styles_The_Application_Uses()
         {
-            Assert.That.AreEqual<string>(["CaptionText", "PrimaryButton"],
+            Assert.That.AreEqual(["CaptionText", "PrimaryButton"],
                                          SampleApp.View("Controls.xaml").AllStyles().Select(s => s.XKey).Order(),
                                          because: "styles live in the theme file and a rule has to find them there",
                                          fix: "Check QueryExtensions.AllStyles");

@@ -40,13 +40,13 @@ namespace Solution.Parser.AspNet
             var allTypes = types.Concat(additionalTypes).ToImmutableList();
 
             var allDeclaredTypes = allTypes.DistinctBy(type => type.FullName).ToImmutableList();
+
             // now we have to split of all generic types as well
             // var allTypes = allDeclaredTypes.SelectMany(type => type.GetAllTypesFromGenericType()).DistinctBy(t => t.FullName).ToImmutableList();
 
             return allDeclaredTypes;
-
-
         }
+
         private ImmutableList<Type> GetAllTypes(FileInfo assemblyFile)
         {
             Directory.SetCurrentDirectory(assemblyFile.Directory!.FullName);
@@ -59,9 +59,9 @@ namespace Solution.Parser.AspNet
 
             var assembly = Assembly.LoadFrom(assemblyFile.FullName);
             var types = assembly.GetTypes().ToImmutableList();
+
             return types;
         }
-
 
         private IEnumerable<Type> GetDeepTypeInfos(ImmutableList<Type> types)
         {
@@ -80,15 +80,18 @@ namespace Solution.Parser.AspNet
                 yield return type;
 
                 var genericTypes = type.GetAllTypesFromGenericType().DistinctBy(t => t.FullName);
+
                 foreach (var genericType in genericTypes)
                 {
                     yield return genericType;
                 }
 
                 var methods = type.GetMethods();
+
                 foreach (var method in methods)
                 {
                     var parameters = method.GetParameters();
+
                     foreach (var parameter in parameters)
                     {
                         yield return parameter.ParameterType;
@@ -99,14 +102,16 @@ namespace Solution.Parser.AspNet
             }
         }
 
-        private static Assembly? CurrentDomain_AssemblyResolve(object? sender, ResolveEventArgs args)
+        private static Assembly? CurrentDomain_AssemblyResolve(object? sender,
+                                                               ResolveEventArgs args)
         {
             var strings = args.Name.Split(',');
             var assemblyName = strings.First();
             var searchPattern = $"{assemblyName}.dll";
 
             // 1. Check first if it is already loaded in current app domain
-            var alreadyLoaded = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName()!.Name.EqualsTo(assemblyName));
+            var alreadyLoaded = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name.EqualsTo(assemblyName));
+
             if (alreadyLoaded.IsNotNull())
             {
                 return alreadyLoaded;
@@ -115,6 +120,7 @@ namespace Solution.Parser.AspNet
             // 2. Check current directory
             var currentDirectory = new DirectoryInfo(Directory.GetCurrentDirectory());
             var dll = currentDirectory.EnumerateFiles(searchPattern).FirstOrDefault();
+
             if (dll.IsNotNull())
             {
                 return Assembly.LoadFrom(dll.FullName);
@@ -127,6 +133,7 @@ namespace Solution.Parser.AspNet
 
             // 3. Search in the runtime folder
             var foundInRuntimeFolder = RuntimeAssemblies.Value.FirstOrDefault(file => file.Contains(searchPattern));
+
             if (foundInRuntimeFolder.IsNotNullOrWhiteSpace())
             {
                 return Assembly.LoadFrom(foundInRuntimeFolder);
@@ -135,6 +142,7 @@ namespace Solution.Parser.AspNet
             // 4. If not found search in nuget packages
             //    Very tricky here
             var missingPackage = FindInPackages(assemblyName, searchPattern);
+
             if (missingPackage.IsEmpty())
             {
                 NotFound.TryAdd(assemblyName, true);
@@ -161,7 +169,8 @@ namespace Solution.Parser.AspNet
         /// The package of the same name first, which is where an assembly almost always lives; the whole
         /// package folder, often a hundred thousand files, only when that has nothing.
         /// </summary>
-        private static List<FileInfo> FindInPackages(string assemblyName, string searchPattern)
+        private static List<FileInfo> FindInPackages(string assemblyName,
+                                                     string searchPattern)
         {
             var nugetDirectory = new DirectoryInfo(GlobalPackagesFolder.Value);
 
@@ -193,9 +202,11 @@ namespace Solution.Parser.AspNet
         internal static IEnumerable<Type> GetAllGenericArguments(this Type type)
         {
             var genericArguments = type.GetGenericArguments();
+
             foreach (var genericArgument in genericArguments)
             {
                 var subTypes = GetAllGenericArguments(genericArgument);
+
                 foreach (var subType in subTypes)
                 {
                     yield return subType;
@@ -213,6 +224,7 @@ namespace Solution.Parser.AspNet
             }
 
             var genericArguments = type.GetGenericArguments();
+
             foreach (var genericArgument in genericArguments)
             {
                 yield return genericArgument;

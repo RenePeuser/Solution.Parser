@@ -21,7 +21,6 @@ namespace Solution.Parser.AspNet
                                               Method method,
                                               ImmutableList<DeclarationBase> declarationBases)
         {
-
             // 0. Get correct types
             var returnType = methodInfo.ReturnType.IsGenericType ? methodInfo.ReturnType.GetGenericArguments().First() : methodInfo.ReturnType;
 
@@ -41,6 +40,7 @@ namespace Solution.Parser.AspNet
             // 3. External type we need full qualified name
             // Sample: Pulse.Common.Data.V1.User then we need full qualified names !
             var returnTypeWithTask = method.ReturnParameter.Contains(returnType.FullName!) ? method.ReturnParameter : method.ReturnParameter.Replace(returnType.Name, returnType.FullName);
+
             return new ResponseType(returnTypeWithTask, returnType.FullName!);
         }
     }

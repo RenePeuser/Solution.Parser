@@ -18,7 +18,9 @@ namespace Solution.Parser.Sln.Test
             var slnFileInfo = new SolutionFileName("Solution.Parser.sln").FindSolutionFileReverseFrom(new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory));
 
             _repositoryRoot = slnFileInfo.Directory!;
-            _slnxFileInfo = new FileInfo(Path.Combine(_repositoryRoot.FullName, "src", "Solution.Parser.Sln.Test", "TestData", "Solution.Parser.slnx"));
+
+            _slnxFileInfo = new FileInfo(Path.Combine(_repositoryRoot.FullName, "src", "Solution.Parser.Sln.Test",
+                                                      "TestData", "Solution.Parser.slnx"));
         }
 
         [TestMethod]

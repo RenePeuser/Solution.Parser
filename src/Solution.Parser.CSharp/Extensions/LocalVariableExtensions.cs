@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -14,7 +14,8 @@ namespace Solution.Parser.CSharp
         /// The variables declared inside the node, in source order. Like the calls, those of a lambda
         /// belong to the member, while a local function reports its own, so the search stops there.
         /// </summary>
-        internal static ImmutableList<LocalVariable> ToLocalVariables(this SyntaxNode? node, string filePath)
+        internal static ImmutableList<LocalVariable> ToLocalVariables(this SyntaxNode? node,
+                                                                      string filePath)
         {
             if (node is null)
             {
@@ -29,7 +30,9 @@ namespace Solution.Parser.CSharp
         /// <paramref name="memberInvocations"/>, the calls of an initializer are taken from those
         /// rather than collected again.
         /// </summary>
-        internal static LocalVariable? ToLocalVariableOrNull(this SyntaxNode node, string filePath, IReadOnlyList<Invocation>? memberInvocations = null)
+        internal static LocalVariable? ToLocalVariableOrNull(this SyntaxNode node,
+                                                             string filePath,
+                                                             IReadOnlyList<Invocation>? memberInvocations = null)
         {
             return node switch
             {
@@ -41,7 +44,10 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private static LocalVariable ToLocalVariable(this VariableDeclaratorSyntax declarator, VariableDeclarationSyntax declaration, string filePath, IReadOnlyList<Invocation>? memberInvocations)
+        private static LocalVariable ToLocalVariable(this VariableDeclaratorSyntax declarator,
+                                                     VariableDeclarationSyntax declaration,
+                                                     string filePath,
+                                                     IReadOnlyList<Invocation>? memberInvocations)
         {
             var (kind, isUsing, isAwaitUsing, isConst, source) = declaration.Parent switch
             {
@@ -73,10 +79,11 @@ namespace Solution.Parser.CSharp
                 Initializer = initializer?.ToSourceCode(),
                 InitializerExpression = initializer.ToExpressionOrNull(filePath),
                 Invocations = initializer is null
-                                  ? ImmutableList<Invocation>.Empty
-                                  : memberInvocations is null
-                                      ? initializer.ToInvocations(filePath)
-                                      : SpanSearch.InSpan(memberInvocations, i => i.Location.SpanStart, initializer.SpanStart, initializer.Span.End),
+                                         ? ImmutableList<Invocation>.Empty
+                                         : memberInvocations is null
+                                             ? initializer.ToInvocations(filePath)
+                                             : SpanSearch.InSpan(memberInvocations, i => i.Location.SpanStart, initializer.SpanStart,
+                                                                 initializer.Span.End),
                 IsUsing = isUsing,
                 IsAwaitUsing = isAwaitUsing,
                 IsConst = isConst,
@@ -84,7 +91,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private static LocalVariable ToLocalVariable(this ForEachStatementSyntax forEach, string filePath)
+        private static LocalVariable ToLocalVariable(this ForEachStatementSyntax forEach,
+                                                     string filePath)
         {
             var span = TextSpan.FromBounds(forEach.Type.Span.Start, forEach.Identifier.Span.End);
 
@@ -97,7 +105,8 @@ namespace Solution.Parser.CSharp
                           filePath);
         }
 
-        private static LocalVariable ToLocalVariable(this CatchDeclarationSyntax catchDeclaration, string filePath)
+        private static LocalVariable ToLocalVariable(this CatchDeclarationSyntax catchDeclaration,
+                                                     string filePath)
         {
             var span = TextSpan.FromBounds(catchDeclaration.Type.Span.Start, catchDeclaration.Identifier.Span.End);
 
@@ -114,7 +123,8 @@ namespace Solution.Parser.CSharp
         /// A designation is the name part of <c>out var x</c>, <c>is Foo x</c> and <c>var (a, b)</c>. The
         /// type sits on the node that holds it, for <c>var (a, b)</c> one or more levels up.
         /// </summary>
-        private static LocalVariable? ToLocalVariable(this SingleVariableDesignationSyntax designation, string filePath)
+        private static LocalVariable? ToLocalVariable(this SingleVariableDesignationSyntax designation,
+                                                      string filePath)
         {
             var holder = designation.Ancestors().FirstOrDefault(a => a is not ParenthesizedVariableDesignationSyntax);
 
@@ -128,7 +138,7 @@ namespace Solution.Parser.CSharp
                 DeclarationPatternSyntax pattern => (pattern.Type.ToTypeReference(filePath), LocalVariableKind.Pattern),
                 RecursivePatternSyntax pattern => (pattern.Type.ToTypeReference(filePath), LocalVariableKind.Pattern),
                 VarPatternSyntax pattern => (Var(pattern.VarKeyword, filePath), LocalVariableKind.Pattern),
-                _ => ((TypeReference?)null, LocalVariableKind.Pattern)
+                _ => (null, LocalVariableKind.Pattern)
             };
 
             if (type is null || holder is null)
@@ -136,10 +146,18 @@ namespace Solution.Parser.CSharp
                 return null;
             }
 
-            return Create(designation.Identifier.ValueText, type, kind, holder.ToSourceCode(), holder.ToCodeLocation(filePath), designation.SpanStart, filePath);
+            return Create(designation.Identifier.ValueText, type, kind,
+                          holder.ToSourceCode(), holder.ToCodeLocation(filePath), designation.SpanStart,
+                          filePath);
         }
 
-        private static LocalVariable Create(string name, TypeReference type, LocalVariableKind kind, string source, CodeLocation location, int nameStart, string filePath)
+        private static LocalVariable Create(string name,
+                                            TypeReference type,
+                                            LocalVariableKind kind,
+                                            string source,
+                                            CodeLocation location,
+                                            int nameStart,
+                                            string filePath)
         {
             return new LocalVariable
             {
@@ -155,13 +173,21 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private static TypeReference Var(SyntaxToken varKeyword, string filePath)
+        private static TypeReference Var(SyntaxToken varKeyword,
+                                         string filePath)
         {
-            return new TypeReference { Name = "var", SourceCode = "var", Location = varKeyword.ToCodeLocation(filePath) };
+            return new TypeReference
+            {
+                Name = "var",
+                SourceCode = "var",
+                Location = varKeyword.ToCodeLocation(filePath)
+            };
         }
 
         /// <summary>The source from <paramref name="start"/> to <paramref name="end"/>, for a declaration that is only a part of its node, like <c>var x</c> in a foreach.</summary>
-        private static string SourceBetween(this SyntaxNode node, int start, int end)
+        private static string SourceBetween(this SyntaxNode node,
+                                            int start,
+                                            int end)
         {
             return node.SyntaxTree.GetText().ToString(TextSpan.FromBounds(start, end));
         }

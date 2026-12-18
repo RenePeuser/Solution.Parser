@@ -13,7 +13,8 @@ namespace Solution.Parser.CSharp
         /// The calls inside the node, in source order. A local function reports its own calls, so the
         /// search stops there; a lambda has no model of its own, so its calls belong to the member.
         /// </summary>
-        internal static ImmutableList<Invocation> ToInvocations(this SyntaxNode? node, string filePath)
+        internal static ImmutableList<Invocation> ToInvocations(this SyntaxNode? node,
+                                                                string filePath)
         {
             if (node is null)
             {
@@ -26,7 +27,8 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary>The given calls, in the given order, with their receivers linked.</summary>
-        internal static ImmutableList<Invocation> ToInvocations(this IEnumerable<InvocationExpressionSyntax> invocations, string filePath)
+        internal static ImmutableList<Invocation> ToInvocations(this IEnumerable<InvocationExpressionSyntax> invocations,
+                                                                string filePath)
         {
             // The receiver of a call is built before the call and then shared, so call.Receiver is the
             // very instance the list holds, and a chain can be followed by reference.
@@ -35,7 +37,9 @@ namespace Solution.Parser.CSharp
             return invocations.Select(i => i.ToInvocation(filePath, built)).ToImmutableList();
         }
 
-        private static Invocation ToInvocation(this InvocationExpressionSyntax invocation, string filePath, Dictionary<InvocationExpressionSyntax, Invocation> built)
+        private static Invocation ToInvocation(this InvocationExpressionSyntax invocation,
+                                               string filePath,
+                                               Dictionary<InvocationExpressionSyntax, Invocation> built)
         {
             if (built.TryGetValue(invocation, out var existing))
             {
@@ -54,7 +58,8 @@ namespace Solution.Parser.CSharp
                 TypeArguments = typeArguments,
                 TypeArgumentTypes = invocation.Expression.TypeArgumentSyntaxes().Select(t => t.ToTypeReference(filePath)).ToImmutableList(),
                 IsConditional = isConditional,
-                Arguments = invocation.ArgumentList.Arguments.Select((a, i) => a.ToInvocationArgument(i, filePath)).ToImmutableList(),
+                Arguments = invocation.ArgumentList.Arguments.Select((a,
+                                                                      i) => a.ToInvocationArgument(i, filePath)).ToImmutableList(),
                 SourceCode = invocation.ToSourceCode(),
                 FilePath = filePath,
                 DeclarationNode = invocation,
@@ -135,7 +140,9 @@ namespace Solution.Parser.CSharp
                        : ImmutableList<string>.Empty;
         }
 
-        internal static InvocationArgument ToInvocationArgument(this ArgumentSyntax argument, int ordinal, string filePath)
+        internal static InvocationArgument ToInvocationArgument(this ArgumentSyntax argument,
+                                                                int ordinal,
+                                                                string filePath)
         {
             // One string for both: the text of an argument, a lambda say, can be long.
             var value = argument.Expression.ToExpression(filePath);

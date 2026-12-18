@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Argument.Check;
@@ -50,7 +50,8 @@ namespace Solution.Parser.CSharp
         extension(SolutionFile solution)
         {
             /// <summary>Parses the sln or slnx at <paramref name="path"/> with its C# code in the given mode.</summary>
-            public static SolutionFile Parse(string path, ParseMode mode)
+            public static SolutionFile Parse(string path,
+                                             ParseMode mode)
             {
                 Throw.IfNullOrWhiteSpace(path);
 
@@ -58,7 +59,8 @@ namespace Solution.Parser.CSharp
             }
 
             /// <summary>Parses the given sln or slnx with its C# code in the given mode.</summary>
-            public static SolutionFile Parse(FileInfo fileInfo, ParseMode mode)
+            public static SolutionFile Parse(FileInfo fileInfo,
+                                             ParseMode mode)
             {
                 var parsed = SolutionFile.Parse(fileInfo);
                 var code = CodeBase.Open(parsed);
@@ -72,7 +74,9 @@ namespace Solution.Parser.CSharp
             /// Finds the solution from <paramref name="startDirectory"/> upwards and parses it with its C#
             /// code in the given mode, see <see cref="SolutionFile.Find(string, DirectoryInfo?)"/>.
             /// </summary>
-            public static SolutionFile Find(string solutionName, ParseMode mode, DirectoryInfo? startDirectory = null)
+            public static SolutionFile Find(string solutionName,
+                                            ParseMode mode,
+                                            DirectoryInfo? startDirectory = null)
             {
                 var found = SolutionFile.Find(solutionName, startDirectory);
 
@@ -123,7 +127,8 @@ namespace Solution.Parser.CSharp
                        : StandaloneProjects.GetValue(project, CodeBase.Open);
         }
 
-        private static void Attach(SolutionFile solution, CodeBase code)
+        private static void Attach(SolutionFile solution,
+                                   CodeBase code)
         {
             CodeBases.TryAdd(solution, code);
 

@@ -18,7 +18,7 @@ namespace Solution.Parser.Project
             Throw.IfNull(documentRoot);
 
             // new project format, temp check
-            if (documentRoot!.Attributes().Any(a => a.Name.LocalName.ToUpperInvariant().EqualsTo("SDK")))
+            if (documentRoot.Attributes().Any(a => a.Name.LocalName.ToUpperInvariant().EqualsTo("SDK")))
             {
                 return ProjectParserNewFormat.Parse(projectFileInfo, document);
             }

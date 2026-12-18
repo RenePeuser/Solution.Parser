@@ -7,7 +7,8 @@ namespace Solution.Parser.CSharp
 {
     internal static class LocalFunctionDeclarationSyntaxExtensions
     {
-        internal static LocalFunction ToLocalFunction(this LocalFunctionStatementSyntax localFunctionSyntax, string filePath)
+        internal static LocalFunction ToLocalFunction(this LocalFunctionStatementSyntax localFunctionSyntax,
+                                                      string filePath)
         {
             Throw.IfNull(localFunctionSyntax);
 
@@ -53,7 +54,7 @@ namespace Solution.Parser.CSharp
         }
 
         internal static ImmutableList<LocalFunction> ToLocalFunctions(this ImmutableList<LocalFunctionStatementSyntax> localFunctionSyntaxes,
-                                                                     string filePath)
+                                                                      string filePath)
         {
             Throw.IfNull(localFunctionSyntaxes);
 

@@ -9,7 +9,8 @@ namespace Solution.Parser.Sln
 {
     internal static class SolutionFileHelper
     {
-        internal static FileInfo FindSolutionFileReverseFrom(this SolutionFileName solutionFileName, DirectoryInfo startUpDirectory)
+        internal static FileInfo FindSolutionFileReverseFrom(this SolutionFileName solutionFileName,
+                                                             DirectoryInfo startUpDirectory)
         {
             Throw.IfNull(solutionFileName);
             Throw.IfNull(startUpDirectory);
@@ -22,6 +23,7 @@ namespace Solution.Parser.Sln
             var candidateFileNames = CandidateFileNames(solutionFileName);
 
             var result = FindSolutionFileFrom(candidateFileNames, startUpDirectory);
+
             if (result.IsNull())
             {
                 throw new FileNotFoundException($"The solution file: {string.Join(" or ", candidateFileNames)} could not be found from your given directory: {startUpDirectory.FullName} backwards until root. Please check your file location or solution name");
@@ -40,7 +42,8 @@ namespace Solution.Parser.Sln
             return SolutionFileFormat.All.Select(extension => $"{solutionFileName.Name}{extension}").ToImmutableList();
         }
 
-        private static FileInfo? FindSolutionFileFrom(ImmutableList<string> candidateFileNames, DirectoryInfo? startUpDirectory)
+        private static FileInfo? FindSolutionFileFrom(ImmutableList<string> candidateFileNames,
+                                                      DirectoryInfo? startUpDirectory)
         {
             while (startUpDirectory != null)
             {

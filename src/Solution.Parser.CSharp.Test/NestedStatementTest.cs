@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using AspNetCore.Simple.MsTest.Sdk;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -17,35 +17,35 @@ namespace Solution.Parser.CSharp.Test
         private static Method Method(string body)
         {
             return ParseCode($$"""
-                public class Holder
-                {
-                    public async Task Go(IEnumerable<Order> orders, int count)
-                    {
-                        {{body}}
-                    }
-                }
-                """).Classes.Single().Methods.Single();
+                               public class Holder
+                               {
+                                   public async Task Go(IEnumerable<Order> orders, int count)
+                                   {
+                                       {{body}}
+                                   }
+                               }
+                               """).Classes.Single().Methods.Single();
         }
 
         [TestMethod]
         public void A_Loop_Inside_A_Loop_Is_Found_From_The_Outer_One()
         {
             var method = Method("""
-                foreach (var order in orders)
-                {
-                    for (var i = 0; i < count; i++)
-                    {
-                        while (true) { break; }
-                    }
-                }
-                do { } while (false);
-                """);
+                                foreach (var order in orders)
+                                {
+                                    for (var i = 0; i < count; i++)
+                                    {
+                                        while (true) { break; }
+                                    }
+                                }
+                                do { } while (false);
+                                """);
 
             var findings = from loop in method.Loops
                            from inner in loop.Loops
                            select $"{inner.Kind} in {loop.Kind}";
 
-            Assert.That.AreEqual<string>(["For in ForEach", "While in ForEach", "While in For"],
+            Assert.That.AreEqual(["For in ForEach", "While in ForEach", "While in For"],
                                          findings,
                                          because: "a loop holds every loop inside it at any depth, and only those",
                                          fix: "Cut Statement.AllStatements out of the body by the span of the statement");
@@ -55,24 +55,24 @@ namespace Solution.Parser.CSharp.Test
         public void Every_Kind_Of_Loop_Has_A_Name_Of_Its_Own()
         {
             var method = Method("""
-                for (var i = 0; i < count; i++) { }
-                foreach (var order in orders) { }
-                await foreach (var order in Stream()) { }
-                while (count > 0) { count--; }
-                do { count++; } while (count < 3);
-                """);
+                                for (var i = 0; i < count; i++) { }
+                                foreach (var order in orders) { }
+                                await foreach (var order in Stream()) { }
+                                while (count > 0) { count--; }
+                                do { count++; } while (count < 3);
+                                """);
 
             Assert.That.IsTrue(method.ForLoops.Count == 1 && method.ForEachLoops.Count == 2 &&
                                method.WhileLoops.Count == 1 && method.DoWhileLoops.Count == 1,
                                because: "for, foreach, while and do ... while are what a developer sees, so each has its list",
                                fix: "Check the loop lists in StatementViews");
 
-            Assert.That.AreEqual<bool>([true, false, false, false, false],
+            Assert.That.AreEqual([true, false, false, false, false],
                                        method.Loops.Select(l => l.IsFor),
                                        because: "only the first loop is a for",
                                        fix: "Check LoopStatement.IsFor");
 
-            Assert.That.AreEqual<bool>([false, false, false, false, true],
+            Assert.That.AreEqual([false, false, false, false, true],
                                        method.Loops.Select(l => l.IsDoWhile),
                                        because: "only the last loop is a do ... while",
                                        fix: "Check LoopStatement.IsDoWhile");
@@ -86,31 +86,31 @@ namespace Solution.Parser.CSharp.Test
         public void A_Loop_Reports_What_Happens_In_It()
         {
             var method = Method("""
-                foreach (var order in orders)
-                {
-                    var client = new HttpClient();
-                    await client.SendAsync(order.ToRequest());
-                    Log($"sent {order.Id} at {DateTime.Now}");
-                    var total = order.Lines switch { [] => 0, _ => 1 };
-                    orders.Where(o => o.Id > 0);
-                }
-                var after = new HttpClient();
-                await Task.Delay(1);
-                """);
+                                foreach (var order in orders)
+                                {
+                                    var client = new HttpClient();
+                                    await client.SendAsync(order.ToRequest());
+                                    Log($"sent {order.Id} at {DateTime.Now}");
+                                    var total = order.Lines switch { [] => 0, _ => 1 };
+                                    orders.Where(o => o.Id > 0);
+                                }
+                                var after = new HttpClient();
+                                await Task.Delay(1);
+                                """);
 
             var loop = method.ForEachLoops.Single();
 
-            Assert.That.AreEqual<string>(["HttpClient"],
+            Assert.That.AreEqual(["HttpClient"],
                                          loop.ObjectCreations.Select(c => c.TypeName),
                                          because: "the new HttpClient() after the loop is not in it",
                                          fix: "Cut ObjectCreations out of the body by the span of the loop");
 
-            Assert.That.AreEqual<string>(["client.SendAsync(order.ToRequest())"],
+            Assert.That.AreEqual(["client.SendAsync(order.ToRequest())"],
                                          loop.Awaits.Select(a => a.Operand!.SourceCode),
                                          because: "only the await inside the loop belongs to it",
                                          fix: "Cut Awaits out of the body by the span of the loop");
 
-            Assert.That.AreEqual<string>(["order", "client", "total"],
+            Assert.That.AreEqual(["order", "client", "total"],
                                          loop.LocalVariables.Select(v => v.Name),
                                          because: "the loop variable and the variables of its body are declared in the loop",
                                          fix: "Cut LocalVariables out of the body by the span of the loop");
@@ -127,11 +127,11 @@ namespace Solution.Parser.CSharp.Test
         public void A_Catch_That_Throws_Its_Exception_Again_Loses_The_Stack_Trace()
         {
             var method = Method("""
-                try { await Save(); }
-                catch (IOException ex) { throw ex; }
-                catch (TimeoutException ex) { throw new SaveFailedException("timeout", ex); }
-                catch (Exception) { throw; }
-                """);
+                                try { await Save(); }
+                                catch (IOException ex) { throw ex; }
+                                catch (TimeoutException ex) { throw new SaveFailedException("timeout", ex); }
+                                catch (Exception) { throw; }
+                                """);
 
             var findings = from tryStatement in method.TryStatements
                            from @catch in tryStatement.Catches
@@ -139,7 +139,7 @@ namespace Solution.Parser.CSharp.Test
                            where @catch.VariableName is not null && throwStatement.Value?.Name == @catch.VariableName
                            select throwStatement.SourceCode;
 
-            Assert.That.AreEqual<string>(["throw ex;"],
+            Assert.That.AreEqual(["throw ex;"],
                                          findings,
                                          because: "throw ex; restarts the stack trace, wrapping and throw; do not",
                                          fix: "Give the block of a catch its own Throws");
@@ -149,10 +149,10 @@ namespace Solution.Parser.CSharp.Test
         public void A_Catch_Reads_Like_A_Statement()
         {
             var method = Method("""
-                try { await Save(); }
-                catch (IOException ex) { logger.LogError(ex, "save failed"); return; }
-                catch (Exception) { Retry(() => { throw new InvalidOperationException(); }); }
-                """);
+                                try { await Save(); }
+                                catch (IOException ex) { logger.LogError(ex, "save failed"); return; }
+                                catch (Exception) { Retry(() => { throw new InvalidOperationException(); }); }
+                                """);
 
             var catches = method.TryStatements.Single().Catches;
             var (io, all) = (catches[0], catches[1]);
@@ -170,7 +170,7 @@ namespace Solution.Parser.CSharp.Test
                              where @catch.CatchesAnyException && !@catch.IsThrowing && !@catch.Invocations.Any(i => i.Name == "LogError")
                              select @catch.SourceCode;
 
-            Assert.That.AreEqual<string>(["catch (Exception) { Retry(() => { throw new InvalidOperationException(); }); }"],
+            Assert.That.AreEqual(["catch (Exception) { Retry(() => { throw new InvalidOperationException(); }); }"],
                                          swallowing,
                                          because: "the rule reads like the code: a catch that neither throws nor logs",
                                          fix: "Check CatchClause.IsThrowing and CatchClause.Invocations");
@@ -180,20 +180,20 @@ namespace Solution.Parser.CSharp.Test
         public void A_Filter_Narrows_What_A_Catch_Catches()
         {
             var method = Method("""
-                try { Save(); }
-                catch (OperationCanceledException) { throw; }
-                catch (Exception ex) when (ex is not OperationCanceledException) { }
-                catch (Exception ex) when (Log(ex)) { }
-                catch (Exception) { }
-                catch { }
-                """);
+                                try { Save(); }
+                                catch (OperationCanceledException) { throw; }
+                                catch (Exception ex) when (ex is not OperationCanceledException) { }
+                                catch (Exception ex) when (Log(ex)) { }
+                                catch (Exception) { }
+                                catch { }
+                                """);
 
-            Assert.That.AreEqual<bool>([false, false, false, true, true],
+            Assert.That.AreEqual([false, false, false, true, true],
                                        method.TryStatements.Single().Catches.Select(c => c.CatchesAnyException),
                                        because: "with a when only what passes the filter is caught, not any exception",
                                        fix: "Return false from CatchesAnyException when the catch has a filter");
 
-            Assert.That.AreEqual<bool>([false, true, true, true, false],
+            Assert.That.AreEqual([false, true, true, true, false],
                                        method.TryStatements.Single().Catches.Select(c => c.ExceptionType.Is("System.Exception")),
                                        because: "a rule that asks for the type alone still can",
                                        fix: "Check TypeReference.Is on the caught type");
@@ -203,20 +203,20 @@ namespace Solution.Parser.CSharp.Test
         public void A_Switch_Section_Reads_Like_A_Statement()
         {
             var method = Method("""
-                switch (state)
-                {
-                    case State.Open:
-                        foreach (var line in lines) { line.Close(); }
-                        Save("closed");
-                        return;
-                    default:
-                        throw new InvalidOperationException();
-                }
-                """);
+                                switch (state)
+                                {
+                                    case State.Open:
+                                        foreach (var line in lines) { line.Close(); }
+                                        Save("closed");
+                                        return;
+                                    default:
+                                        throw new InvalidOperationException();
+                                }
+                                """);
 
             var (open, other) = (method.SwitchStatements.Single().Sections[0], method.SwitchStatements.Single().Sections[1]);
 
-            Assert.That.AreEqual<string>(["Close", "Save"],
+            Assert.That.AreEqual(["Close", "Save"],
                                          open.Invocations.Select(i => i.Name),
                                          because: "a developer reads 'the case closes and saves', the calls of the loop included",
                                          fix: "Add up the Invocations of the statements in SwitchSection");
@@ -235,10 +235,10 @@ namespace Solution.Parser.CSharp.Test
         public void Locks_Are_Listed_Like_Every_Statement()
         {
             var method = Method("""
-                lock (_gate) { Refresh(); }
-                try { lock (_other) { } }
-                catch (Exception) { lock (_gate) { } }
-                """);
+                                lock (_gate) { Refresh(); }
+                                try { lock (_other) { } }
+                                catch (Exception) { lock (_gate) { } }
+                                """);
 
             Assert.That.IsTrue(method.LockStatements.Count == 3 &&
                                method.TryStatements.Single().Block.LockStatements.Count == 1 &&
@@ -252,27 +252,27 @@ namespace Solution.Parser.CSharp.Test
         public void A_Try_Answers_With_Its_Own_Catches()
         {
             var method = Method("""
-                try
-                {
-                    try { Save(); }
-                    catch (IOException) { }
-                }
-                catch (Exception) { }
-                """);
+                                try
+                                {
+                                    try { Save(); }
+                                    catch (IOException) { }
+                                }
+                                catch (Exception) { }
+                                """);
 
             var outer = method.TryStatements[0];
 
-            Assert.That.AreEqual<string>(["Exception"],
+            Assert.That.AreEqual(["Exception"],
                                          outer.Catches.Select(c => c.ExceptionType.Name),
                                          because: "the catches of this try are the ones written after it",
                                          fix: "Keep TryStatement.Catches to the own catches");
 
-            Assert.That.AreEqual<string>(["IOException"],
+            Assert.That.AreEqual(["IOException"],
                                          outer.Block.TryStatements.Single().Catches.Select(c => c.ExceptionType.Name),
                                          because: "a nested try is read through the block it is written in, and its catches through it",
                                          fix: "Check Statement.TryStatements for a block");
 
-            Assert.That.AreEqual<string>(["Exception", "IOException"],
+            Assert.That.AreEqual(["Exception", "IOException"],
                                          method.TryStatements.SelectMany(t => t.Catches).Select(c => c.ExceptionType.Name),
                                          because: "the member lists every try of the body, each with its own catches",
                                          fix: "Check MemberWithBody.TryStatements");
@@ -282,16 +282,16 @@ namespace Solution.Parser.CSharp.Test
         public void What_A_Lambda_In_The_Statement_Does_Belongs_To_The_Statement()
         {
             var method = Method("""
-                foreach (var order in orders)
-                {
-                    order.Lines.ForEach(line =>
-                    {
-                        if (line.Count == 0) { return; }
-                    });
-                }
-                """);
+                                foreach (var order in orders)
+                                {
+                                    order.Lines.ForEach(line =>
+                                    {
+                                        if (line.Count == 0) { return; }
+                                    });
+                                }
+                                """);
 
-            Assert.That.AreEqual<string>(["if (line.Count == 0) { return; }"],
+            Assert.That.AreEqual(["if (line.Count == 0) { return; }"],
                                          method.ForEachLoops.Single().IfStatements.Select(i => i.SourceCode),
                                          because: "the method counts the statements of its lambdas, so the loop that holds the lambda does too",
                                          fix: "Take the statements of a statement from the body, not from its Children");
@@ -301,11 +301,11 @@ namespace Solution.Parser.CSharp.Test
         public void A_Local_Function_Keeps_Its_Statements_To_Itself()
         {
             var method = Method("""
-                foreach (var order in orders)
-                {
-                    int Count() { while (true) { return 1; } }
-                }
-                """);
+                                foreach (var order in orders)
+                                {
+                                    int Count() { while (true) { return 1; } }
+                                }
+                                """);
 
             var loop = method.ForEachLoops.Single();
 
@@ -323,14 +323,14 @@ namespace Solution.Parser.CSharp.Test
         public void A_Statement_Asks_The_Same_As_Its_Member_For_Its_Own_Code()
         {
             var method = Method("""
-                if (count > 0)
-                {
-                    try { using (var stream = Open()) { } }
-                    catch (IOException) { }
-                    switch (count) { case 1: return; }
-                    throw new InvalidOperationException();
-                }
-                """);
+                                if (count > 0)
+                                {
+                                    try { using (var stream = Open()) { } }
+                                    catch (IOException) { }
+                                    switch (count) { case 1: return; }
+                                    throw new InvalidOperationException();
+                                }
+                                """);
 
             var ifStatement = method.IfStatements.Single();
 
@@ -345,7 +345,7 @@ namespace Solution.Parser.CSharp.Test
                                because: "the expressions of a statement are its own and those of the statements inside it",
                                fix: "Check Statement.AllExpressions");
 
-            Assert.That.AreEqual<string>(method.AllStatements.Skip(1).Select(s => s.SourceCode),
+            Assert.That.AreEqual(method.AllStatements.Skip(1).Select(s => s.SourceCode),
                                          ifStatement.AllStatements.Select(s => s.SourceCode),
                                          because: "the if holds every statement of the method but itself",
                                          fix: "Leave the statement itself out of its AllStatements");

@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Diagnostics;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -34,11 +34,16 @@ namespace Solution.Parser.CSharp
 
     /// <summary>Where a symbol is declared: in the code base, in a package or in the framework.</summary>
     [DebuggerDisplay("{Kind} {Name} {Version}")]
-    public sealed record SymbolOrigin(SymbolOriginKind Kind, string Name, string Version, string Path)
+    public sealed record SymbolOrigin(SymbolOriginKind Kind,
+                                      string Name,
+                                      string Version,
+                                      string Path)
     {
-        public static SymbolOrigin Source { get; } = new(SymbolOriginKind.Source, string.Empty, string.Empty, string.Empty);
+        public static SymbolOrigin Source { get; } = new(SymbolOriginKind.Source, string.Empty, string.Empty,
+                                                         string.Empty);
 
-        public static SymbolOrigin Unknown { get; } = new(SymbolOriginKind.Unknown, string.Empty, string.Empty, string.Empty);
+        public static SymbolOrigin Unknown { get; } = new(SymbolOriginKind.Unknown, string.Empty, string.Empty,
+                                                          string.Empty);
 
         public bool IsSource => Kind == SymbolOriginKind.Source;
 

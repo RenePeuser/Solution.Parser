@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using AspNetCore.Simple.MsTest.Sdk;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static Solution.Parser.CSharp.Test.ParseHelper;
@@ -16,83 +16,85 @@ namespace Solution.Parser.CSharp.Test
         private const string BaseFix = "Check the state properties on DeclarationWithModifiers";
 
         private const string Code = """
-            using System.Threading.Tasks;
+                                    using System.Threading.Tasks;
 
-            namespace Shop;
+                                    namespace Shop;
 
-            public abstract class Base
-            {
-                public virtual void Open() { }
+                                    public abstract class Base
+                                    {
+                                        public virtual void Open() { }
 
-                protected abstract void Close();
+                                        protected abstract void Close();
 
-                protected internal int Both;
+                                        protected internal int Both;
 
-                private protected int Narrow;
+                                        private protected int Narrow;
 
-                int _implicit;
+                                        int _implicit;
 
-                public static extern void Native();
+                                        public static extern void Native();
 
-                public unsafe void Raw() { }
-            }
+                                        public unsafe void Raw() { }
+                                    }
 
-            public sealed class Derived : Base
-            {
-                public sealed override void Open() { }
+                                    public sealed class Derived : Base
+                                    {
+                                        public sealed override void Open() { }
 
-                protected override void Close() { }
+                                        protected override void Close() { }
 
-                public new int Both;
+                                        public new int Both;
 
-                public async Task SaveAsync() { await Task.Yield(); }
+                                        public async Task SaveAsync() { await Task.Yield(); }
 
-                public void Fire() { }
+                                        public void Fire() { }
 
-                public Task<int> LoadAsync() => Task.FromResult(1);
+                                        public Task<int> LoadAsync() => Task.FromResult(1);
 
-                public void Locals()
-                {
-                    void Local() { }
-                    static ValueTask LocalAsync() => default;
-                }
-            }
+                                        public void Locals()
+                                        {
+                                            void Local() { }
+                                            static ValueTask LocalAsync() => default;
+                                        }
+                                    }
 
-            public interface IStore
-            {
-                void Save();
-            }
+                                    public interface IStore
+                                    {
+                                        void Save();
+                                    }
 
-            public readonly struct Money
-            {
-                public readonly int Amount;
+                                    public readonly struct Money
+                                    {
+                                        public readonly int Amount;
 
-                public readonly override string ToString() => "";
-            }
+                                        public readonly override string ToString() => "";
+                                    }
 
-            public ref struct Span { }
+                                    public ref struct Span { }
 
-            file class Hidden { }
+                                    file class Hidden { }
 
-            public static partial class Helpers
-            {
-                public static volatile int Counter;
+                                    public static partial class Helpers
+                                    {
+                                        public static volatile int Counter;
 
-                public static void Pass(ref int a, ref readonly int b, out int c, in int d, scoped ref int e) { c = 0; }
-            }
+                                        public static void Pass(ref int a, ref readonly int b, out int c, in int d, scoped ref int e) { c = 0; }
+                                    }
 
-            public delegate void Handler();
+                                    public delegate void Handler();
 
-            public delegate Task AsyncHandler();
-            """;
+                                    public delegate Task AsyncHandler();
+                                    """;
 
         private static CSharpSyntaxTree Tree { get; } = ParseCode(Code);
 
         private static TypeDeclaration Type(string name) => Tree.AllTypes().Single(t => t.Name == name);
 
-        private static Method Method(string type, string name) => Type(type).Methods.Single(m => m.Name == name);
+        private static Method Method(string type,
+                                     string name) => Type(type).Methods.Single(m => m.Name == name);
 
-        private static Field Field(string type, string name) => Type(type).Fields.Single(f => f.Name == name);
+        private static Field Field(string type,
+                                   string name) => Type(type).Fields.Single(f => f.Name == name);
 
         [TestMethod]
         public void Accessibility_Is_A_Property_On_Every_Declaration()

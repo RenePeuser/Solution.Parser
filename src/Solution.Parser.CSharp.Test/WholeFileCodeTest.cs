@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using AspNetCore.Simple.MsTest.Sdk;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -15,34 +15,34 @@ namespace Solution.Parser.CSharp.Test
     public class WholeFileCodeTest
     {
         private static readonly CSharpSyntaxTree Program = ParseCode("""
-            var builder = WebApplication.CreateBuilder(args);
-            await builder.Build().RunAsync();
+                                                                     var builder = WebApplication.CreateBuilder(args);
+                                                                     await builder.Build().RunAsync();
 
-            static void Helper() => Console.WriteLine("helper");
-            """);
+                                                                     static void Helper() => Console.WriteLine("helper");
+                                                                     """);
 
         private static readonly CSharpSyntaxTree Service = ParseCode("""
-            namespace Shop;
+                                                                     namespace Shop;
 
-            [Route("api/users")]
-            public class UserService(IClock clock) : Base(clock.Now())
-            {
-                private readonly HttpClient _client = new HttpClient { BaseAddress = new Uri("https://x") };
+                                                                     [Route("api/users")]
+                                                                     public class UserService(IClock clock) : Base(clock.Now())
+                                                                     {
+                                                                         private readonly HttpClient _client = new HttpClient { BaseAddress = new Uri("https://x") };
 
-                public string Secret { get; } = "p@ss";
+                                                                         public string Secret { get; } = "p@ss";
 
-                public void Save(string mode = "fast")
-                {
-                    var now = DateTime.Now;
-                    Log("saved");
-                }
+                                                                         public void Save(string mode = "fast")
+                                                                         {
+                                                                             var now = DateTime.Now;
+                                                                             Log("saved");
+                                                                         }
 
-                public class Inner
-                {
-                    public int Value => Compute();
-                }
-            }
-            """);
+                                                                         public class Inner
+                                                                         {
+                                                                             public int Value => Compute();
+                                                                         }
+                                                                     }
+                                                                     """);
 
         [TestMethod]
         public void Top_Level_Statements_Are_A_Member_With_A_Body()
@@ -61,7 +61,7 @@ namespace Solution.Parser.CSharp.Test
                                  because: "a rule about bodies covers Program.cs without a case of its own",
                                  fix: "Put the top level statements first in MembersWithBody");
 
-            Assert.That.AreEqual<string>(["CreateBuilder", "RunAsync", "Build", "WriteLine"],
+            Assert.That.AreEqual(["CreateBuilder", "RunAsync", "Build", "WriteLine"],
                                          Program.Invocations.Select(c => c.Name),
                                          because: "every call of the file, those of a top level local function included, an outer call before the call it is made on",
                                          fix: "Take the calls of the top level statements into tree.Invocations");
@@ -74,17 +74,17 @@ namespace Solution.Parser.CSharp.Test
         [TestMethod]
         public void Code_Outside_Bodies_Is_Part_Of_The_File_Wide_Lists()
         {
-            Assert.That.AreEqual<string>(["api/users", "https://x", "p@ss", "fast", "saved"],
+            Assert.That.AreEqual(["api/users", "https://x", "p@ss", "fast", "saved"],
                                          Service.StringLiterals.Select(s => s.Value),
                                          because: "attribute arguments, initializers and parameter defaults hold strings too, in source order",
                                          fix: "Scan the expressions outside bodies and merge them by position");
 
-            Assert.That.AreEqual<string>(["HttpClient", "Uri"],
+            Assert.That.AreEqual(["HttpClient", "Uri"],
                                          Service.ObjectCreations.Select(c => c.TypeName),
                                          because: "an object created in a field initializer is created all the same",
                                          fix: "Scan field initializers for object creations");
 
-            Assert.That.AreEqual<string>(["Now", "Log", "Compute"],
+            Assert.That.AreEqual(["Now", "Log", "Compute"],
                                          Service.Invocations.Select(c => c.Name),
                                          because: "the argument to a primary constructor base call is a call of the file",
                                          fix: "Scan the arguments of base(...) and of primary constructor base types");
@@ -101,12 +101,12 @@ namespace Solution.Parser.CSharp.Test
         [TestMethod]
         public void Every_Declaration_Of_The_File_Carries_Its_Attributes()
         {
-            Assert.That.AreEqual<string>(["UserService", "_client", "Secret", "Save", "Inner", "Value"],
+            Assert.That.AreEqual(["UserService", "_client", "Secret", "Save", "Inner", "Value"],
                                          Service.Declarations.Select(d => d.Name),
                                          because: "types and members of every depth, in source order",
                                          fix: "Join the types with their members and order them by position");
 
-            Assert.That.AreEqual<string>(["Route"],
+            Assert.That.AreEqual(["Route"],
                                          Service.Declarations.SelectMany(d => d.Attributes).Select(a => a.Name),
                                          because: "the attributes of every declaration are reached through it",
                                          fix: "Keep Attributes on each declaration");

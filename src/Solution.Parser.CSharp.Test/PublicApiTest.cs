@@ -15,46 +15,46 @@ namespace Solution.Parser.CSharp.Test
     public class PublicApiTest
     {
         private const string Sample = """
-            namespace Shop;
+                                      namespace Shop;
 
-            public interface IStore { }
-            public struct Money { }
-            public enum Color { Red }
+                                      public interface IStore { }
+                                      public struct Money { }
+                                      public enum Color { Red }
 
-            public delegate T Factory<T>();
+                                      public delegate T Factory<T>();
 
-            public partial class Cart : IStore
-            {
-                static Cart() { }
+                                      public partial class Cart : IStore
+                                      {
+                                          static Cart() { }
 
-                public static int Count;
-                public int Size;
+                                          public static int Count;
+                                          public int Size;
 
-                public required string Name { get; set; }
-                public int Total { get; }
-                public int this[int i] { get => i; }
-                string IStore.Label { get; }
+                                          public required string Name { get; set; }
+                                          public int Total { get; }
+                                          public int this[int i] { get => i; }
+                                          string IStore.Label { get; }
 
-                /// <summary>Saves the cart.</summary>
-                [Obsolete("use SaveAsync")]
-                public void Save() { }
+                                          /// <summary>Saves the cart.</summary>
+                                          [Obsolete("use SaveAsync")]
+                                          public void Save() { }
 
-                /// <inheritdoc />
-                public T Convert<T>() => default!;
+                                          /// <inheritdoc />
+                                          public T Convert<T>() => default!;
 
-                void IStore.Clear() { }
+                                          void IStore.Clear() { }
 
-                public async Task<int> LoadAsync() => await Task.FromResult(1);
+                                          public async Task<int> LoadAsync() => await Task.FromResult(1);
 
-                public Task<int> Load() => Task.FromResult(1);
+                                          public Task<int> Load() => Task.FromResult(1);
 
-                public class Line { }
-                public struct Position { }
-                public record Entry;
-                public interface IView { }
-                public enum State { Open }
-            }
-            """;
+                                          public class Line { }
+                                          public struct Position { }
+                                          public record Entry;
+                                          public interface IView { }
+                                          public enum State { Open }
+                                      }
+                                      """;
 
         private static readonly CSharpSyntaxTree Tree = ParseCode(Sample);
 
@@ -68,7 +68,7 @@ namespace Solution.Parser.CSharp.Test
         [TestMethod]
         public void Every_Type_Kind_Is_Reported()
         {
-            Assert.That.AreEqual<TypeKind>([TypeKind.Interface, TypeKind.Struct, TypeKind.Enum, TypeKind.Class],
+            Assert.That.AreEqual([TypeKind.Interface, TypeKind.Struct, TypeKind.Enum, TypeKind.Class],
                                            Tree.Types.Select(t => t.Kind),
                                            because: "Kind tells the declarations apart without a type check",
                                            fix: "Override Kind on every TypeDeclaration record");
@@ -87,6 +87,7 @@ namespace Solution.Parser.CSharp.Test
         public void Member_Shortcuts_Read_The_Declaration()
         {
             Assert.That.IsTrue(Cart.Constructors.Single().IsStatic, because: "static Cart() is a static constructor", fix: "Check DeclarationWithModifiers.IsStatic");
+
             Assert.That.IsTrue(Cart.Fields.Single(f => f.Name == "Count").IsStatic && !Cart.Fields.Single(f => f.Name == "Size").IsStatic,
                                because: "only Count is static",
                                fix: "Check DeclarationWithModifiers.IsStatic");
@@ -97,6 +98,7 @@ namespace Solution.Parser.CSharp.Test
 
             Assert.That.IsTrue(name.IsRequired && name.HasGetter && name.HasSetter, because: "Name is required with get and set", fix: "Check the Property shortcuts");
             Assert.That.IsTrue(total.HasGetter && !total.HasSetter, because: "Total only has a getter", fix: "Check Property.HasSetter");
+
             Assert.That.IsTrue(label.IsExplicitInterfaceImplementation && !total.IsExplicitInterfaceImplementation,
                                because: "IStore.Label implements the interface explicitly",
                                fix: "Check Property.IsExplicitInterfaceImplementation");
@@ -142,14 +144,14 @@ namespace Solution.Parser.CSharp.Test
                                fix: "Check TypeReference.IsTask");
 
             var local = ParseCode("""
-                public class Holder
-                {
-                    public void Go()
-                    {
-                        async Task<int> FetchAsync() => await Task.FromResult(1);
-                    }
-                }
-                """).Classes.Single().Methods.Single().LocalFunctions.Single();
+                                  public class Holder
+                                  {
+                                      public void Go()
+                                      {
+                                          async Task<int> FetchAsync() => await Task.FromResult(1);
+                                      }
+                                  }
+                                  """).Classes.Single().Methods.Single().LocalFunctions.Single();
 
             Assert.That.IsTrue(local.IsAsync && local.ReturnType.IsTask &&
                                local.LocalFunctionBody == local.Body && local.LocalFunctionValue == local.SourceCode,
@@ -161,21 +163,21 @@ namespace Solution.Parser.CSharp.Test
         public void Body_Shortcuts_Read_The_Statements()
         {
             var method = ParseCode("""
-                public class Holder
-                {
-                    public IEnumerable<int> Go(int x)
-                    {
-                        if (x > 0) { } else { }
-                        if (x < 0) { }
-                        try { } catch (IOException ex) when (ex.HResult == 1) { throw; }
-                        Action log = () => Write(x);
-                        app.MapGet("/").WithName("root");
-                        yield break;
-                    }
-                }
-                """).Classes.Single().Methods.Single();
+                                   public class Holder
+                                   {
+                                       public IEnumerable<int> Go(int x)
+                                       {
+                                           if (x > 0) { } else { }
+                                           if (x < 0) { }
+                                           try { } catch (IOException ex) when (ex.HResult == 1) { throw; }
+                                           Action log = () => Write(x);
+                                           app.MapGet("/").WithName("root");
+                                           yield break;
+                                       }
+                                   }
+                                   """).Classes.Single().Methods.Single();
 
-            Assert.That.AreEqual<bool>([true, false],
+            Assert.That.AreEqual([true, false],
                                        method.IfStatements.Select(i => i.HasElse),
                                        because: "only the first if has an else",
                                        fix: "Check MemberWithBody.IfStatements and IfStatement.HasElse");
@@ -186,7 +188,8 @@ namespace Solution.Parser.CSharp.Test
 
             Assert.That.IsTrue(method.AllStatements.OfType<YieldStatement>().Single().IsBreak, because: "yield break ends the iterator", fix: "Check YieldStatement.IsBreak");
 
-            Assert.That.AreEqual("Write(x)", method.Lambdas.Single().Body, because: "an expression lambda's body is its expression", fix: "Check Lambda.Body");
+            Assert.That.AreEqual("Write(x)", method.Lambdas.Single().Body, because: "an expression lambda's body is its expression",
+                                 fix: "Check Lambda.Body");
 
             var chain = method.InvocationChains.Single(c => c.Contains("MapGet"));
 
@@ -199,14 +202,14 @@ namespace Solution.Parser.CSharp.Test
         public void Expression_Shortcuts_Read_The_Tree()
         {
             var value = ParseCode("""
-                public class Holder { private object _x = Wrap(1, "a"); }
-                """).Classes.Single().Fields.Single().InitializerExpression!;
+                                  public class Holder { private object _x = Wrap(1, "a"); }
+                                  """).Classes.Single().Fields.Single().InitializerExpression!;
 
             Assert.That.IsTrue(!value.IsLiteral && value.Arguments.All(a => a.IsLiteral),
                                because: "a call is no literal, its arguments are",
                                fix: "Check Expression.IsLiteral");
 
-            Assert.That.AreEqual<string>(["1", "\"a\""],
+            Assert.That.AreEqual(["1", "\"a\""],
                                          value.Descendants().Select(d => d.SourceCode),
                                          because: "Descendants leaves out the expression itself",
                                          fix: "Check Expression.Descendants");
@@ -218,7 +221,8 @@ namespace Solution.Parser.CSharp.Test
         [DataRow("report.cs.backup.cs", "report.cs.backup")]
         [DataRow("My.Project.csproj", "My.Project")]
         [DataRow("README", "README")]
-        public void The_File_Name_Without_Extension_Drops_Only_The_Last_Extension(string fileName, string expected)
+        public void The_File_Name_Without_Extension_Drops_Only_The_Last_Extension(string fileName,
+                                                                                  string expected)
         {
             var file = new FileInfo(Path.Combine(Path.GetTempPath(), fileName));
 

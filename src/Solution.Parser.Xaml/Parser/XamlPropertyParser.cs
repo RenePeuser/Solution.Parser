@@ -14,7 +14,8 @@ namespace Solution.Parser.Xaml
     /// </remarks>
     internal sealed class XamlPropertyParser
     {
-        internal Property ParseFrom(XAttribute attribute, XamlParseContext context)
+        internal Property ParseFrom(XAttribute attribute,
+                                    XamlParseContext context)
         {
             var location = context.LocationOf(attribute);
             var localName = attribute.Name.LocalName;
@@ -54,16 +55,22 @@ namespace Solution.Parser.Xaml
             const string clrNamespace = "clr-namespace:";
 
             var alias = attribute.Name.NamespaceName.EqualsTo(XamlNamespaces.Xmlns)
-                ? attribute.Name.LocalName
-                : string.Empty;
+                            ? attribute.Name.LocalName
+                            : string.Empty;
 
             var value = attribute.Value;
+
             if (!value.StartWith(clrNamespace))
             {
-                return new XamlUsing(value) { Alias = alias, Namespace = value };
+                return new XamlUsing(value)
+                {
+                    Alias = alias,
+                    Namespace = value
+                };
             }
 
             var parts = value[clrNamespace.Length..].Split(';');
+
             var assembly = parts.Skip(1)
                                 .Select(p => p.Split('='))
                                 .Where(p => p.Length > 1 && p[0].Trim().EqualsTo("assembly"))

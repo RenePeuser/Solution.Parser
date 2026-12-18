@@ -23,7 +23,6 @@ namespace Solution.Parser.Sln.Test
             _solutionFileInfo = solutionFile;
         }
 
-
         [Ignore]
         [TestMethod]
         public void Count_CSharp_Files()
@@ -65,7 +64,6 @@ namespace Solution.Parser.Sln.Test
             };
 
             Assert.Fail($"{Environment.NewLine}{Environment.NewLine}{Path.GetFileNameWithoutExtension(_solutionFileInfo.Name)}:{Environment.NewLine}{ConsoleTables.ConsoleTable.From([record])}{Environment.NewLine}{Environment.NewLine}{ConsoleTables.ConsoleTable.From([tests])}");
-
         }
 
         [TestMethod]

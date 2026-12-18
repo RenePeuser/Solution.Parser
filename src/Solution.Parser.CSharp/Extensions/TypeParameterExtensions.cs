@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -38,7 +38,8 @@ namespace Solution.Parser.CSharp
                 _ => VarianceKind.None
             };
 
-            return new TypeParameter(name, variance, constraints, parameter.AttributeLists.ToAttributes(filePath));
+            return new TypeParameter(name, variance, constraints,
+                                     parameter.AttributeLists.ToAttributes(filePath));
         }
     }
 }

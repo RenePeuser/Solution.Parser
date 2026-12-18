@@ -114,19 +114,22 @@ namespace Solution.Parser.Xaml
         }
 
         /// <summary>The element with this <c>x:Name</c>, null when the file declares none.</summary>
-        public static ElementBase? FindByName(this XamlSyntaxTree syntaxTree, string name)
+        public static ElementBase? FindByName(this XamlSyntaxTree syntaxTree,
+                                              string name)
         {
             return syntaxTree.AllElements().FirstOrDefault(e => e.XName.EqualsTo(name));
         }
 
         /// <summary>The element with this <c>x:Key</c>, null when the file declares none.</summary>
-        public static ElementBase? FindByKey(this XamlSyntaxTree syntaxTree, string key)
+        public static ElementBase? FindByKey(this XamlSyntaxTree syntaxTree,
+                                             string key)
         {
             return syntaxTree.AllElements().FirstOrDefault(e => e.XKey.EqualsTo(key));
         }
 
         /// <summary>Every element written with this type name, for example every <c>Button</c>.</summary>
-        public static ImmutableList<ElementBase> OfTypeName(this XamlSyntaxTree syntaxTree, string typeName)
+        public static ImmutableList<ElementBase> OfTypeName(this XamlSyntaxTree syntaxTree,
+                                                            string typeName)
         {
             return syntaxTree.AllElements().Where(e => e.TypeName.EqualsTo(typeName)).ToImmutableList();
         }
@@ -150,7 +153,8 @@ namespace Solution.Parser.Xaml
             }
         }
 
-        private static void PushChildren(ElementBase element, Stack<ElementBase> pending)
+        private static void PushChildren(ElementBase element,
+                                         Stack<ElementBase> pending)
         {
             var children = element.Children
                                   .Concat(element.Properties.OfType<PropertyElement>().SelectMany(p => p.Children))
@@ -169,8 +173,8 @@ namespace Solution.Parser.Xaml
         private static IEnumerable<PropertyValue> SelfAndNestedValues(this Property property)
         {
             return property.PropertyValue is null
-                ? Enumerable.Empty<PropertyValue>()
-                : property.PropertyValue.SelfAndNestedValues();
+                       ? Enumerable.Empty<PropertyValue>()
+                       : property.PropertyValue.SelfAndNestedValues();
         }
 
         private static IEnumerable<PropertyValue> SelfAndNestedValues(this PropertyValue value)

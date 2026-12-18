@@ -11,7 +11,9 @@ namespace Solution.Parser.Xaml
             return token.Name.EqualsTo("MultiBinding");
         }
 
-        public PropertyValue Parse(MarkupToken token, XamlLocation location, XamlParseContext context)
+        public PropertyValue Parse(MarkupToken token,
+                                   XamlLocation location,
+                                   XamlParseContext context)
         {
             return new MultiBinding(token.RawValue)
             {
@@ -23,8 +25,8 @@ namespace Solution.Parser.Xaml
                 ConverterParameter = ParseOrNull(token["ConverterParameter"], location, context),
                 Mode = token["Mode"] ?? "Default",
                 StringFormat = token["StringFormat"] is { } format
-                    ? new StringFormat(MarkupExtensionTokenizer.Unescape(format))
-                    : null,
+                                          ? new StringFormat(MarkupExtensionTokenizer.Unescape(format))
+                                          : null,
                 Bindings = InlineBindings(token, location, context)
             };
         }
@@ -39,7 +41,9 @@ namespace Solution.Parser.Xaml
                         .ToImmutableList();
         }
 
-        private static PropertyValue? ParseOrNull(string? value, XamlLocation location, XamlParseContext context)
+        private static PropertyValue? ParseOrNull(string? value,
+                                                  XamlLocation location,
+                                                  XamlParseContext context)
         {
             return value is null ? null : context.ParseValue(value, location);
         }

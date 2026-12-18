@@ -35,21 +35,21 @@ namespace Solution.Parser.CSharp.Test
         public void Method_Modifiers_Are_Complete()
         {
             var holder = ParseCode("""
-                using System.Threading.Tasks;
+                                   using System.Threading.Tasks;
 
-                public abstract class Holder
-                {
-                    public virtual void Virtual() { }
+                                   public abstract class Holder
+                                   {
+                                       public virtual void Virtual() { }
 
-                    public override string ToString() => "x";
+                                       public override string ToString() => "x";
 
-                    protected internal async Task Both() { await Task.Yield(); }
+                                       protected internal async Task Both() { await Task.Yield(); }
 
-                    public new void Hidden() { }
+                                       public new void Hidden() { }
 
-                    public abstract void Abstract();
-                }
-                """).Classes.Single();
+                                       public abstract void Abstract();
+                                   }
+                                   """).Classes.Single();
 
             Assert.That.Contains(holder.Methods.Single(m => m.Name == "Virtual").Modifiers,
                                  Modifier.Virtual,
@@ -97,14 +97,14 @@ namespace Solution.Parser.CSharp.Test
         public void Combined_Accessibility_Keywords_Are_Resolved()
         {
             var holder = ParseCode("""
-                public class Holder
-                {
-                    protected internal int A { get; set; }
-                    private protected int B { get; set; }
-                    public int C { get; set; }
-                    internal int D { get; set; }
-                }
-                """).Classes.Single();
+                                   public class Holder
+                                   {
+                                       protected internal int A { get; set; }
+                                       private protected int B { get; set; }
+                                       public int C { get; set; }
+                                       internal int D { get; set; }
+                                   }
+                                   """).Classes.Single();
 
             Assert.That.AreEqual(Accessibility.ProtectedOrInternal,
                                  holder.Properties.Single(p => p.Name == "A").Accessibility,
@@ -135,18 +135,18 @@ namespace Solution.Parser.CSharp.Test
         public void Missing_Accessibility_Falls_Back_To_The_Language_Default()
         {
             var parsed = ParseCode("""
-                class TopLevel
-                {
-                    int _field;
+                                   class TopLevel
+                                   {
+                                       int _field;
 
-                    void Method() { }
-                }
+                                       void Method() { }
+                                   }
 
-                interface IThing
-                {
-                    void Go();
-                }
-                """);
+                                   interface IThing
+                                   {
+                                       void Go();
+                                   }
+                                   """);
 
             var topLevel = parsed.Classes.Single();
 

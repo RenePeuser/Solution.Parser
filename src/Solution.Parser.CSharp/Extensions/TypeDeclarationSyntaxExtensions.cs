@@ -17,7 +17,8 @@ namespace Solution.Parser.CSharp
         /// Converts a class, struct, record, record struct, interface or enum. Returns null for any
         /// other member, so callers can filter a mixed member list.
         /// </summary>
-        internal static TypeDeclaration? ToTypeDeclarationOrDefault(this MemberDeclarationSyntax member, string filePath)
+        internal static TypeDeclaration? ToTypeDeclarationOrDefault(this MemberDeclarationSyntax member,
+                                                                    string filePath)
         {
             return member switch
             {
@@ -30,7 +31,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        internal static TypeDeclaration ToTypeDeclaration(this TypeDeclarationSyntax syntax, string filePath)
+        internal static TypeDeclaration ToTypeDeclaration(this TypeDeclarationSyntax syntax,
+                                                          string filePath)
         {
             Throw.IfNull(syntax);
 
@@ -77,7 +79,8 @@ namespace Solution.Parser.CSharp
         /// The declared properties, preceded by those the compiler writes for the parameters of a
         /// positional record, unless the record declares a property of that name itself.
         /// </summary>
-        private static ImmutableList<Property> ToProperties(this TypeDeclarationSyntax syntax, string filePath)
+        private static ImmutableList<Property> ToProperties(this TypeDeclarationSyntax syntax,
+                                                            string filePath)
         {
             var declared = syntax.DirectMembers<PropertyDeclarationSyntax>().ToProperties(filePath);
 
@@ -96,7 +99,9 @@ namespace Solution.Parser.CSharp
             return positional.Concat(declared).ToImmutableList();
         }
 
-        private static Property ToPositionalProperty(this ParameterSyntax parameter, bool isMutable, string filePath)
+        private static Property ToPositionalProperty(this ParameterSyntax parameter,
+                                                     bool isMutable,
+                                                     string filePath)
         {
             var name = parameter.Identifier.ValueText;
             var fullyQualifiedName = parameter.BuildFullyQualifiedName(name);
@@ -124,42 +129,52 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private static ImmutableList<ExtensionBlock> ToExtensionBlocks(this TypeDeclarationSyntax syntax, string filePath)
+        private static ImmutableList<ExtensionBlock> ToExtensionBlocks(this TypeDeclarationSyntax syntax,
+                                                                       string filePath)
         {
             return syntax.DirectMembers<ExtensionBlockDeclarationSyntax>()
                          .Select(block =>
-                         {
-                             var receiver = block.ParameterList?.Parameters.FirstOrDefault()?.ToParameter(0, filePath) ?? new Parameter
-                             {
-                                 Name = string.Empty,
-                                 FullyQualifiedName = string.Empty,
-                                 Type = string.Empty,
-                                 FilePath = filePath
-                             };
+                                 {
+                                     var receiver = block.ParameterList?.Parameters.FirstOrDefault()?.ToParameter(0, filePath) ?? new Parameter
+                                     {
+                                         Name = string.Empty,
+                                         FullyQualifiedName = string.Empty,
+                                         Type = string.Empty,
+                                         FilePath = filePath
+                                     };
 
-                             return new ExtensionBlock
-                             {
-                                 Receiver = receiver,
-                                 TypeParameters = block.TypeParameterList.ToTypeParameters(block.ConstraintClauses, filePath),
-                                 Methods = block.DirectMembers<MethodDeclarationSyntax>()
-                                                .ToMethods(filePath)
-                                                .Select(m => m with { ExtensionReceiver = receiver, IsInExtensionBlock = true })
-                                                .ToImmutableList(),
-                                 Properties = block.DirectMembers<PropertyDeclarationSyntax>()
-                                                   .ToProperties(filePath)
-                                                   .Select(p => p with { ExtensionReceiver = receiver, IsInExtensionBlock = true })
-                                                   .ToImmutableList(),
-                                 Operators = block.ToOperators(filePath),
-                                 SourceNode = block,
-                                 FilePath = filePath,
-                                 Location = block.ToCodeLocation(filePath)
-                             };
-                         })
+                                     return new ExtensionBlock
+                                     {
+                                         Receiver = receiver,
+                                         TypeParameters = block.TypeParameterList.ToTypeParameters(block.ConstraintClauses, filePath),
+                                         Methods = block.DirectMembers<MethodDeclarationSyntax>()
+                                                               .ToMethods(filePath)
+                                                               .Select(m => m with
+                                                               {
+                                                                   ExtensionReceiver = receiver,
+                                                                   IsInExtensionBlock = true
+                                                               })
+                                                               .ToImmutableList(),
+                                         Properties = block.DirectMembers<PropertyDeclarationSyntax>()
+                                                                  .ToProperties(filePath)
+                                                                  .Select(p => p with
+                                                                  {
+                                                                      ExtensionReceiver = receiver,
+                                                                      IsInExtensionBlock = true
+                                                                  })
+                                                                  .ToImmutableList(),
+                                         Operators = block.ToOperators(filePath),
+                                         SourceNode = block,
+                                         FilePath = filePath,
+                                         Location = block.ToCodeLocation(filePath)
+                                     };
+                                 })
                          .ToImmutableList();
         }
 
         /// <summary>The types declared directly in this type, each with its own members.</summary>
-        private static ImmutableList<TypeDeclaration> ToNestedTypes(this TypeDeclarationSyntax syntax, string filePath)
+        private static ImmutableList<TypeDeclaration> ToNestedTypes(this TypeDeclarationSyntax syntax,
+                                                                    string filePath)
         {
             return syntax.Members
                          .Select(member => member.ToTypeDeclarationOrDefault(filePath))
@@ -172,7 +187,9 @@ namespace Solution.Parser.CSharp
         /// The concrete record for the declaration kind, carrying only what every type needs. The
         /// members are layered on with a <c>with</c> expression, which keeps the runtime type.
         /// </summary>
-        private static TypeDeclaration ToSeed(this TypeDeclarationSyntax syntax, string name, string filePath)
+        private static TypeDeclaration ToSeed(this TypeDeclarationSyntax syntax,
+                                              string name,
+                                              string filePath)
         {
             var fullQualifiedName = syntax.BuildFullyQualifiedName(name);
             var nameSpace = syntax.NamespaceOf();
@@ -182,46 +199,46 @@ namespace Solution.Parser.CSharp
             return syntax switch
             {
                 RecordDeclarationSyntax record => new Record
-                                                  {
-                                                      Name = name,
-                                                      FullyQualifiedName = fullQualifiedName,
-                                                      Namespace = nameSpace,
-                                                      IsRecordStruct = record.ClassOrStructKeyword.IsKind(SyntaxKind.StructKeyword),
-                                                      SourceCode = syntaxTree,
-                                                      FilePath = filePath,
-                                                      DeclarationNode = syntax,
-                                                      Location = location
-                                                  },
+                {
+                    Name = name,
+                    FullyQualifiedName = fullQualifiedName,
+                    Namespace = nameSpace,
+                    IsRecordStruct = record.ClassOrStructKeyword.IsKind(SyntaxKind.StructKeyword),
+                    SourceCode = syntaxTree,
+                    FilePath = filePath,
+                    DeclarationNode = syntax,
+                    Location = location
+                },
                 StructDeclarationSyntax => new Struct
-                                           {
-                                               Name = name,
-                                               FullyQualifiedName = fullQualifiedName,
-                                               Namespace = nameSpace,
-                                               SourceCode = syntaxTree,
-                                               FilePath = filePath,
-                                               DeclarationNode = syntax,
-                                               Location = location
-                                           },
+                {
+                    Name = name,
+                    FullyQualifiedName = fullQualifiedName,
+                    Namespace = nameSpace,
+                    SourceCode = syntaxTree,
+                    FilePath = filePath,
+                    DeclarationNode = syntax,
+                    Location = location
+                },
                 InterfaceDeclarationSyntax => new Interface
-                                              {
-                                                  Name = name,
-                                                  FullyQualifiedName = fullQualifiedName,
-                                                  Namespace = nameSpace,
-                                                  SourceCode = syntaxTree,
-                                                  FilePath = filePath,
-                                                  DeclarationNode = syntax,
-                                                  Location = location
-                                              },
+                {
+                    Name = name,
+                    FullyQualifiedName = fullQualifiedName,
+                    Namespace = nameSpace,
+                    SourceCode = syntaxTree,
+                    FilePath = filePath,
+                    DeclarationNode = syntax,
+                    Location = location
+                },
                 _ => new Class
-                     {
-                         Name = name,
-                         FullyQualifiedName = fullQualifiedName,
-                         Namespace = nameSpace,
-                         SourceCode = syntaxTree,
-                         FilePath = filePath,
-                         DeclarationNode = syntax,
-                         Location = location
-                     }
+                {
+                    Name = name,
+                    FullyQualifiedName = fullQualifiedName,
+                    Namespace = nameSpace,
+                    SourceCode = syntaxTree,
+                    FilePath = filePath,
+                    DeclarationNode = syntax,
+                    Location = location
+                }
             };
         }
     }

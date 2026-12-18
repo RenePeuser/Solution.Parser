@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
 
@@ -34,7 +34,7 @@ namespace Solution.Parser.CSharp
         public required string Pattern { get; init; }
 
         /// <summary>The pattern taken apart, see <see cref="CSharp.Pattern"/>; <see cref="Pattern"/> is the same as text.</summary>
-        public required CSharp.Pattern TypedPattern { get; init; }
+        public required Pattern TypedPattern { get; init; }
 
         /// <summary>The condition after <c>when</c>; null when there is none.</summary>
         public Expression? WhenClause { get; init; }

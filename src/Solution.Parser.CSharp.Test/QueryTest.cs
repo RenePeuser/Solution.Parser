@@ -10,18 +10,18 @@ namespace Solution.Parser.CSharp.Test
     public class QueryTest
     {
         private const string Code = """
-            using System;
-            using System.Collections.Generic;
+                                    using System;
+                                    using System.Collections.Generic;
 
-            namespace My.Sample;
+                                    namespace My.Sample;
 
-            public sealed class Repository : RepositoryBase, IDisposable, IEnumerable<int>
-            {
-                public static int Count { get; private set; }
+                                    public sealed class Repository : RepositoryBase, IDisposable, IEnumerable<int>
+                                    {
+                                        public static int Count { get; private set; }
 
-                public void Dispose() { }
-            }
-            """;
+                                        public void Dispose() { }
+                                    }
+                                    """;
 
         private const string BaseListFix =
             "Check QueryExtensions, both predicates search BaseTypes by name after stripping the namespace and the generic argument list";
@@ -92,13 +92,13 @@ namespace Solution.Parser.CSharp.Test
         public void A_Rule_Can_Report_A_Clickable_Finding()
         {
             var parsed = ParseCode("""
-                namespace My.Sample;
+                                   namespace My.Sample;
 
-                public class Holder
-                {
-                    public int Mutable { get; set; }
-                }
-                """);
+                                   public class Holder
+                                   {
+                                       public int Mutable { get; set; }
+                                   }
+                                   """);
 
             var findings = (from type in parsed.AllTypes()
                             from property in type.Properties
@@ -119,13 +119,9 @@ namespace Solution.Parser.CSharp.Test
         [TestMethod]
         public void All_Types_Over_Several_Files_Is_One_Call()
         {
-            var trees = new[]
-            {
-                ParseCode("public class A { public class Nested { } }"),
-                ParseCode("public class B { }")
-            };
+            var trees = new[] { ParseCode("public class A { public class Nested { } }"), ParseCode("public class B { }") };
 
-            Assert.That.AreEqual<string>(["A", "Nested", "B"],
+            Assert.That.AreEqual(["A", "Nested", "B"],
                                          trees.AllTypes().Select(t => t.Name),
                                          because: "a rule runs over a whole solution, so the overload over many files saves a SelectMany in every rule",
                                          fix: "Check the IEnumerable overload of QueryExtensions.AllTypes");

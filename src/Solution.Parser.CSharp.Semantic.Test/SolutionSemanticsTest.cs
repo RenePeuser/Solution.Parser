@@ -49,9 +49,9 @@ namespace Solution.Parser.CSharp.Semantic.Test
         public void A_Restored_Project_Compiles_Without_Errors(string projectName)
         {
             var errors = Project(projectName).CompilationDiagnostics()
-                              .Where(d => d.IsError)
-                              .Select(e => $"{e.Location}: {e.Id} {e.Message}")
-                              .ToList();
+                                             .Where(d => d.IsError)
+                                             .Select(e => $"{e.Location}: {e.Id} {e.Message}")
+                                             .ToList();
 
             Assert.That.HasCount(0,
                                  errors,
@@ -63,13 +63,17 @@ namespace Solution.Parser.CSharp.Semantic.Test
         public void A_Call_Into_A_Package_Knows_The_Package_And_The_Parameter_Names()
         {
             var call = Project("Solution.Parser.Architecture.Test").Trees
-                            .Invocations
-                            .Named("HasCount")
-                            .First();
+                                                                   .Invocations
+                                                                   .Named("HasCount")
+                                                                   .First();
 
             Assert.That.IsTrue(call.IsResolved, because: "AspNetCore.Simple.MsTest.Sdk is restored for the test project", fix: CompilationFix);
-            Assert.That.AreEqual("AspNetCore.Simple.MsTest.Sdk", call.Method!.Origin.Name, because: "the assembly path maps back to its package", fix: "Check AssetsFile and Workspace.PackageOf");
+
+            Assert.That.AreEqual("AspNetCore.Simple.MsTest.Sdk", call.Method!.Origin.Name, because: "the assembly path maps back to its package",
+                                 fix: "Check AssetsFile and Workspace.PackageOf");
+
             Assert.That.IsTrue(call.Method!.Origin.IsPackage, because: "it comes from a NuGet package", fix: "Check AssetsFile and Workspace.PackageOf");
+
             Assert.That.IsTrue(call.ArgumentFor("because")?.IsExplicit == true,
                                because: "the parameter name comes from the package metadata, not from the source",
                                fix: CompilationFix);
@@ -79,11 +83,12 @@ namespace Solution.Parser.CSharp.Semantic.Test
         public void A_Call_Into_A_Referenced_Project_Is_The_Declared_Method()
         {
             var call = Project("Solution.Parser.CSharp.Test").Trees
-                            .Invocations
-                            .Named("Parse")
-                            .First(c => c.FilePath.EndsWith("ParseHelper.cs", StringComparison.OrdinalIgnoreCase));
+                                                             .Invocations
+                                                             .Named("Parse")
+                                                             .First(c => c.FilePath.EndsWith("ParseHelper.cs", StringComparison.OrdinalIgnoreCase));
 
             Assert.That.IsTrue(call.Method?.Origin.IsSource == true, because: "CSharpParser is part of the solution", fix: CompilationFix);
+
             Assert.That.IsTrue(call.Method!.FilePath.EndsWith("CSharpParser.cs", StringComparison.OrdinalIgnoreCase),
                                because: "a project reference resolves to the source of the other project, not to its dll",
                                fix: "Check that Workspace.Build references other projects as compilations");
@@ -93,12 +98,13 @@ namespace Solution.Parser.CSharp.Semantic.Test
         public void A_Package_Call_In_Productive_Code_Resolves_Too()
         {
             var calls = Project("Solution.Parser.CSharp").Trees
-                             .Invocations
-                             .Named("IfNull")
-                             .Where(c => c.Target == "Throw")
-                             .ToList();
+                                                         .Invocations
+                                                         .Named("IfNull")
+                                                         .Where(c => c.Target == "Throw")
+                                                         .ToList();
 
             Assert.That.IsTrue(calls.Count > 0, because: "the parser guards its arguments with Throw.IfNull", fix: "Find another package call to test with");
+
             Assert.That.All(calls,
                             c => c.Method?.Origin.Name == "Argument.Check",
                             "resolves into Argument.Check",

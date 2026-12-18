@@ -36,7 +36,12 @@ namespace Solution.Parser.CSharp
         /// chain up to it. A call that is not made on another call is its own segment. A finding about one call
         /// of a chain points here, and a fix replaces exactly this text.
         /// </summary>
-        public CodePart Segment => Spans?.Header(FilePath) ?? new CodePart { SourceCode = SourceCode, FilePath = FilePath, Location = Location };
+        public CodePart Segment => Spans?.Header(FilePath) ?? new CodePart
+        {
+            SourceCode = SourceCode,
+            FilePath = FilePath,
+            Location = Location
+        };
 
         /// <summary>
         /// The name the call is made on, without <c>this.</c>, <c>!</c> or <c>?</c>: <c>client</c> for
@@ -110,7 +115,7 @@ namespace Solution.Parser.CSharp
         /// <summary>What kind of expression is passed; <see cref="ExpressionKind.Other"/> when unknown.</summary>
         public ExpressionKind Kind => ValueExpression?.Kind ?? ExpressionKind.Other;
 
-        /// <summary>The value of a literal or <c>nameof</c>, see <see cref="CSharp.Expression.LiteralValue"/>.</summary>
+        /// <summary>The value of a literal or <c>nameof</c>, see <see cref="Expression.LiteralValue"/>.</summary>
         public object? LiteralValue => ValueExpression?.LiteralValue;
 
         /// <summary>The text of a string literal or <c>nameof</c>, without quotes and escapes; null for anything else.</summary>
@@ -126,8 +131,11 @@ namespace Solution.Parser.CSharp
     public enum ArgumentRefKind
     {
         None,
+
         Ref,
+
         Out,
+
         In
     }
 
@@ -137,7 +145,8 @@ namespace Solution.Parser.CSharp
         /// The argument given with <c>name:</c>. The syntax alone cannot tell which parameter a
         /// positional argument binds to; with symbols loaded, <c>BoundArgument</c> can.
         /// </summary>
-        public static InvocationArgument? NamedArgument(this Invocation invocation, string name)
+        public static InvocationArgument? NamedArgument(this Invocation invocation,
+                                                        string name)
         {
             return invocation.Arguments.FirstOrDefault(a => a.Name == name);
         }

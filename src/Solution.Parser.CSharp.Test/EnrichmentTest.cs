@@ -16,13 +16,13 @@ namespace Solution.Parser.CSharp.Test
         public void Every_Declaration_Knows_Where_It_Is()
         {
             var holder = ParseCode("""
-                namespace My.Sample;
+                                   namespace My.Sample;
 
-                public class Holder
-                {
-                    public void Go() { }
-                }
-                """).Classes.Single();
+                                   public class Holder
+                                   {
+                                       public void Go() { }
+                                   }
+                                   """).Classes.Single();
 
             Assert.That.AreEqual(3,
                                  holder.Location.StartLine,
@@ -49,14 +49,14 @@ namespace Solution.Parser.CSharp.Test
         public void Line_Count_Spans_The_Declaration()
         {
             var holder = ParseCode("""
-                public class Holder
-                {
-                    public void Go()
-                    {
-                        var x = 1;
-                    }
-                }
-                """).Classes.Single();
+                                   public class Holder
+                                   {
+                                       public void Go()
+                                       {
+                                           var x = 1;
+                                       }
+                                   }
+                                   """).Classes.Single();
 
             Assert.That.AreEqual(7,
                                  holder.LineCount,
@@ -73,18 +73,18 @@ namespace Solution.Parser.CSharp.Test
         public void Xml_Documentation_Is_Read()
         {
             var holder = ParseCode("""
-                public class Holder
-                {
-                    /// <summary>
-                    /// Loads the thing.
-                    /// </summary>
-                    /// <param name="id">Which thing.</param>
-                    /// <returns>The thing.</returns>
-                    public string Load(int id) => "x";
+                                   public class Holder
+                                   {
+                                       /// <summary>
+                                       /// Loads the thing.
+                                       /// </summary>
+                                       /// <param name="id">Which thing.</param>
+                                       /// <returns>The thing.</returns>
+                                       public string Load(int id) => "x";
 
-                    public void Undocumented() { }
-                }
-                """).Classes.Single();
+                                       public void Undocumented() { }
+                                   }
+                                   """).Classes.Single();
 
             var load = holder.Methods.Single(m => m.Name == "Load");
 
@@ -116,12 +116,12 @@ namespace Solution.Parser.CSharp.Test
         public void Malformed_Documentation_Does_Not_Break_The_Parse()
         {
             var holder = ParseCode("""
-                public class Holder
-                {
-                    /// <summary>Unclosed
-                    public void Go() { }
-                }
-                """).Classes.Single();
+                                   public class Holder
+                                   {
+                                       /// <summary>Unclosed
+                                       public void Go() { }
+                                   }
+                                   """).Classes.Single();
 
             Assert.That.AreEqual("Go",
                                  holder.Methods.Single().Name,
@@ -133,15 +133,15 @@ namespace Solution.Parser.CSharp.Test
         public void Generics_Report_Their_Parameters_And_Constraints()
         {
             var parsed = ParseCode("""
-                using System;
+                                   using System;
 
-                public interface IStore<in TKey, out TValue> { }
+                                   public interface IStore<in TKey, out TValue> { }
 
-                public class Store<T> where T : class, IDisposable, new()
-                {
-                    public TResult Map<TResult>(T source) where TResult : struct => default;
-                }
-                """);
+                                   public class Store<T> where T : class, IDisposable, new()
+                                   {
+                                       public TResult Map<TResult>(T source) where TResult : struct => default;
+                                   }
+                                   """);
 
             var store = parsed.Classes.Single();
             var contract = parsed.Interfaces.Single();
@@ -182,14 +182,14 @@ namespace Solution.Parser.CSharp.Test
         public void Attribute_Arguments_Are_Split_By_Kind()
         {
             var holder = ParseCode("""
-                using System.ComponentModel.DataAnnotations;
+                                   using System.ComponentModel.DataAnnotations;
 
-                public class Holder
-                {
-                    [Range(1, 10, ErrorMessage = "out of range")]
-                    public int Value { get; set; }
-                }
-                """).Classes.Single();
+                                   public class Holder
+                                   {
+                                       [Range(1, 10, ErrorMessage = "out of range")]
+                                       public int Value { get; set; }
+                                   }
+                                   """).Classes.Single();
 
             var attribute = holder.Properties.Single().Attributes.Single();
 
@@ -213,12 +213,12 @@ namespace Solution.Parser.CSharp.Test
         public void Attribute_Matching_Ignores_The_Suffix_And_The_Namespace()
         {
             var holder = ParseCode("""
-                public class Holder
-                {
-                    [System.ObsoleteAttribute("gone")]
-                    public void Go() { }
-                }
-                """).Classes.Single();
+                                   public class Holder
+                                   {
+                                       [System.ObsoleteAttribute("gone")]
+                                       public void Go() { }
+                                   }
+                                   """).Classes.Single();
 
             Assert.That.IsTrue(holder.Methods.Single().HasAttribute("Obsolete"),
                                because: "the same attribute can be written four ways and a rule should not have to spell out each one",
@@ -237,12 +237,12 @@ namespace Solution.Parser.CSharp.Test
         public void Attribute_Matching_Takes_The_Name_From_The_Attribute_Class()
         {
             var go = ParseCode("""
-                public class Holder
-                {
-                    [Obsolete("gone")]
-                    public void Go() { }
-                }
-                """).Classes.Single().Methods.Single();
+                               public class Holder
+                               {
+                                   [Obsolete("gone")]
+                                   public void Go() { }
+                               }
+                               """).Classes.Single().Methods.Single();
 
             Assert.That.IsTrue(go.HasAttribute<System.ObsoleteAttribute>(),
                                because: "a rule should not have to write nameof for an attribute class it can reference",
@@ -262,11 +262,11 @@ namespace Solution.Parser.CSharp.Test
         public void Usings_Report_How_They_Were_Written()
         {
             var parsed = ParseCode("""
-                global using System;
-                using static System.Math;
-                using Text = System.Text.StringBuilder;
-                using System.Linq;
-                """);
+                                   global using System;
+                                   using static System.Math;
+                                   using Text = System.Text.StringBuilder;
+                                   using System.Linq;
+                                   """);
 
             Assert.That.IsTrue(parsed.Usings.Single(u => u.Name == "System").IsGlobal,
                                because: "a rule about global usings needs to tell them from ordinary ones",
@@ -351,19 +351,19 @@ namespace Solution.Parser.CSharp.Test
         public void Local_Functions_Are_Found_At_Any_Depth()
         {
             var go = ParseCode("""
-                public class Holder
-                {
-                    public void Go()
-                    {
-                        void Outer()
-                        {
-                            void Inner() { }
-                        }
-                    }
-                }
-                """).Classes.Single().Methods.Single();
+                               public class Holder
+                               {
+                                   public void Go()
+                                   {
+                                       void Outer()
+                                       {
+                                           void Inner() { }
+                                       }
+                                   }
+                               }
+                               """).Classes.Single().Methods.Single();
 
-            Assert.That.AreEqual<string>(["Outer", "Inner"],
+            Assert.That.AreEqual(["Outer", "Inner"],
                                          go.LocalFunctions.Select(l => l.Name),
                                          because: "a rule over local functions must reach the ones nested inside another",
                                          fix: "Collect local functions from the descendants of the body, and report each of them once");
@@ -373,11 +373,11 @@ namespace Solution.Parser.CSharp.Test
         public void Top_Level_Statements_Are_Reported()
         {
             var parsed = ParseCode("""
-                using System;
+                                   using System;
 
-                Console.WriteLine("one");
-                Console.WriteLine("two");
-                """);
+                                   Console.WriteLine("one");
+                                   Console.WriteLine("two");
+                                   """);
 
             Assert.That.HasCount(2,
                                  parsed.Statements,
@@ -394,12 +394,12 @@ namespace Solution.Parser.CSharp.Test
         public void Assembly_Attributes_Are_Reported()
         {
             var parsed = ParseCode("""
-                using System.Runtime.CompilerServices;
+                                   using System.Runtime.CompilerServices;
 
-                [assembly: InternalsVisibleTo("Other")]
+                                   [assembly: InternalsVisibleTo("Other")]
 
-                public class Holder { }
-                """);
+                                   public class Holder { }
+                                   """);
 
             Assert.That.AreEqual("assembly",
                                  parsed.AssemblyAttributes.Single().Target,

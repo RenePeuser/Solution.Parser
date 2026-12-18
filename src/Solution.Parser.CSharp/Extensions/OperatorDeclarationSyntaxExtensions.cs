@@ -8,7 +8,8 @@ namespace Solution.Parser.CSharp
 {
     internal static class OperatorDeclarationSyntaxExtensions
     {
-        internal static Operator ToOperator(this OperatorDeclarationSyntax operatorSyntax, string filePath)
+        internal static Operator ToOperator(this OperatorDeclarationSyntax operatorSyntax,
+                                            string filePath)
         {
             var symbol = operatorSyntax.OperatorToken.Text;
             var name = $"operator {symbol}";
@@ -52,7 +53,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        internal static Operator ToOperator(this ConversionOperatorDeclarationSyntax conversionSyntax, string filePath)
+        internal static Operator ToOperator(this ConversionOperatorDeclarationSyntax conversionSyntax,
+                                            string filePath)
         {
             var isImplicit = conversionSyntax.ImplicitOrExplicitKeyword.IsKind(SyntaxKind.ImplicitKeyword);
             var target = conversionSyntax.Type.ToSourceCode();
@@ -97,7 +99,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        internal static ImmutableList<Operator> ToOperators(this TypeDeclarationSyntax typeDeclarationSyntax, string filePath)
+        internal static ImmutableList<Operator> ToOperators(this TypeDeclarationSyntax typeDeclarationSyntax,
+                                                            string filePath)
         {
             var operators = typeDeclarationSyntax.DirectMembers<OperatorDeclarationSyntax>().Select(o => o.ToOperator(filePath));
             var conversions = typeDeclarationSyntax.DirectMembers<ConversionOperatorDeclarationSyntax>().Select(c => c.ToOperator(filePath));

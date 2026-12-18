@@ -19,7 +19,9 @@ namespace Solution.Parser.CSharp
         private static readonly ConditionalWeakTable<Invocation, Owner> Owners = new();
 
         /// <summary>Makes the calls of the tree known as calls of the project in the workspace.</summary>
-        internal static void Register(CSharpSyntaxTree tree, Workspace workspace, string projectKey)
+        internal static void Register(CSharpSyntaxTree tree,
+                                      Workspace workspace,
+                                      string projectKey)
         {
             var owner = new Owner(workspace, projectKey);
 
@@ -29,7 +31,9 @@ namespace Solution.Parser.CSharp
             }
         }
 
-        internal static bool TryGet(Invocation call, [NotNullWhen(true)] out Workspace? workspace, [NotNullWhen(true)] out string? projectKey)
+        internal static bool TryGet(Invocation call,
+                                    [NotNullWhen(true)] out Workspace? workspace,
+                                    [NotNullWhen(true)] out string? projectKey)
         {
             if (!Owners.TryGetValue(call, out var owner))
             {
@@ -45,6 +49,7 @@ namespace Solution.Parser.CSharp
             return true;
         }
 
-        private sealed record Owner(Workspace Workspace, string ProjectKey);
+        private sealed record Owner(Workspace Workspace,
+                                    string ProjectKey);
     }
 }

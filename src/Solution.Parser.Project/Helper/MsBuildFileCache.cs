@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.IO;
@@ -21,16 +21,21 @@ namespace Solution.Parser.Project
             fileInfo.Refresh();
 
             var stamp = (fileInfo.LastWriteTimeUtc, fileInfo.Length);
+
             var entry = Files.AddOrUpdate(fileInfo.FullName,
-                                          static (_, file) => new Entry(file),
-                                          static (_, existing, file) => existing.Stamp == (file.LastWriteTimeUtc, file.Length) ? existing : new Entry(file),
+                                          static (_,
+                                                  file) => new Entry(file),
+                                          static (_,
+                                                  existing,
+                                                  file) => existing.Stamp == (file.LastWriteTimeUtc, file.Length) ? existing : new Entry(file),
                                           fileInfo);
 
             return entry.Stamp == stamp ? entry.File.Value : new Entry(fileInfo).File.Value;
         }
 
         /// <summary>The nearest file of that name in <paramref name="directory"/> or above.</summary>
-        internal static MsBuildFile? Nearest(DirectoryInfo? directory, string fileName)
+        internal static MsBuildFile? Nearest(DirectoryInfo? directory,
+                                             string fileName)
         {
             for (; directory is not null; directory = directory.Parent)
             {
@@ -49,7 +54,8 @@ namespace Solution.Parser.Project
         /// The nearest file of that name and, as long as one imports the next one above, those too; nearest
         /// first. MSBuild itself only picks the nearest, the rest come in through these imports.
         /// </summary>
-        internal static ImmutableList<MsBuildFile> Chain(DirectoryInfo? directory, string fileName)
+        internal static ImmutableList<MsBuildFile> Chain(DirectoryInfo? directory,
+                                                         string fileName)
         {
             var chain = ImmutableList.CreateBuilder<MsBuildFile>();
 
@@ -67,6 +73,7 @@ namespace Solution.Parser.Project
             {
                 Stamp = (fileInfo.LastWriteTimeUtc, fileInfo.Length);
                 var path = fileInfo.FullName;
+
                 File = new Lazy<MsBuildFile>(() => new MsBuildFile(new FileInfo(path), XDocument.Load(path, LoadOptions.SetLineInfo)),
                                              LazyThreadSafetyMode.ExecutionAndPublication);
             }

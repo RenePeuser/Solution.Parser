@@ -11,7 +11,8 @@ using Microsoft.CodeAnalysis.CSharp;
 namespace Solution.Parser.CSharp
 {
     /// <summary>A built compilation and the trees inside it, by file path.</summary>
-    internal sealed record ProjectCompilation(CSharpCompilation Compilation, ImmutableDictionary<string, SyntaxTree> TreesByPath);
+    internal sealed record ProjectCompilation(CSharpCompilation Compilation,
+                                              ImmutableDictionary<string, SyntaxTree> TreesByPath);
 
     /// <summary>
     /// The caches behind a <see cref="CodeBase"/>. Everything is lazy: a file is parsed the first time
@@ -25,18 +26,29 @@ namespace Solution.Parser.CSharp
         private static readonly ConcurrentDictionary<string, MetadataReference> MetadataReferences = new(PathComparer);
 
         private readonly ImmutableDictionary<string, string> _inMemorySources;
+
         private readonly ConcurrentDictionary<string, Lazy<SyntaxTree>> _syntaxTrees = new(PathComparer);
+
         private readonly ConcurrentDictionary<string, Lazy<CSharpSyntaxTree>> _models = new(PathComparer);
+
         private readonly ConcurrentDictionary<string, Lazy<ProjectCompilation>> _compilations = new(PathComparer);
+
         private readonly ConcurrentDictionary<SyntaxTree, SemanticModel> _semanticModels = new();
+
         private readonly ConcurrentDictionary<string, PackageAssembly> _packagesByPath = new(PathComparer);
+
         private readonly ConcurrentDictionary<string, Lazy<FrozenDictionary<int, Method>>> _methodsBySpan = new(PathComparer);
+
         private readonly ImmutableHashSet<string> _sourceFiles;
+
         private readonly ImmutableDictionary<string, string> _projectKeyByFile;
+
         private int _compilationCount;
+
         private volatile bool _hasSymbols;
 
-        internal Workspace(ImmutableList<ProjectInput> projects, ImmutableDictionary<string, string> inMemorySources)
+        internal Workspace(ImmutableList<ProjectInput> projects,
+                           ImmutableDictionary<string, string> inMemorySources)
         {
             Projects = projects;
             ProjectsByKey = projects.ToImmutableDictionary(p => p.Key, PathComparer);
@@ -77,16 +89,16 @@ namespace Solution.Parser.CSharp
         internal CSharpSyntaxTree Model(string path)
         {
             return _models.GetOrAdd(path, p => new Lazy<CSharpSyntaxTree>(() =>
-                                                {
-                                                    var model = SyntaxTree(p).Parse(p);
+                                                                          {
+                                                                              var model = SyntaxTree(p).Parse(p);
 
-                                                    if (_hasSymbols)
-                                                    {
-                                                        Register(p, model);
-                                                    }
+                                                                              if (_hasSymbols)
+                                                                              {
+                                                                                  Register(p, model);
+                                                                              }
 
-                                                    return model;
-                                                })).Value;
+                                                                              return model;
+                                                                          })).Value;
         }
 
         /// <summary>
@@ -117,7 +129,8 @@ namespace Solution.Parser.CSharp
             return _compilations.GetOrAdd(projectKey, key => new Lazy<ProjectCompilation>(() => Build(ProjectsByKey[key]))).Value;
         }
 
-        internal SemanticModel SemanticModel(SyntaxTree tree, CSharpCompilation compilation)
+        internal SemanticModel SemanticModel(SyntaxTree tree,
+                                             CSharpCompilation compilation)
         {
             return _semanticModels.GetOrAdd(tree, t => compilation.GetSemanticModel(t));
         }
@@ -126,7 +139,8 @@ namespace Solution.Parser.CSharp
         internal ConcurrentDictionary<IMethodSymbol, Method> Methods { get; } = new(SymbolEqualityComparer.Default);
 
         /// <summary>The method the fast mode built for the declaration starting at the position, if the file declares one there.</summary>
-        internal Method? DeclaredMethod(string path, int spanStart)
+        internal Method? DeclaredMethod(string path,
+                                        int spanStart)
         {
             var methods = _methodsBySpan.GetOrAdd(path,
                                                   p => new Lazy<FrozenDictionary<int, Method>>(() => Model(p).Methods
@@ -141,7 +155,8 @@ namespace Solution.Parser.CSharp
             return _packagesByPath.TryGetValue(assemblyPath, out var package) ? package : null;
         }
 
-        private void Register(string path, CSharpSyntaxTree model)
+        private void Register(string path,
+                              CSharpSyntaxTree model)
         {
             if (_projectKeyByFile.TryGetValue(path, out var projectKey))
             {
@@ -157,11 +172,11 @@ namespace Solution.Parser.CSharp
         {
             return _syntaxTrees.GetOrAdd(path,
                                          p => new Lazy<SyntaxTree>(() =>
-                                         {
-                                             var code = _inMemorySources.TryGetValue(p, out var source) ? source : File.ReadAllText(p);
+                                                                   {
+                                                                       var code = _inMemorySources.TryGetValue(p, out var source) ? source : File.ReadAllText(p);
 
-                                             return Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(code, path: p);
-                                         })).Value;
+                                                                       return Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(code, path: p);
+                                                                   })).Value;
         }
 
         private ProjectCompilation Build(ProjectInput project)
@@ -197,7 +212,8 @@ namespace Solution.Parser.CSharp
                                    .Select(path => MetadataReferences.GetOrAdd(path, p => MetadataReference.CreateFromFile(p)))
                                    .Concat(TransitiveProjectReferences(project).Select(key => Compilation(key).Compilation.ToMetadataReference()));
 
-            var compilation = SourceGenerators.Run(CSharpCompilation.Create(project.AssemblyName, trees, references, inputs.CompilationOptions),
+            var compilation = SourceGenerators.Run(CSharpCompilation.Create(project.AssemblyName, trees, references,
+                                                                            inputs.CompilationOptions),
                                                    inputs.Analyzers,
                                                    inputs.ParseOptions);
 

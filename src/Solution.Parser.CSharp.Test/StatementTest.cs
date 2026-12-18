@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using AspNetCore.Simple.MsTest.Sdk;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static Solution.Parser.CSharp.Test.ParseHelper;
@@ -11,14 +11,14 @@ namespace Solution.Parser.CSharp.Test
         private static Method ParseMethod(string body)
         {
             return ParseCode($$"""
-                public class Holder
-                {
-                    public async Task Go(object input)
-                    {
-                {{body}}
-                    }
-                }
-                """).Classes.Single().Methods.Single();
+                               public class Holder
+                               {
+                                   public async Task Go(object input)
+                                   {
+                               {{body}}
+                                   }
+                               }
+                               """).Classes.Single().Methods.Single();
         }
 
         /// <summary>The async rules searched the body for "try" as text.</summary>
@@ -26,22 +26,22 @@ namespace Solution.Parser.CSharp.Test
         public void Try_Catch_Is_Taken_Apart()
         {
             var method = ParseMethod("""
-                        try
-                        {
-                            await SaveAsync();
-                        }
-                        catch (HttpRequestException ex) when (ex.StatusCode == 404)
-                        {
-                            throw;
-                        }
-                        catch (Exception)
-                        {
-                        }
-                        finally
-                        {
-                            Cleanup();
-                        }
-                """);
+                                             try
+                                             {
+                                                 await SaveAsync();
+                                             }
+                                             catch (HttpRequestException ex) when (ex.StatusCode == 404)
+                                             {
+                                                 throw;
+                                             }
+                                             catch (Exception)
+                                             {
+                                             }
+                                             finally
+                                             {
+                                                 Cleanup();
+                                             }
+                                     """);
 
             var tryStatement = method.TryStatements.Single();
 
@@ -74,7 +74,7 @@ namespace Solution.Parser.CSharp.Test
                                because: "an empty catch (Exception) swallows everything, the classic finding",
                                fix: "Set CatchesAnyException for Exception and IsEmpty for a block without statements");
 
-            Assert.That.AreEqual<string>(["SaveAsync"],
+            Assert.That.AreEqual(["SaveAsync"],
                                          tryStatement.Block.Invocations.Select(i => i.Name),
                                          because: "a rule asks which calls are protected by the try",
                                          fix: "Cut the calls of a statement out of the member's calls by span");
@@ -84,18 +84,18 @@ namespace Solution.Parser.CSharp.Test
         public void Switch_Statement_Is_Taken_Apart()
         {
             var method = ParseMethod("""
-                        switch (input)
-                        {
-                            case "admin":
-                            case "root":
-                                Grant();
-                                break;
-                            case int count when count > 10:
-                                break;
-                            default:
-                                throw new ArgumentOutOfRangeException(nameof(input));
-                        }
-                """);
+                                             switch (input)
+                                             {
+                                                 case "admin":
+                                                 case "root":
+                                                     Grant();
+                                                     break;
+                                                 case int count when count > 10:
+                                                     break;
+                                                 default:
+                                                     throw new ArgumentOutOfRangeException(nameof(input));
+                                             }
+                                     """);
 
             var switchStatement = method.SwitchStatements.Single();
 
@@ -109,7 +109,7 @@ namespace Solution.Parser.CSharp.Test
                                  because: "two labels sharing statements are one section",
                                  fix: "Build one SwitchSection per SwitchSectionSyntax");
 
-            Assert.That.AreEqual<string>(["admin", "root"],
+            Assert.That.AreEqual(["admin", "root"],
                                          switchStatement.Sections[0].Labels.Select(l => l.Value?.StringValue ?? string.Empty),
                                          because: "the values of the labels are what a rule compares",
                                          fix: "Classify the value of each CaseSwitchLabelSyntax");
@@ -133,17 +133,17 @@ namespace Solution.Parser.CSharp.Test
         public void Switch_Expression_Is_Taken_Apart()
         {
             var method = ParseMethod("""
-                        var label = input switch
-                        {
-                            int n when n > 0 => "positive",
-                            null => "none",
-                            _ => "other"
-                        };
-                """);
+                                             var label = input switch
+                                             {
+                                                 int n when n > 0 => "positive",
+                                                 null => "none",
+                                                 _ => "other"
+                                             };
+                                     """);
 
             var switchExpression = method.SwitchExpressions.Single();
 
-            Assert.That.AreEqual<string>(["int n", "null", "_"],
+            Assert.That.AreEqual(["int n", "null", "_"],
                                          switchExpression.Arms.Select(a => a.Pattern),
                                          because: "every arm is reported with its pattern",
                                          fix: "Take the pattern of each SwitchExpressionArmSyntax");
@@ -162,18 +162,18 @@ namespace Solution.Parser.CSharp.Test
         public void Statements_Are_Nested_And_Flat()
         {
             var method = ParseMethod("""
-                        if (input is null)
-                        {
-                            return;
-                        }
-                        else if (input is string)
-                        {
-                            foreach (var item in items) { await item.SaveAsync(); }
-                        }
-                        lock (_gate) { Count++; }
-                """);
+                                             if (input is null)
+                                             {
+                                                 return;
+                                             }
+                                             else if (input is string)
+                                             {
+                                                 foreach (var item in items) { await item.SaveAsync(); }
+                                             }
+                                             lock (_gate) { Count++; }
+                                     """);
 
-            Assert.That.AreEqual<StatementKind>([StatementKind.If, StatementKind.Lock],
+            Assert.That.AreEqual([StatementKind.If, StatementKind.Lock],
                                                 method.BodyStatements.Select(s => s.Kind),
                                                 because: "the body holds its statements nested, an if with its branches",
                                                 fix: "Build the statements of the body block only");
@@ -215,13 +215,13 @@ namespace Solution.Parser.CSharp.Test
         public void Lambdas_Are_Reported_With_Their_Statements()
         {
             var method = ParseMethod("""
-                        app.MapGet("/", static async (int id, CancellationToken token) =>
-                        {
-                            var user = await Load(id);
-                            return user;
-                        });
-                        var ids = users.Select(u => u.Id);
-                """);
+                                             app.MapGet("/", static async (int id, CancellationToken token) =>
+                                             {
+                                                 var user = await Load(id);
+                                                 return user;
+                                             });
+                                             var ids = users.Select(u => u.Id);
+                                     """);
 
             Assert.That.HasCount(2,
                                  method.Lambdas,
@@ -234,12 +234,12 @@ namespace Solution.Parser.CSharp.Test
                                because: "a rule about endpoint handlers inspects the shape of the lambda",
                                fix: "Read the modifiers and the body kind of the lambda");
 
-            Assert.That.AreEqual<string>(["int", "CancellationToken"],
+            Assert.That.AreEqual(["int", "CancellationToken"],
                                          handler.Parameters.Select(p => p.Type),
                                          because: "the parameters of a handler are what the minimal API rules check",
                                          fix: "Map the parameter list of the lambda");
 
-            Assert.That.AreEqual<StatementKind>([StatementKind.LocalDeclaration, StatementKind.Return],
+            Assert.That.AreEqual([StatementKind.LocalDeclaration, StatementKind.Return],
                                                 handler.Statements.Select(s => s.Kind),
                                                 because: "a block bodied lambda has statements of its own",
                                                 fix: "Build the statements of the lambda block");
@@ -254,16 +254,16 @@ namespace Solution.Parser.CSharp.Test
         public void Top_Level_Statements_Are_Typed()
         {
             var tree = ParseCode("""
-                var builder = WebApplication.CreateBuilder(args);
-                if (builder.Environment.IsDevelopment()) { builder.Services.AddDevTools(); }
-                """);
+                                 var builder = WebApplication.CreateBuilder(args);
+                                 if (builder.Environment.IsDevelopment()) { builder.Services.AddDevTools(); }
+                                 """);
 
-            Assert.That.AreEqual<StatementKind>([StatementKind.LocalDeclaration, StatementKind.If],
+            Assert.That.AreEqual([StatementKind.LocalDeclaration, StatementKind.If],
                                                 tree.Statements.Select(s => s.Kind),
                                                 because: "top level statements are statements like those in a body",
                                                 fix: "Build the global statements through the StatementBuilder");
 
-            Assert.That.AreEqual<string>(["IsDevelopment", "AddDevTools"],
+            Assert.That.AreEqual(["IsDevelopment", "AddDevTools"],
                                          tree.Statements[1].Invocations.Select(i => i.Name),
                                          because: "a rule about the program file asks which calls a statement makes",
                                          fix: "Collect the calls of the top level statements");

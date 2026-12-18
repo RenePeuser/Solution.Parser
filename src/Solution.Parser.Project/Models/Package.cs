@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 
 namespace Solution.Parser.Project
 {
@@ -6,7 +6,9 @@ namespace Solution.Parser.Project
     [DebuggerDisplay("{Id} {Version}")]
     public class Package
     {
-        internal Package(string id, string version, string targetFramework)
+        internal Package(string id,
+                         string version,
+                         string targetFramework)
         {
             Id = id;
             Version = version;

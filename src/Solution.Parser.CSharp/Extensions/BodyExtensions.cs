@@ -42,7 +42,9 @@ namespace Solution.Parser.CSharp
 
     internal static class BodyExtensions
     {
-        internal static MemberBody ToMemberBody(this BlockSyntax? block, ArrowExpressionClauseSyntax? expressionBody, string filePath)
+        internal static MemberBody ToMemberBody(this BlockSyntax? block,
+                                                ArrowExpressionClauseSyntax? expressionBody,
+                                                string filePath)
         {
             if (block is not null)
             {
@@ -76,9 +78,9 @@ namespace Solution.Parser.CSharp
                                       scan.Variables.Select(v => v.ToLocalVariableOrNull(filePath, invocations)).OfType<LocalVariable>().ToImmutableList(),
                                       IsExpressionBodied: true,
                                       IsIterator: false).WithElementsOf([], scan, filePath) with
-                       {
-                           ExpressionBody = expressionBody.Expression.ToExpression(filePath)
-                       };
+                {
+                    ExpressionBody = expressionBody.Expression.ToExpression(filePath)
+                };
             }
 
             return new MemberBody(string.Empty,
@@ -95,7 +97,8 @@ namespace Solution.Parser.CSharp
         /// The top level statements of a file as one body, so each of them answers the same questions as a
         /// statement in a method: its loops, awaits, variables and the like.
         /// </summary>
-        internal static MemberBody ToTopLevelBody(this IReadOnlyList<StatementSyntax> statements, string filePath)
+        internal static MemberBody ToTopLevelBody(this IReadOnlyList<StatementSyntax> statements,
+                                                  string filePath)
         {
             var scan = BodyScan.OfTopLevel(statements);
             var invocations = scan.Invocations.ToInvocations(filePath);
@@ -111,7 +114,8 @@ namespace Solution.Parser.CSharp
         }
 
         /// <summary>Expressions that sit in no body, initializers and attribute arguments, read as one body.</summary>
-        internal static MemberBody ToExpressionsBody(this IReadOnlyList<ExpressionSyntax> expressions, string filePath)
+        internal static MemberBody ToExpressionsBody(this IReadOnlyList<ExpressionSyntax> expressions,
+                                                     string filePath)
         {
             var scan = BodyScan.OfExpressions(expressions);
             var invocations = scan.Invocations.ToInvocations(filePath);
@@ -126,7 +130,10 @@ namespace Solution.Parser.CSharp
                                   IsIterator: false).WithElementsOf([], scan, filePath);
         }
 
-        private static MemberBody WithElementsOf(this MemberBody body, IEnumerable<StatementSyntax> bodyStatements, BodyScan scan, string filePath)
+        private static MemberBody WithElementsOf(this MemberBody body,
+                                                 IEnumerable<StatementSyntax> bodyStatements,
+                                                 BodyScan scan,
+                                                 string filePath)
         {
             var builder = new StatementBuilder(filePath, body.Invocations, body.LocalVariables);
 
@@ -150,7 +157,8 @@ namespace Solution.Parser.CSharp
         /// <summary>
         /// The local functions of the block, including those nested inside another local function.
         /// </summary>
-        internal static ImmutableList<LocalFunction> ToLocalFunctions(this SyntaxNode node, string filePath)
+        internal static ImmutableList<LocalFunction> ToLocalFunctions(this SyntaxNode node,
+                                                                      string filePath)
         {
             return node.DescendantNodes()
                        .OfType<LocalFunctionStatementSyntax>()

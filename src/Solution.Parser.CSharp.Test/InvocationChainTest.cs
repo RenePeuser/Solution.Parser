@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using AspNetCore.Simple.MsTest.Sdk;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static Solution.Parser.CSharp.Test.ParseHelper;
@@ -12,24 +12,24 @@ namespace Solution.Parser.CSharp.Test
         private static Method ParseMethod(string body)
         {
             return ParseCode($$"""
-                public static class Endpoints
-                {
-                    public static void Map(IEndpointRouteBuilder app)
-                    {
-                {{body}}
-                    }
-                }
-                """).Classes.Single().Methods.Single();
+                               public static class Endpoints
+                               {
+                                   public static void Map(IEndpointRouteBuilder app)
+                                   {
+                               {{body}}
+                                   }
+                               }
+                               """).Classes.Single().Methods.Single();
         }
 
         [TestMethod]
         public void Fluent_Calls_Form_One_Chain()
         {
             var method = ParseMethod("""
-                        app.MapGet("/users", GetUsers)
-                           .WithName("GetUsers")
-                           .RequireAuthorization();
-                """);
+                                             app.MapGet("/users", GetUsers)
+                                                .WithName("GetUsers")
+                                                .RequireAuthorization();
+                                     """);
 
             var chain = method.InvocationChains.Single();
 
@@ -43,7 +43,7 @@ namespace Solution.Parser.CSharp.Test
                                  because: "the root is what the first call is made on",
                                  fix: "Take the target of the first call");
 
-            Assert.That.AreEqual<string>(["WithName", "RequireAuthorization"],
+            Assert.That.AreEqual(["WithName", "RequireAuthorization"],
                                          chain.After("MapGet").Select(c => c.Name),
                                          because: "a rule asks what is chained after the registration",
                                          fix: "Return the calls after the first one with the name");
@@ -58,8 +58,8 @@ namespace Solution.Parser.CSharp.Test
         public void Receiver_Is_The_Same_Instance_As_In_The_Member()
         {
             var method = ParseMethod("""
-                        var name = users.FirstOrDefault()?.GetName()!.Trim();
-                """);
+                                             var name = users.FirstOrDefault()?.GetName()!.Trim();
+                                     """);
 
             var trim = method.Invocations.Named("Trim").Single();
 
@@ -68,7 +68,7 @@ namespace Solution.Parser.CSharp.Test
                                 because: "a rule follows the chain by reference into the member's calls, through ?. and !",
                                 fix: "Build the receiver first and share it through the cache in ToInvocations");
 
-            Assert.That.AreEqual<string>(["FirstOrDefault", "GetName", "Trim"],
+            Assert.That.AreEqual(["FirstOrDefault", "GetName", "Trim"],
                                          trim.ChainUpToHere().Select(c => c.Name),
                                          because: "the chain up to a call starts at its first call",
                                          fix: "Walk Receiver until it is null and reverse");
@@ -82,15 +82,15 @@ namespace Solution.Parser.CSharp.Test
         public void Chained_Conditional_Calls_Find_Their_Own_Receiver()
         {
             var method = ParseMethod("""
-                        var value = source?.Load()?.Parse()?.Value();
-                """);
+                                             var value = source?.Load()?.Parse()?.Value();
+                                     """);
 
-            Assert.That.AreEqual<string>(["Load", "Parse", "Value"],
+            Assert.That.AreEqual(["Load", "Parse", "Value"],
                                          method.Invocations.Named("Value").Single().ChainUpToHere().Select(c => c.Name),
                                          because: "each ?. call is made on the result of the one before it",
                                          fix: "Take the conditional access whose WhenNotNull holds the binding, not the nearest one");
 
-            Assert.That.AreEqual<string>(["source", "source?.Load()", "source?.Load()?.Parse()"],
+            Assert.That.AreEqual(["source", "source?.Load()", "source?.Load()?.Parse()"],
                                          method.Invocations.OrderBy(i => i.Location.SpanStart).Select(i => i.Target ?? string.Empty),
                                          because: "the target of a ?. call is what stands before its own ?.",
                                          fix: "Take the conditional access whose WhenNotNull holds the binding, not the nearest one");
@@ -100,11 +100,11 @@ namespace Solution.Parser.CSharp.Test
         public void Every_Call_Is_In_Exactly_One_Chain()
         {
             var method = ParseMethod("""
-                        app.MapGroup("/api").MapGet("/", Handle(Build()));
-                        Log();
-                """);
+                                             app.MapGroup("/api").MapGet("/", Handle(Build()));
+                                             Log();
+                                     """);
 
-            Assert.That.AreEqual<string>(["MapGroup > MapGet", "Handle", "Build", "Log"],
+            Assert.That.AreEqual(["MapGroup > MapGet", "Handle", "Build", "Log"],
                                          method.InvocationChains.Select(c => string.Join(" > ", c.Names)),
                                          because: "an argument call is a chain of its own, and a lone call is a chain of one",
                                          fix: "Start a chain at every call that no other call is made on");

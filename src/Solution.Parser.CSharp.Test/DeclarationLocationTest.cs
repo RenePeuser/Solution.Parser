@@ -15,65 +15,65 @@ namespace Solution.Parser.CSharp.Test
     public class DeclarationLocationTest
     {
         private const string Fields = """
-            public class Holder
-            {
-                private int _count;
+                                      public class Holder
+                                      {
+                                          private int _count;
 
-                [Obsolete("old")]
-                private static readonly string Name = "x";
+                                          [Obsolete("old")]
+                                          private static readonly string Name = "x";
 
-                private int _a, _b = 2;
-            }
-            """;
+                                          private int _a, _b = 2;
+                                      }
+                                      """;
 
         private const string Body = """
-            public class Holder
-            {
-                public async Task Go(object input, Dictionary<string, int> pairs, int[] items)
-                {
-                    var count = 3;
-                    int a = 1, b = 2;
-                    using var stream = Open();
-                    using (var reader = Open())
-                    {
-                    }
+                                    public class Holder
+                                    {
+                                        public async Task Go(object input, Dictionary<string, int> pairs, int[] items)
+                                        {
+                                            var count = 3;
+                                            int a = 1, b = 2;
+                                            using var stream = Open();
+                                            using (var reader = Open())
+                                            {
+                                            }
 
-                    for (var i = 0; i < items.Length; i++)
-                    {
-                    }
+                                            for (var i = 0; i < items.Length; i++)
+                                            {
+                                            }
 
-                    foreach (var item in items)
-                    {
-                    }
+                                            foreach (var item in items)
+                                            {
+                                            }
 
-                    foreach (var (key, value) in pairs)
-                    {
-                    }
+                                            foreach (var (key, value) in pairs)
+                                            {
+                                            }
 
-                    try
-                    {
-                    }
-                    catch (InvalidOperationException exception)
-                    {
-                    }
+                                            try
+                                            {
+                                            }
+                                            catch (InvalidOperationException exception)
+                                            {
+                                            }
 
-                    int.TryParse("1", out var parsed);
+                                            int.TryParse("1", out var parsed);
 
-                    if (input is string text)
-                    {
-                    }
+                                            if (input is string text)
+                                            {
+                                            }
 
-                    var (left, right) = (1, 2);
-                }
-            }
-            """;
+                                            var (left, right) = (1, 2);
+                                        }
+                                    }
+                                    """;
 
         [TestMethod]
         public void Field_Location_Is_The_Text_Of_Its_SourceCode()
         {
             var fields = ParseCode(Fields).Classes.Single().Fields;
 
-            Assert.That.AreEqual<string>(fields.Select(field => field.SourceCode),
+            Assert.That.AreEqual(fields.Select(field => field.SourceCode),
                                          fields.Select(field => TextAt(Fields, field.Location)),
                                          because: "Location must be the place of the text SourceCode quotes, attributes included",
                                          fix: "Give a field the location of its FieldDeclarationSyntax, not of its declarator");
@@ -84,7 +84,7 @@ namespace Solution.Parser.CSharp.Test
         {
             var fields = ParseCode(Fields).Classes.Single().Fields.Where(field => field.IsPartOfMultiVariableDeclaration).ToList();
 
-            Assert.That.AreEqual<string>(["_a", "_b"],
+            Assert.That.AreEqual(["_a", "_b"],
                                          fields.Select(field => field.Name),
                                          because: "'private int _a, _b = 2;' still reports one field per variable",
                                          fix: "Create one Field per VariableDeclaratorSyntax");
@@ -100,7 +100,7 @@ namespace Solution.Parser.CSharp.Test
         {
             var variables = ParseCode(Body).Classes.Single().Methods.Single().LocalVariables;
 
-            Assert.That.AreEqual<string>(variables.Select(variable => $"{variable.Name}: {variable.SourceCode}"),
+            Assert.That.AreEqual(variables.Select(variable => $"{variable.Name}: {variable.SourceCode}"),
                                          variables.Select(variable => $"{variable.Name}: {TextAt(Body, variable.Location)}"),
                                          because: "for every kind of variable Location must be the place of the text SourceCode quotes",
                                          fix: "Give the variable the location of the node or span its SourceCode is cut from");
@@ -126,7 +126,7 @@ namespace Solution.Parser.CSharp.Test
                 ["right"] = "var (left, right)"
             };
 
-            Assert.That.AreEqual<string>(expected.Select(pair => $"{pair.Key}: {pair.Value}"),
+            Assert.That.AreEqual(expected.Select(pair => $"{pair.Key}: {pair.Value}"),
                                          expected.Keys.Select(name => $"{name}: {TextAt(Body, variables[name].Location)}"),
                                          because: "a finding on a variable points at what the variable's SourceCode shows",
                                          fix: "Check the location per LocalVariableKind in LocalVariableExtensions");
@@ -141,7 +141,12 @@ namespace Solution.Parser.CSharp.Test
             var forEach = method.ForEachLoops.First();
             var usingStatement = method.UsingStatements.Single();
 
-            var expected = new { Declaration = "a, b", ForEach = "item", Using = "reader" };
+            var expected = new
+            {
+                Declaration = "a, b",
+                ForEach = "item",
+                Using = "reader"
+            };
 
             var current = new
             {
@@ -155,7 +160,8 @@ namespace Solution.Parser.CSharp.Test
                                  fix: "Order and find the variables of a statement by LocalVariable.NameStart in StatementBuilder");
         }
 
-        private static string TextAt(string code, CodeLocation location)
+        private static string TextAt(string code,
+                                     CodeLocation location)
         {
             return code.Substring(location.SpanStart, location.SpanLength);
         }

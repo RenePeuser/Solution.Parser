@@ -23,11 +23,14 @@ namespace Solution.Parser.Xaml
                                                          new XTypeParser(),
                                                          new XStaticParser(),
                                                          new XNullParser(),
+
                                                          // Anything else keeps its name and arguments
                                                          // rather than being thrown away.
                                                          new GenericMarkupExtensionParser());
 
-        internal PropertyValue Parse(string? value, XamlLocation location, XamlParseContext context)
+        internal PropertyValue Parse(string? value,
+                                     XamlLocation location,
+                                     XamlParseContext context)
         {
             if (value is null)
             {

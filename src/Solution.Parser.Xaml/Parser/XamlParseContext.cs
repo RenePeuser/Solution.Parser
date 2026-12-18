@@ -16,9 +16,11 @@ namespace Solution.Parser.Xaml
     internal sealed class XamlParseContext
     {
         private readonly ImmutableList<XamlDiagnostic>.Builder _diagnostics = ImmutableList.CreateBuilder<XamlDiagnostic>();
+
         private readonly PropertyValueParser _valueParser;
 
-        internal XamlParseContext(string filePath, PropertyValueParser valueParser)
+        internal XamlParseContext(string filePath,
+                                  PropertyValueParser valueParser)
         {
             FilePath = filePath;
             _valueParser = valueParser;
@@ -28,7 +30,8 @@ namespace Solution.Parser.Xaml
 
         internal ImmutableList<XamlDiagnostic> Diagnostics => _diagnostics.ToImmutable();
 
-        internal PropertyValue ParseValue(string value, XamlLocation location)
+        internal PropertyValue ParseValue(string value,
+                                          XamlLocation location)
         {
             return _valueParser.Parse(value, location, this);
         }
@@ -38,7 +41,9 @@ namespace Solution.Parser.Xaml
             return xObject.ToXamlLocation(FilePath);
         }
 
-        internal void Report(string id, string message, XamlLocation location)
+        internal void Report(string id,
+                             string message,
+                             XamlLocation location)
         {
             _diagnostics.Add(new XamlDiagnostic(id, message, location));
         }

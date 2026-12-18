@@ -13,7 +13,7 @@ namespace Solution.Parser.Xaml.Test
         public void A_Directive_Is_Distinguishable_From_A_Property_Of_The_Same_Name()
         {
             var textBlock = ParseFragment("""<TextBlock x:Name="Title" Name="Other" />""")
-                .OfTypeName("TextBlock").Single();
+                            .OfTypeName("TextBlock").Single();
 
             var directive = textBlock.Properties.Single(p => p.IsXamlDirective);
             var plain = textBlock.Properties.Single(p => !p.IsXamlDirective);
@@ -105,10 +105,10 @@ namespace Solution.Parser.Xaml.Test
         public void A_Data_Context_Is_Only_Reported_When_It_Is_Set()
         {
             var tree = ParseFragment("""
-                <Grid DataContext="{x:Static local:Locator.Main}">
-                  <Button />
-                </Grid>
-                """);
+                                     <Grid DataContext="{x:Static local:Locator.Main}">
+                                       <Button />
+                                     </Grid>
+                                     """);
 
             Assert.That.IsNull(tree.OfTypeName("Button").Single().DataContext,
                                because: "the button sets no data context, and the old parser gave every element an empty one",
@@ -138,12 +138,12 @@ namespace Solution.Parser.Xaml.Test
         public void A_Location_Points_At_The_Line_The_Element_Is_Written_On()
         {
             var tree = ParseXaml("""
-                <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
-                  <Grid>
-                    <Button />
-                  </Grid>
-                </UserControl>
-                """);
+                                 <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+                                   <Grid>
+                                     <Button />
+                                   </Grid>
+                                 </UserControl>
+                                 """);
 
             var button = tree.OfTypeName("Button").Single();
 

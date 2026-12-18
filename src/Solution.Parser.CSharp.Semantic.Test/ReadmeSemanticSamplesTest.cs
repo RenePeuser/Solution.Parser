@@ -14,21 +14,21 @@ namespace Solution.Parser.CSharp.Semantic.Test
         public void No_Thread_Sleep_However_It_Is_Written()
         {
             var code = WithSymbols("""
-                using System.Threading;
-                using static System.Threading.Thread;
+                                   using System.Threading;
+                                   using static System.Threading.Thread;
 
-                public class Poller
-                {
-                    public void Wait() => Thread.Sleep(100);
-                    public void Nap() => Sleep(100);
-                }
+                                   public class Poller
+                                   {
+                                       public void Wait() => Thread.Sleep(100);
+                                       public void Nap() => Sleep(100);
+                                   }
 
-                public class Bed
-                {
-                    public void Sleep(string reason) { }
-                    public void Rest() => Sleep("tired");
-                }
-                """);
+                                   public class Bed
+                                   {
+                                       public void Sleep(string reason) { }
+                                       public void Rest() => Sleep("tired");
+                                   }
+                                   """);
 
             var findings = from call in code.AllTrees.Invocations
                            where call.Method?.FullyQualifiedName == "System.Threading.Thread.Sleep"

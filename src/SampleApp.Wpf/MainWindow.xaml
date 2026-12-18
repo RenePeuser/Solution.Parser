@@ -46,7 +46,9 @@
             <Button x:Name="SaveButton"
                     Command="{Binding SaveCommand}"
                     IsEnabled="{Binding IsBusy}"
-                    Style="{StaticResource PrimaryButton}">Save</Button>
+                    Style="{StaticResource PrimaryButton}">
+                Save
+            </Button>
         </StackPanel>
     </Grid>
 </Window>

@@ -230,7 +230,8 @@ namespace Solution.Parser.CSharp
             return Innermost(AllTypesOfFile.Where(type => !ReferenceEquals(type, element)), element);
         }
 
-        private T? Innermost<T>(IEnumerable<T> candidates, CodeElement element)
+        private T? Innermost<T>(IEnumerable<T> candidates,
+                                CodeElement element)
             where T : CodeElement
         {
             if (element.FilePath != FileName)
@@ -312,11 +313,15 @@ namespace Solution.Parser.CSharp
                                             .Concat(Types.SelectMany(t => t.Indexers).SelectMany(i => i.Parameters))
                                             .Concat(Lambdas.SelectMany(l => l.Parameters))
                                             .Where(p => p.Name.Length > 0)
-                                            .Select(p => new NamedValue(p.Name, p.TypeReference, NamedValueKind.Parameter, p));
+                                            .Select(p => new NamedValue(p.Name, p.TypeReference, NamedValueKind.Parameter,
+                                                                        p));
 
-            return parameters.Concat(Fields.Select(f => new NamedValue(f.Name, f.TypeReference, NamedValueKind.Field, f)))
-                             .Concat(Properties.Select(p => new NamedValue(p.Name, p.TypeReference, NamedValueKind.Property, p)))
-                             .Concat(LocalVariables.Select(v => new NamedValue(v.Name, v.TypeReference, NamedValueKind.LocalVariable, v)))
+            return parameters.Concat(Fields.Select(f => new NamedValue(f.Name, f.TypeReference, NamedValueKind.Field,
+                                                                       f)))
+                             .Concat(Properties.Select(p => new NamedValue(p.Name, p.TypeReference, NamedValueKind.Property,
+                                                                           p)))
+                             .Concat(LocalVariables.Select(v => new NamedValue(v.Name, v.TypeReference, NamedValueKind.LocalVariable,
+                                                                               v)))
                              .Distinct();
         }
 
@@ -330,24 +335,25 @@ namespace Solution.Parser.CSharp
             return
             [
                 type,
-                ..type.Constructors.Where(c => !c.IsPrimary),
-                ..type.Fields,
-                ..type.Properties,
-                ..type.Methods,
-                ..type.Events,
-                ..type.EventFields,
-                ..type.Indexers,
-                ..type.Operators,
-                ..type.Finalizers,
-                ..type.Delegates,
-                ..type.ExtensionBlocks.SelectMany(b => b.Methods),
-                ..type.ExtensionBlocks.SelectMany(b => b.Properties),
-                ..type.ExtensionBlocks.SelectMany(b => b.Operators)
+                .. type.Constructors.Where(c => !c.IsPrimary),
+                .. type.Fields,
+                .. type.Properties,
+                .. type.Methods,
+                .. type.Events,
+                .. type.EventFields,
+                .. type.Indexers,
+                .. type.Operators,
+                .. type.Finalizers,
+                .. type.Delegates,
+                .. type.ExtensionBlocks.SelectMany(b => b.Methods),
+                .. type.ExtensionBlocks.SelectMany(b => b.Properties),
+                .. type.ExtensionBlocks.SelectMany(b => b.Operators)
             ];
         }
 
         /// <summary>The members' elements merged with those outside bodies, by position in the file.</summary>
-        private static ImmutableList<T> InSourceOrder<T>(IEnumerable<T> inBodies, ImmutableList<T> outsideBodies)
+        private static ImmutableList<T> InSourceOrder<T>(IEnumerable<T> inBodies,
+                                                         ImmutableList<T> outsideBodies)
             where T : CodeElement
         {
             return outsideBodies.IsEmpty

@@ -18,22 +18,24 @@ namespace Solution.Parser.CSharp.Semantic.Test
         private const string ConsumerApiFix = "Check the shortcut, it has to answer what the long way answers";
 
         private const string Client = """
-            using System.Net.Http;
-            using System.Threading.Tasks;
+                                      using System.Net.Http;
+                                      using System.Threading.Tasks;
 
-            public static class ClientExtensions
-            {
-                public static Task AssertPostAsync(this HttpClient client, string url, string body, bool writeResponse = true) => Task.CompletedTask;
-            }
+                                      public static class ClientExtensions
+                                      {
+                                          public static Task AssertPostAsync(this HttpClient client, string url, string body, bool writeResponse = true) => Task.CompletedTask;
+                                      }
 
-            """;
+                                      """;
 
         [TestMethod]
         public void Find_Locates_And_Parses_The_Solution_From_The_Running_Assembly()
         {
             var solution = SolutionFile.Find("Solution.Parser.sln");
 
-            Assert.That.AreEqual("Solution.Parser.sln", solution.FileInfo.Name, because: "the search walks up from the test output into the repository", fix: ConsumerApiFix);
+            Assert.That.AreEqual("Solution.Parser.sln", solution.FileInfo.Name, because: "the search walks up from the test output into the repository",
+                                 fix: ConsumerApiFix);
+
             Assert.That.IsFalse(solution.HasSymbols, because: "without a mode the syntax comes on first use, as with Parse()", fix: ConsumerApiFix);
         }
 
@@ -42,7 +44,8 @@ namespace Solution.Parser.CSharp.Semantic.Test
         {
             var solution = SolutionFile.Find("Solution.Parser");
 
-            Assert.That.AreEqual("Solution.Parser", solution.Name, because: "a name without extension means sln or slnx", fix: ConsumerApiFix);
+            Assert.That.AreEqual("Solution.Parser", solution.Name, because: "a name without extension means sln or slnx",
+                                 fix: ConsumerApiFix);
         }
 
         [TestMethod]
@@ -58,8 +61,12 @@ namespace Solution.Parser.CSharp.Semantic.Test
         {
             var project = SolutionFile.Find("Solution.Parser.sln").Project("Solution.Parser.CSharp");
 
-            Assert.That.AreEqual("Solution.Parser.CSharp", project.Name, because: "the name is the csproj file name without extension", fix: ConsumerApiFix);
-            Assert.That.AreEqual(project.FileInfo.FullName, project.Path, because: "Path is the full path of the csproj", fix: ConsumerApiFix);
+            Assert.That.AreEqual("Solution.Parser.CSharp", project.Name, because: "the name is the csproj file name without extension",
+                                 fix: ConsumerApiFix);
+
+            Assert.That.AreEqual(project.FileInfo.FullName, project.Path, because: "Path is the full path of the csproj",
+                                 fix: ConsumerApiFix);
+
             Assert.That.IsTrue(project.Trees.Count > 0, because: "the project hands out its code right away", fix: ConsumerApiFix);
         }
 
@@ -82,23 +89,26 @@ namespace Solution.Parser.CSharp.Semantic.Test
 
             var parsed = SolutionFile.Parse(found.Path);
 
-            Assert.That.AreEqual(found.Path, parsed.Path, because: "Parse takes the path Find walked to", fix: ConsumerApiFix);
-            Assert.That.AreEqual(found.Projects.Count, parsed.Projects.Count, because: "both read the same file", fix: ConsumerApiFix);
+            Assert.That.AreEqual(found.Path, parsed.Path, because: "Parse takes the path Find walked to",
+                                 fix: ConsumerApiFix);
+
+            Assert.That.AreEqual(found.Projects.Count, parsed.Projects.Count, because: "both read the same file",
+                                 fix: ConsumerApiFix);
         }
 
         [TestMethod]
         public void Passes_Answers_By_Position_By_Name_And_By_Default()
         {
             var code = CodeBase.FromSource(Client + """
-                public class Tests
-                {
-                    private readonly HttpClient Client = new();
+                                                    public class Tests
+                                                    {
+                                                        private readonly HttpClient Client = new();
 
-                    public async Task Positional() => await Client.AssertPostAsync("url", "body", true);
-                    public async Task Named() => await Client.AssertPostAsync("url", "body", writeResponse: false);
-                    public async Task Default() => await Client.AssertPostAsync("url", "body");
-                }
-                """).WithSymbols();
+                                                        public async Task Positional() => await Client.AssertPostAsync("url", "body", true);
+                                                        public async Task Named() => await Client.AssertPostAsync("url", "body", writeResponse: false);
+                                                        public async Task Default() => await Client.AssertPostAsync("url", "body");
+                                                    }
+                                                    """).WithSymbols();
 
             var calls = code.AllTrees.Invocations.Named("AssertPostAsync");
 
@@ -112,11 +122,11 @@ namespace Solution.Parser.CSharp.Semantic.Test
         public void Passes_Is_False_For_A_Call_That_Does_Not_Resolve()
         {
             var code = CodeBase.FromSource("""
-                public class Tests
-                {
-                    public void Go() => Missing.Call(true);
-                }
-                """).WithSymbols();
+                                           public class Tests
+                                           {
+                                               public void Go() => Missing.Call(true);
+                                           }
+                                           """).WithSymbols();
 
             Assert.That.IsFalse(code.AllTrees.Invocations.Single().Passes("anything", true), because: "an unresolved call binds no argument", fix: ConsumerApiFix);
         }
@@ -125,16 +135,18 @@ namespace Solution.Parser.CSharp.Semantic.Test
         public void Named_Filters_Any_Declaration_And_Attributes_With_Or_Without_Suffix()
         {
             var tree = CodeBase.FromSource("""
-                using System;
+                                           using System;
 
-                public class A
-                {
-                    [Obsolete] public void Dispose() { }
-                    [ObsoleteAttribute("x")] public void Other() { }
-                }
-                """).AllTrees.Single();
+                                           public class A
+                                           {
+                                               [Obsolete] public void Dispose() { }
+                                               [ObsoleteAttribute("x")] public void Other() { }
+                                           }
+                                           """).AllTrees.Single();
 
-            Assert.That.HasCount(1, tree.Methods.Named("Dispose"), because: "Named works on methods as on calls", fix: ConsumerApiFix);
+            Assert.That.HasCount(1, tree.Methods.Named("Dispose"), because: "Named works on methods as on calls",
+                                 fix: ConsumerApiFix);
+
             Assert.That.HasCount(2,
                                  tree.Methods.SelectMany(m => m.Attributes).Named("Obsolete"),
                                  because: "an attribute matches with and without its suffix, and Named gives all of them",
@@ -154,8 +166,12 @@ namespace Solution.Parser.CSharp.Semantic.Test
 
             var exception = Assert.ThrowsExactly<CodeRuleViolationException>(() => findings.ShouldBeEmpty("Properties must be immutable"));
 
-            Assert.That.AreEqual("Properties must be immutable", exception.Rule, because: "the rule is the headline", fix: ConsumerApiFix);
-            Assert.That.AreEqual<string>(findings, exception.Findings, because: "every finding is kept as rendered", fix: ConsumerApiFix);
+            Assert.That.AreEqual("Properties must be immutable", exception.Rule, because: "the rule is the headline",
+                                 fix: ConsumerApiFix);
+
+            Assert.That.AreEqual<string>(findings, exception.Findings, because: "every finding is kept as rendered",
+                                         fix: ConsumerApiFix);
+
             Assert.That.IsTrue(exception.Message.Contains($"2 findings:{Environment.NewLine}  {findings[0]}{Environment.NewLine}  {findings[1]}", StringComparison.Ordinal),
                                because: "one finding per line keeps the locations clickable",
                                fix: ConsumerApiFix);

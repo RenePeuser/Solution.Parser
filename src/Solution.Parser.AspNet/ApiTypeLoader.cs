@@ -22,14 +22,18 @@ namespace Solution.Parser.AspNet
     public interface IApiTypeLoader
     {
         ImmutableList<Type> GetAllTypesFrom(SolutionFile parsedSolution);
-        ImmutableList<Type> GetAllTypesFrom(SolutionFile parsedSolution, DirectoryInfo assemblyDirectory);
+
+        ImmutableList<Type> GetAllTypesFrom(SolutionFile parsedSolution,
+                                            DirectoryInfo assemblyDirectory);
     }
 
     internal sealed class ApiTypeLoader(AssemblyTypeLoader assemblyTypeLoader) : IApiTypeLoader
     {
-        public ImmutableList<Type> GetAllTypesFrom(SolutionFile parsedSolution, DirectoryInfo assemblyDirectory)
+        public ImmutableList<Type> GetAllTypesFrom(SolutionFile parsedSolution,
+                                                   DirectoryInfo assemblyDirectory)
         {
             var webAppProject = parsedSolution.ProductionProjects.FirstOrDefault(p => p.Document.ToString().Contains("Sdk=\"Microsoft.NET.Sdk.Web\""));
+
             if (webAppProject.IsNull())
             {
                 throw new InvalidOperationException($"Your solution: {parsedSolution.Path} does not contain a project which is defined as Sdk=\"Microsoft.NET.Sdk.Web\"");
@@ -37,6 +41,7 @@ namespace Solution.Parser.AspNet
 
             var searchPattern = $"{webAppProject.Name}.dll";
             var assembly = assemblyDirectory.EnumerateFiles(searchPattern, SearchOption.AllDirectories).FirstOrDefault();
+
             if (assembly.IsNull())
             {
                 throw new InvalidOperationException($"Your project: '{webAppProject.Path}' path does not contain the matching assembly: '{assembly}'. Please build your project or solution before you want to create a client from");
@@ -51,6 +56,7 @@ namespace Solution.Parser.AspNet
         public ImmutableList<Type> GetAllTypesFrom(SolutionFile parsedSolution)
         {
             var webAppProject = parsedSolution.ProductionProjects.FirstOrDefault(p => p.Document.ToString().Contains("Sdk=\"Microsoft.NET.Sdk.Web\""));
+
             if (webAppProject.IsNull())
             {
                 throw new InvalidOperationException($"Your solution: {parsedSolution.Path} does not contain a project which is defined as Sdk=\"Microsoft.NET.Sdk.Web\"");
@@ -58,6 +64,7 @@ namespace Solution.Parser.AspNet
 
             var searchPattern = $"{webAppProject.Name}.dll";
             var assembly = webAppProject.FileInfo.Directory!.EnumerateFiles(searchPattern, SearchOption.AllDirectories).FirstOrDefault(file => file.FullName.Contains("Debug") && file.FullName.Contains("net7") && !file.FullName.Contains("obj"));
+
             if (assembly.IsNull())
             {
                 throw new InvalidOperationException($"Your project: '{webAppProject.Path}' path does not contain the matching assembly: '{assembly}'. Please build your project or solution before you want to create a client from");

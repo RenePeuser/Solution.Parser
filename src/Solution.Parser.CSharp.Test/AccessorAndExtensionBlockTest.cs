@@ -13,29 +13,29 @@ namespace Solution.Parser.CSharp.Test
         public void An_Accessor_Carries_Its_Body()
         {
             var holder = ParseCode("""
-                namespace Shop;
+                                   namespace Shop;
 
-                public class Cart
-                {
-                    private decimal? _total;
+                                   public class Cart
+                                   {
+                                       private decimal? _total;
 
-                    public decimal Total
-                    {
-                        get { return _total ??= Calculate(); }
-                        private set => _total = Validate(value);
-                    }
+                                       public decimal Total
+                                       {
+                                           get { return _total ??= Calculate(); }
+                                           private set => _total = Validate(value);
+                                       }
 
-                    public string Label => Format(Total);
+                                       public string Label => Format(Total);
 
-                    public int this[int i] { get => Lookup(i); }
+                                       public int this[int i] { get => Lookup(i); }
 
-                    public event EventHandler Changed
-                    {
-                        add { Subscribe(value); }
-                        remove { Unsubscribe(value); }
-                    }
-                }
-                """).Classes.Single();
+                                       public event EventHandler Changed
+                                       {
+                                           add { Subscribe(value); }
+                                           remove { Unsubscribe(value); }
+                                       }
+                                   }
+                                   """).Classes.Single();
 
             var total = holder.Properties.Single(p => p.Name == "Total");
             var getter = total.Accessors.Get!;
@@ -77,7 +77,7 @@ namespace Solution.Parser.CSharp.Test
                                because: "the add and remove accessors of an event carry their bodies",
                                fix: "Set Event.Add and Event.Remove in EventDeclarationSyntaxExtensions");
 
-            Assert.That.AreEqual<string>(["Calculate", "Validate", "Format", "Lookup", "Subscribe", "Unsubscribe"],
+            Assert.That.AreEqual(["Calculate", "Validate", "Format", "Lookup", "Subscribe", "Unsubscribe"],
                                          ParseCode(holder.SourceCode).Invocations.Select(i => i.Name),
                                          because: "a rule over every call of a file must see the calls in accessors",
                                          fix: "Include the accessors in QueryExtensions.AllMembersWithBody(TypeDeclaration), which CSharpSyntaxTree.MembersWithBody builds on");
@@ -98,23 +98,23 @@ namespace Solution.Parser.CSharp.Test
         public void An_Extension_Block_Is_Not_A_Nested_Type()
         {
             var tree = ParseCode("""
-                namespace Shop;
+                                 namespace Shop;
 
-                public static class StringExtensions
-                {
-                    extension(string value)
-                    {
-                        public bool IsBlank => string.IsNullOrWhiteSpace(value);
+                                 public static class StringExtensions
+                                 {
+                                     extension(string value)
+                                     {
+                                         public bool IsBlank => string.IsNullOrWhiteSpace(value);
 
-                        public string Shout() => value.ToUpper();
-                    }
+                                         public string Shout() => value.ToUpper();
+                                     }
 
-                    extension<T>(IEnumerable<T> source) where T : class
-                    {
-                        public static IEnumerable<T> Empty() => [];
-                    }
-                }
-                """);
+                                     extension<T>(IEnumerable<T> source) where T : class
+                                     {
+                                         public static IEnumerable<T> Empty() => [];
+                                     }
+                                 }
+                                 """);
 
             var type = tree.Classes.Single();
 
@@ -122,7 +122,8 @@ namespace Solution.Parser.CSharp.Test
                                because: "an extension block declares no type",
                                fix: "Skip ExtensionBlockDeclarationSyntax in ToTypeDeclarationOrDefault");
 
-            Assert.That.AreEqual(2, type.ExtensionBlocks.Count, because: "both blocks are reported", fix: "Build TypeDeclaration.ExtensionBlocks");
+            Assert.That.AreEqual(2, type.ExtensionBlocks.Count, because: "both blocks are reported",
+                                 fix: "Build TypeDeclaration.ExtensionBlocks");
 
             var first = type.ExtensionBlocks[0];
 
@@ -140,13 +141,13 @@ namespace Solution.Parser.CSharp.Test
                                  because: "a generic block declares its type parameters",
                                  fix: "Read the TypeParameterList of the block");
 
-            Assert.That.AreEqual<string>(["Shout", "Empty"],
+            Assert.That.AreEqual(["Shout", "Empty"],
                                          tree.Methods.Select(m => m.Name),
                                          because: "a rule over all methods must see the extension members",
                                          fix: "Include ExtensionBlocks in QueryExtensions.MethodsOf, which CSharpSyntaxTree.Methods builds on");
 
             // Member kind by member kind, as for any type: methods before property accessors.
-            Assert.That.AreEqual<string>(["ToUpper", "IsNullOrWhiteSpace"],
+            Assert.That.AreEqual(["ToUpper", "IsNullOrWhiteSpace"],
                                          tree.Invocations.Select(i => i.Name),
                                          because: "the calls in extension members count",
                                          fix: "Include ExtensionBlocks in QueryExtensions.AllMembersWithBody(TypeDeclaration)");
@@ -156,26 +157,26 @@ namespace Solution.Parser.CSharp.Test
         public void Extension_Members_Are_Flagged_Either_Way()
         {
             var tree = ParseCode("""
-                public static class Classic
-                {
-                    public static string Shout(this string value) => value.ToUpper();
-                    public static string Plain(string value) => value;
-                }
+                                 public static class Classic
+                                 {
+                                     public static string Shout(this string value) => value.ToUpper();
+                                     public static string Plain(string value) => value;
+                                 }
 
-                public static class Modern
-                {
-                    extension(string value)
-                    {
-                        public string Whisper() => value.ToLower();
-                        public bool IsBlank => value.Length == 0;
-                    }
-                }
+                                 public static class Modern
+                                 {
+                                     extension(string value)
+                                     {
+                                         public string Whisper() => value.ToLower();
+                                         public bool IsBlank => value.Length == 0;
+                                     }
+                                 }
 
-                public class Ordinary
-                {
-                    public void Go() { }
-                }
-                """);
+                                 public class Ordinary
+                                 {
+                                     public void Go() { }
+                                 }
+                                 """);
 
             var shout = tree.Methods.Named("Shout").Single();
             var whisper = tree.Methods.Named("Whisper").Single();
@@ -193,7 +194,7 @@ namespace Solution.Parser.CSharp.Test
                                 because: "a static method without this extends nothing",
                                 fix: "Only a first parameter with this makes an extension method");
 
-            Assert.That.AreEqual<bool>([true, true, false],
+            Assert.That.AreEqual([true, true, false],
                                        tree.Classes.Select(c => c.HasExtensionMembers),
                                        because: "a rule may ask which classes hold extensions",
                                        fix: "Check TypeDeclaration.HasExtensionMembers");

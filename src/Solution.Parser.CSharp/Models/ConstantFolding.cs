@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 
 namespace Solution.Parser.CSharp
@@ -24,23 +24,15 @@ namespace Solution.Parser.CSharp
 
         private static object? FoldUnchecked(Expression expression)
         {
-            switch (expression.Kind)
+            return expression.Kind switch
             {
-                case ExpressionKind.NumericLiteral:
-                    return Normalize(expression.LiteralValue);
-                case ExpressionKind.StringLiteral:
-                case ExpressionKind.BooleanLiteral:
-                case ExpressionKind.CharLiteral:
-                    return expression.LiteralValue;
-                case ExpressionKind.Unary when !expression.IsPostfix && expression.Operand is { } operand:
-                    return Unary(expression.Operator, FoldUnchecked(operand));
-                case ExpressionKind.Binary when expression.Left is { } left && expression.Right is { } right:
-                    return Binary(expression.Operator, FoldUnchecked(left), FoldUnchecked(right));
-                case ExpressionKind.Other when expression.Operand is { } wrapped && expression.SourceCode.StartsWith("checked", StringComparison.Ordinal):
-                    return FoldUnchecked(wrapped);
-                default:
-                    return null;
-            }
+                ExpressionKind.NumericLiteral => Normalize(expression.LiteralValue),
+                ExpressionKind.StringLiteral or ExpressionKind.BooleanLiteral or ExpressionKind.CharLiteral => expression.LiteralValue,
+                ExpressionKind.Unary when !expression.IsPostfix && expression.Operand is { } operand => Unary(expression.Operator, FoldUnchecked(operand)),
+                ExpressionKind.Binary when expression.Left is { } left && expression.Right is { } right => Binary(expression.Operator, FoldUnchecked(left), FoldUnchecked(right)),
+                ExpressionKind.Other when expression.Operand is { } wrapped && expression.SourceCode.StartsWith("checked", StringComparison.Ordinal) => FoldUnchecked(wrapped),
+                _ => null,
+            };
         }
 
         private static object? Normalize(object? value)
@@ -54,7 +46,8 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private static object? Unary(string? @operator, object? operand)
+        private static object? Unary(string? @operator,
+                                     object? operand)
         {
             return (@operator, operand) switch
             {
@@ -67,7 +60,9 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private static object? Binary(string? @operator, object? left, object? right)
+        private static object? Binary(string? @operator,
+                                      object? left,
+                                      object? right)
         {
             if (left is null || right is null)
             {
@@ -106,7 +101,9 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private static object? Integer(string? @operator, long l, long r)
+        private static object? Integer(string? @operator,
+                                       long l,
+                                       long r)
         {
             return @operator switch
             {
@@ -130,7 +127,9 @@ namespace Solution.Parser.CSharp
             };
         }
 
-        private static object? Real(string? @operator, double l, double r)
+        private static object? Real(string? @operator,
+                                    double l,
+                                    double r)
         {
             return @operator switch
             {

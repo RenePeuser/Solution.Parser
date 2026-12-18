@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -12,7 +12,8 @@ namespace Solution.Parser.CSharp
         /// <c>Select</c> on all cores, results in the order of the source. A failure surfaces as it would
         /// have without the parallelism, not wrapped in an AggregateException.
         /// </summary>
-        internal static ImmutableList<TResult> SelectInOrder<TSource, TResult>(this IEnumerable<TSource> source, Func<TSource, TResult> selector)
+        internal static ImmutableList<TResult> SelectInOrder<TSource, TResult>(this IEnumerable<TSource> source,
+                                                                               Func<TSource, TResult> selector)
         {
             try
             {

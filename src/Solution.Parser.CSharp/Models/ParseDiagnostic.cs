@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using Microsoft.CodeAnalysis;
 
 namespace Solution.Parser.CSharp
@@ -9,7 +9,10 @@ namespace Solution.Parser.CSharp
     /// an incomplete model.
     /// </summary>
     [DebuggerDisplay("{Severity} {Id}")]
-    public record ParseDiagnostic(string Id, DiagnosticSeverity Severity, string Message, CodeLocation Location)
+    public record ParseDiagnostic(string Id,
+                                  DiagnosticSeverity Severity,
+                                  string Message,
+                                  CodeLocation Location)
     {
         public bool IsError => Severity == DiagnosticSeverity.Error;
     }

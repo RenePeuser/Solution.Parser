@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -28,7 +28,8 @@ namespace Solution.Parser.Sln.Test
             _root.Delete(recursive: true);
         }
 
-        private FileInfo Write(string relativePath, string content)
+        private FileInfo Write(string relativePath,
+                               string content)
         {
             var file = new FileInfo(Path.Combine(_root.FullName, relativePath));
             file.Directory!.Create();
@@ -37,7 +38,8 @@ namespace Solution.Parser.Sln.Test
             return file;
         }
 
-        private ProjectFile Csproj(string relativePath, string body = "")
+        private ProjectFile Csproj(string relativePath,
+                                   string body = "")
         {
             return ProjectFile.Parse(Write(relativePath, $"<Project Sdk=\"Microsoft.NET.Sdk\">{body}</Project>"));
         }
@@ -72,6 +74,7 @@ namespace Solution.Parser.Sln.Test
         public void Conditional_Declarations_Are_Reported_But_Do_Not_Decide_The_Value()
         {
             Write("Directory.Build.props", PropsSetsNullable);
+
             var project = Csproj("A/A.csproj",
                                  "<PropertyGroup Condition=\"'$(Configuration)' == 'Debug'\"><Nullable>disable</Nullable></PropertyGroup>"
                                  + "<Choose><When Condition=\"true\"><PropertyGroup><Nullable>annotations</Nullable></PropertyGroup></When>"
@@ -99,6 +102,7 @@ namespace Solution.Parser.Sln.Test
         {
             Write("Directory.Build.props", "<Project><PropertyGroup><Nullable>enable</Nullable><Root>yes</Root></PropertyGroup></Project>");
             Write("tests/Directory.Build.props", "<Project><PropertyGroup><Nullable>disable</Nullable></PropertyGroup></Project>");
+
             Write("samples/Directory.Build.props",
                   "<Project><Import Project=\"$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))\" />"
                   + "<PropertyGroup><Nullable>warnings</Nullable></PropertyGroup></Project>");
@@ -120,6 +124,7 @@ namespace Solution.Parser.Sln.Test
         {
             Write("Directory.Packages.props",
                   "<Project><ItemGroup><PackageVersion Include=\"Serilog\" Version=\"4.0.0\" /><PackageVersion Include=\"Polly\"><Version>8.0.0</Version></PackageVersion></ItemGroup></Project>");
+
             var project = Csproj("A/A.csproj",
                                  "<ItemGroup><PackageReference Include=\"Serilog\" /><PackageReference Include=\"Polly\" VersionOverride=\"7.2.4\" /></ItemGroup>");
 
@@ -152,6 +157,7 @@ namespace Solution.Parser.Sln.Test
 
             Assert.AreEqual("appsettings.Production.json, appsettings.json",
                             string.Join(", ", project.Files("appsettings*.json").Select(f => f.Name).Order(StringComparer.Ordinal)));
+
             Assert.HasCount(1, project.Files("Dockerfile"));
         }
 

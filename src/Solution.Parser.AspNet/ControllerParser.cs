@@ -20,17 +20,16 @@ namespace Solution.Parser.AspNet
         }
     }
 
-
     public interface IControllerParser
     {
         ImmutableList<ControllerInfo> ExtractFrom(ImmutableList<CSharpSyntaxTree> syntaxTrees,
-                                                   ImmutableList<Type> reflectionTypes);
+                                                  ImmutableList<Type> reflectionTypes);
     }
 
     internal sealed class ControllerParser(MethodParser methodParser) : IControllerParser
     {
         public ImmutableList<ControllerInfo> ExtractFrom(ImmutableList<CSharpSyntaxTree> syntaxTrees,
-                                                          ImmutableList<Type> reflectionTypes)
+                                                         ImmutableList<Type> reflectionTypes)
         {
             // 1. Detect all controllers. Derived class like Controller, ControllerBase, ODataController and so on
             var controllers = syntaxTrees.GetAllControllers();
@@ -50,6 +49,7 @@ namespace Solution.Parser.AspNet
                 // 0. Reflection controller
                 //    This is the case if an alive controller comes from another lib
                 var controllerType = reflectionTypes.FirstOrDefault(type => type.FullName.EqualsTo(controller.FullyQualifiedName));
+
                 if (controllerType.IsNull())
                 {
                     continue;
@@ -57,6 +57,7 @@ namespace Solution.Parser.AspNet
 
                 // 1. Extract meta infos version, base url and son on.
                 var version = controller.Attributes.FirstOrDefault(a => a.Name.EqualsTo("ApiVersion"))?.Arguments.FirstOrDefault()?.Trim('"') ?? "1.0";
+
                 var normalizedVersion = $"V{version.Replace(".0", string.Empty) // V1.0 => V1
                                                    .Replace(".", "_")}"; // V1.1 => V1_1}"
 
@@ -65,7 +66,9 @@ namespace Solution.Parser.AspNet
 
                 // 3. Now parse all methods
                 var methodReflection = controllerType.GetMethods(BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.Instance).ToImmutableList();
-                var methods = methodParser.Parse(controller.Methods, baseUrls, methodReflection, syntaxTrees);
+
+                var methods = methodParser.Parse(controller.Methods, baseUrls, methodReflection,
+                                                 syntaxTrees);
 
                 // 4. Return controller infos
                 yield return new ControllerInfo
@@ -94,10 +97,11 @@ namespace Solution.Parser.AspNet
             return controllers;
         }
 
-
-        internal static (DeclarationBase? Declaration, Type Type) FindDataType(this ImmutableList<CSharpSyntaxTree> syntaxTrees, Type reflectionType)
+        internal static (DeclarationBase? Declaration, Type Type) FindDataType(this ImmutableList<CSharpSyntaxTree> syntaxTrees,
+                                                                               Type reflectionType)
         {
             var fullqualifiedName = reflectionType.FullName?.Replace("+", "."); // Nested classes have + in reflection full name as separator !
+
             if (fullqualifiedName.IsNull())
             {
                 return (null, reflectionType);
@@ -108,6 +112,7 @@ namespace Solution.Parser.AspNet
 
             // 2.1 Check find class first
             var @class = syntaxTrees.SelectMany(tree => tree.Classes).FirstOrDefault(c => c.FullyQualifiedName.EqualsTo(fullqualifiedName));
+
             if (@class.IsNotNull())
             {
                 return (@class, reflectionType);
@@ -115,6 +120,7 @@ namespace Solution.Parser.AspNet
 
             // 2.2. Check records
             var @record = syntaxTrees.SelectMany(tree => tree.Records).FirstOrDefault(c => c.FullyQualifiedName.EqualsTo(fullqualifiedName));
+
             if (@record.IsNotNull())
             {
                 return (@record, reflectionType);
@@ -122,6 +128,7 @@ namespace Solution.Parser.AspNet
 
             // 2.3. Check enum
             var @enum = syntaxTrees.SelectMany(tree => tree.Enums).FirstOrDefault(c => c.FullyQualifiedName.EqualsTo(fullqualifiedName));
+
             if (@enum.IsNotNull())
             {
                 return (@enum, reflectionType);
@@ -129,6 +136,7 @@ namespace Solution.Parser.AspNet
 
             // 2.3. Check interface
             var @interface = syntaxTrees.SelectMany(tree => tree.Interfaces).FirstOrDefault(c => c.FullyQualifiedName.EqualsTo(fullqualifiedName));
+
             if (@interface.IsNotNull())
             {
                 return (@interface, reflectionType);
@@ -136,11 +144,11 @@ namespace Solution.Parser.AspNet
 
             // 2.4. Check interface
             var @stuct = syntaxTrees.SelectMany(tree => tree.Structs).FirstOrDefault(c => c.FullyQualifiedName.EqualsTo(fullqualifiedName));
+
             if (@stuct.IsNotNull())
             {
                 return (@stuct, reflectionType);
             }
-
 
             return (null, reflectionType);
         }

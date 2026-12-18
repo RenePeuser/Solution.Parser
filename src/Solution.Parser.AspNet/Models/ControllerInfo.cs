@@ -20,7 +20,5 @@ namespace Solution.Parser.AspNet
         public required ImmutableList<MethodInfos> Methods { get; init; } = ImmutableList<MethodInfos>.Empty;
 
         public ImmutableList<Attribute> Attributes { get; init; } = ImmutableList<Attribute>.Empty;
-
-
     }
 }

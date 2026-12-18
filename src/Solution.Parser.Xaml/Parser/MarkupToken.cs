@@ -7,7 +7,8 @@ namespace Solution.Parser.Xaml
 {
     /// <summary>One argument of a markup extension. <see cref="Name"/> is null for a positional argument.</summary>
     [DebuggerDisplay("{Name,nq}={Value}")]
-    internal sealed record MarkupArgument(string? Name, string Value);
+    internal sealed record MarkupArgument(string? Name,
+                                          string Value);
 
     /// <summary>
     /// A markup extension broken into its name and arguments, with nesting, quoting and escaping

@@ -74,38 +74,41 @@ namespace Solution.Parser.CSharp
         {
             IEnumerable<MemberWithBody> members =
             [
-                ..type.Methods,
-                ..type.Constructors,
-                ..type.Operators,
-                ..type.Finalizers,
-                ..type.Properties.SelectMany(p => p.Accessors.All),
-                ..type.Indexers.SelectMany(i => i.Accessors.All),
-                ..type.Events.SelectMany(e => new[] { e.Add, e.Remove }.OfType<Accessor>()),
-                ..type.ExtensionBlocks.SelectMany(b => b.Methods),
-                ..type.ExtensionBlocks.SelectMany(b => b.Operators),
-                ..type.ExtensionBlocks.SelectMany(b => b.Properties).SelectMany(p => p.Accessors.All)
+                .. type.Methods,
+                .. type.Constructors,
+                .. type.Operators,
+                .. type.Finalizers,
+                .. type.Properties.SelectMany(p => p.Accessors.All),
+                .. type.Indexers.SelectMany(i => i.Accessors.All),
+                .. type.Events.SelectMany(e => new[] { e.Add, e.Remove }.OfType<Accessor>()),
+                .. type.ExtensionBlocks.SelectMany(b => b.Methods),
+                .. type.ExtensionBlocks.SelectMany(b => b.Operators),
+                .. type.ExtensionBlocks.SelectMany(b => b.Properties).SelectMany(p => p.Accessors.All)
             ];
 
-            return members.SelectMany(m => m.LocalFunctions.Prepend<MemberWithBody>(m)).ToImmutableList();
+            return members.SelectMany(m => m.LocalFunctions.Prepend(m)).ToImmutableList();
         }
 
         /// <summary>
         /// The declarations with exactly this name, for example <c>tree.Methods.Named("Dispose")</c> or
         /// <c>tree.Invocations.Named("AssertPostAsync")</c>.
         /// </summary>
-        public static ImmutableList<T> Named<T>(this IEnumerable<T> declarations, string name)
+        public static ImmutableList<T> Named<T>(this IEnumerable<T> declarations,
+                                                string name)
             where T : DeclarationBase
         {
             return declarations.Where(d => d.Name.Equals(name, StringComparison.Ordinal)).ToImmutableList();
         }
 
         /// <summary>Matches with or without the <c>Attribute</c> suffix, see <see cref="Attribute.IsNamed"/>.</summary>
-        public static bool HasAttribute(this DeclarationWithModifiers declaration, string attributeName)
+        public static bool HasAttribute(this DeclarationWithModifiers declaration,
+                                        string attributeName)
         {
             return declaration.Attributes.Any(a => a.IsNamed(attributeName));
         }
 
-        public static Attribute? Attribute(this DeclarationWithModifiers declaration, string attributeName)
+        public static Attribute? Attribute(this DeclarationWithModifiers declaration,
+                                           string attributeName)
         {
             return declaration.Attributes.FirstOrDefault(a => a.IsNamed(attributeName));
         }
@@ -132,7 +135,8 @@ namespace Solution.Parser.CSharp
         /// True when the base list names the given type. Base classes and interfaces share one list,
         /// because telling them apart needs the semantic model, so this matches either.
         /// </summary>
-        public static bool InheritsFrom(this TypeDeclaration type, string typeName)
+        public static bool InheritsFrom(this TypeDeclaration type,
+                                        string typeName)
         {
             return type.BaseTypes.Any(b => b.Matches(typeName));
         }
@@ -141,7 +145,8 @@ namespace Solution.Parser.CSharp
         /// True when the base list names the given interface. Shares its implementation with
         /// <see cref="InheritsFrom"/>; the two names exist so a rule can read the way it means.
         /// </summary>
-        public static bool Implements(this TypeDeclaration type, string interfaceName)
+        public static bool Implements(this TypeDeclaration type,
+                                      string interfaceName)
         {
             return type.BaseTypes.Any(b => b.Matches(interfaceName));
         }
@@ -180,7 +185,8 @@ namespace Solution.Parser.CSharp
         /// an open generic name such as <c>IEnumerable</c> against <c>IEnumerable&lt;int&gt;</c>.
         /// </summary>
         /// <summary>True when the base list names one of the given types or interfaces, matching like <see cref="InheritsFrom(TypeDeclaration, string)"/>.</summary>
-        public static bool InheritsFromAny(this TypeDeclaration type, IEnumerable<string> typeNames)
+        public static bool InheritsFromAny(this TypeDeclaration type,
+                                           IEnumerable<string> typeNames)
         {
             Throw.IfNull(typeNames);
 
@@ -189,7 +195,8 @@ namespace Solution.Parser.CSharp
             return type.BaseTypes.Any(b => names.Any(b.Matches));
         }
 
-        private static bool Matches(this BaseType baseType, string typeName)
+        private static bool Matches(this BaseType baseType,
+                                    string typeName)
         {
             return Simplify(baseType.TypeName).Equals(Simplify(typeName), StringComparison.Ordinal) ||
                    baseType.TypeName.Equals(typeName, StringComparison.Ordinal);

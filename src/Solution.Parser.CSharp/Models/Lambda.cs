@@ -21,15 +21,14 @@ namespace Solution.Parser.CSharp
         /// <summary>True for <c>x =&gt; expression</c> rather than a block.</summary>
         public bool IsExpressionBodied { get; init; }
 
-        private string? _body;
-
         private readonly SourceSlice _bodySlice;
 
         /// <summary>The block with its braces, or the expression.</summary>
         public string Body
         {
-            get => _body ??= _bodySlice.ToString();
-            init => _body = value;
+            get => field ??= _bodySlice.ToString();
+
+            init;
         }
 
         /// <summary>Sets <see cref="Body"/> by its node, cut out on first use.</summary>

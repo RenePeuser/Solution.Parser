@@ -9,7 +9,8 @@ namespace Solution.Parser.CSharp
 {
     internal static class ConstructorDeclarationSyntaxExtensions
     {
-        internal static Constructor ToConstructor(this ConstructorDeclarationSyntax constructorDeclarationSyntax, string filePath)
+        internal static Constructor ToConstructor(this ConstructorDeclarationSyntax constructorDeclarationSyntax,
+                                                  string filePath)
         {
             Throw.IfNull(constructorDeclarationSyntax);
 

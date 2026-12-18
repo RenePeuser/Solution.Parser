@@ -13,36 +13,36 @@ namespace Solution.Parser.CSharp.Test
     public class DeclarationPartTest
     {
         private static readonly CSharpSyntaxTree Tree = ParseCode("""
-            namespace Shop;
+                                                                  namespace Shop;
 
-            /// <summary>Docs</summary>
-            [Obsolete]
-            public sealed class UsersEndpoint<T> : IEndpoint where T : class
-            {
-                [Required]
-                public string Name { get; init; } = "";
+                                                                  /// <summary>Docs</summary>
+                                                                  [Obsolete]
+                                                                  public sealed class UsersEndpoint<T> : IEndpoint where T : class
+                                                                  {
+                                                                      [Required]
+                                                                      public string Name { get; init; } = "";
 
-                private readonly int _a = 1, _b;
+                                                                      private readonly int _a = 1, _b;
 
-                [HttpGet]
-                public async Task<User> GetAsync(Guid id,
-                                                 CancellationToken token)
-                {
-                    var user = app.MapGet("/", () => 1)
-                                  .Produces<User>(401)
-                                  .WithName("x");
-                    var name = this._client!.GetName();
-                    var trimmed = Load()?.Split("=").Last().Replace("a", "b")?.Trim();
-                    return user;
-                }
+                                                                      [HttpGet]
+                                                                      public async Task<User> GetAsync(Guid id,
+                                                                                                       CancellationToken token)
+                                                                      {
+                                                                          var user = app.MapGet("/", () => 1)
+                                                                                        .Produces<User>(401)
+                                                                                        .WithName("x");
+                                                                          var name = this._client!.GetName();
+                                                                          var trimmed = Load()?.Split("=").Last().Replace("a", "b")?.Trim();
+                                                                          return user;
+                                                                      }
 
-                public UsersEndpoint(int a) { }
+                                                                      public UsersEndpoint(int a) { }
 
-                public int this[int index] => index;
-            }
+                                                                      public int this[int index] => index;
+                                                                  }
 
-            public record Person(string Name, int Age);
-            """);
+                                                                  public record Person(string Name, int Age);
+                                                                  """);
 
         private static Class Endpoint => Tree.Classes.Single();
 
@@ -92,12 +92,12 @@ namespace Solution.Parser.CSharp.Test
                                  because: "a property header stops before its accessors and initializer",
                                  fix: "End the header of a property at its identifier");
 
-            Assert.That.AreEqual<string>(["private readonly int _a", "private readonly int _a = 1, _b"],
+            Assert.That.AreEqual(["private readonly int _a", "private readonly int _a = 1, _b"],
                                          Endpoint.Fields.Select(f => f.Header.SourceCode),
                                          because: "each field of a multi variable declaration ends at its own name",
                                          fix: "End the header of a field at its variable");
 
-            Assert.That.AreEqual<string>(["_a", "_b"], Endpoint.Fields.Select(f => f.Identifier.SourceCode),
+            Assert.That.AreEqual(["_a", "_b"], Endpoint.Fields.Select(f => f.Identifier.SourceCode),
                                          because: "each field has its own name",
                                          fix: "Take the identifier of the variable declarator");
 

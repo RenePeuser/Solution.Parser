@@ -7,9 +7,11 @@ namespace Solution.Parser.Xaml
     {
         XamlSyntaxTree Parse(FileInfo xamlFileInfo);
 
-        XamlSyntaxTree Parse(FileInfo xamlFileInfo, string xamlContent);
+        XamlSyntaxTree Parse(FileInfo xamlFileInfo,
+                             string xamlContent);
 
-        XamlSyntaxTree ParseContent(string xamlContent, string filePath);
+        XamlSyntaxTree ParseContent(string xamlContent,
+                                    string filePath);
 
         ElementBase Parse(XElement element);
     }

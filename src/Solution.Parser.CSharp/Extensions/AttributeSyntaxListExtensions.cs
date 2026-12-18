@@ -7,12 +7,15 @@ namespace Solution.Parser.CSharp
 {
     internal static class AttributeSyntaxListExtensions
     {
-        internal static ImmutableList<Attribute> ToAttributes(this SyntaxList<AttributeListSyntax> attributeLists, string filePath)
+        internal static ImmutableList<Attribute> ToAttributes(this SyntaxList<AttributeListSyntax> attributeLists,
+                                                              string filePath)
         {
             return attributeLists.SelectMany(list => list.Attributes.Select(a => a.ToAttribute(list, filePath))).ToImmutableList();
         }
 
-        private static Attribute ToAttribute(this AttributeSyntax attribute, AttributeListSyntax list, string filePath)
+        private static Attribute ToAttribute(this AttributeSyntax attribute,
+                                             AttributeListSyntax list,
+                                             string filePath)
         {
             var arguments = attribute.ArgumentList?.Arguments ?? default;
             var name = attribute.Name.ToSourceCode();
@@ -25,9 +28,7 @@ namespace Solution.Parser.CSharp
                                                                     a.NameColon?.Name.Identifier.ValueText ??
                                                                     string.Empty,
                                                                     a.Expression.ToSourceCode())
-                                 {
-                                     ValueExpression = a.Expression.ToExpression(filePath)
-                                 })
+                                 { ValueExpression = a.Expression.ToExpression(filePath) })
                                  .ToImmutableList();
 
             return new Attribute
