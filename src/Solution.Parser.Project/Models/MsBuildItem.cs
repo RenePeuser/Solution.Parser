@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Diagnostics;
-using System.Linq;
 using System.Xml.Linq;
 
 namespace Solution.Parser.Project
@@ -14,35 +12,34 @@ namespace Solution.Parser.Project
     public sealed class MsBuildItem
     {
         internal MsBuildItem(XElement element,
-                             MsBuildFile declaredIn)
+                             MsBuildFile declaredIn,
+                             string type,
+                             string? include,
+                             string? update,
+                             string? remove,
+                             ImmutableDictionary<string, string> metadata,
+                             string condition,
+                             MsBuildLocation location)
         {
             Element = element;
             DeclaredIn = declaredIn;
-            Condition = MsBuildConditions.Of(element);
-            Location = MsBuildLocation.Of(element, declaredIn.Path);
-
-            Metadata = (from attribute in element.Attributes()
-                        where !ItemAttributes.Contains(attribute.Name.LocalName)
-                        select (attribute.Name.LocalName, attribute.Value))
-                       .Concat(from child in element.Elements()
-                               select (child.Name.LocalName, child.Value.Trim()))
-                       .GroupBy(metadata => metadata.LocalName, StringComparer.OrdinalIgnoreCase)
-                       .ToImmutableDictionary(group => group.Key, group => group.Last().Item2, StringComparer.OrdinalIgnoreCase);
+            Type = type;
+            Include = include;
+            Update = update;
+            Remove = remove;
+            Metadata = metadata;
+            Condition = condition;
+            Location = location;
         }
 
-        private static readonly ImmutableHashSet<string> ItemAttributes =
-            ImmutableHashSet.Create(StringComparer.OrdinalIgnoreCase, "Include", "Update",
-                                    "Remove", "Exclude", "Condition",
-                                    "Label");
-
         /// <summary>The item type, the element name, as in <c>PackageReference</c>.</summary>
-        public string Type => Element.Name.LocalName;
+        public string Type { get; }
 
-        public string? Include => Element.Attribute("Include")?.Value;
+        public string? Include { get; }
 
-        public string? Update => Element.Attribute("Update")?.Value;
+        public string? Update { get; }
 
-        public string? Remove => Element.Attribute("Remove")?.Value;
+        public string? Remove { get; }
 
         /// <summary>What the item is about: its <c>Include</c>, else its <c>Update</c>, else its <c>Remove</c>.</summary>
         public string Identity => Include ?? Update ?? Remove ?? string.Empty;

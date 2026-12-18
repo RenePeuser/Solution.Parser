@@ -74,7 +74,7 @@ namespace Solution.Parser.Project
                 Stamp = (fileInfo.LastWriteTimeUtc, fileInfo.Length);
                 var path = fileInfo.FullName;
 
-                File = new Lazy<MsBuildFile>(() => new MsBuildFile(new FileInfo(path), XDocument.Load(path, LoadOptions.SetLineInfo)),
+                File = new Lazy<MsBuildFile>(() => MsBuildFileParser.Parse(new FileInfo(path), XDocument.Load(path, LoadOptions.SetLineInfo)),
                                              LazyThreadSafetyMode.ExecutionAndPublication);
             }
 

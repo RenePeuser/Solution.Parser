@@ -12,19 +12,25 @@ namespace Solution.Parser.Project
     public sealed class MsBuildProperty
     {
         internal MsBuildProperty(XElement element,
-                                 MsBuildFile declaredIn)
+                                 MsBuildFile declaredIn,
+                                 string name,
+                                 string value,
+                                 string condition,
+                                 MsBuildLocation location)
         {
             Element = element;
             DeclaredIn = declaredIn;
-            Condition = MsBuildConditions.Of(element);
-            Location = MsBuildLocation.Of(element, declaredIn.Path);
+            Name = name;
+            Value = value;
+            Condition = condition;
+            Location = location;
         }
 
         /// <summary>The property name, as in <c>TargetFramework</c>.</summary>
-        public string Name => Element.Name.LocalName;
+        public string Name { get; }
 
         /// <summary>The value with surrounding whitespace trimmed, as MSBuild reads it.</summary>
-        public string Value => Element.Value.Trim();
+        public string Value { get; }
 
         /// <summary>True when the value is <c>true</c>, in any casing, the way MSBuild compares booleans.</summary>
         public bool IsTrue => Value.Equals("true", StringComparison.OrdinalIgnoreCase);

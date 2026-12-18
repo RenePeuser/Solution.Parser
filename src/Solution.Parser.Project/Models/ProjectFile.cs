@@ -57,7 +57,7 @@ namespace Solution.Parser.Project
             Packages = packages;
             PackageReferences = packageReferences;
 
-            _msBuildFile = new Lazy<MsBuildFile>(() => new MsBuildFile(FileInfo, Document));
+            _msBuildFile = new Lazy<MsBuildFile>(() => MsBuildFileParser.Parse(FileInfo, Document));
             _directoryBuildProps = new Lazy<ImmutableList<MsBuildFile>>(() => MsBuildFileCache.Chain(FileInfo.Directory, MsBuildFile.DirectoryBuildProps));
             _directoryBuildTargets = new Lazy<ImmutableList<MsBuildFile>>(() => MsBuildFileCache.Chain(FileInfo.Directory, MsBuildFile.DirectoryBuildTargets));
             _directoryPackagesProps = new Lazy<MsBuildFile?>(() => MsBuildFileCache.Nearest(FileInfo.Directory, MsBuildFile.DirectoryPackagesProps));

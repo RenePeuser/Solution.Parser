@@ -25,29 +25,24 @@ namespace Solution.Parser.Project
         /// <summary>Central package management, from the project folder upwards.</summary>
         public const string DirectoryPackagesProps = "Directory.Packages.props";
 
+        /// <summary>
+        /// Built by <see cref="MsBuildFileParser"/>. <paramref name="content"/> gets the file itself, so every
+        /// property and item can point back at the file that declares it.
+        /// </summary>
         internal MsBuildFile(FileInfo fileInfo,
-                             XDocument document)
+                             XDocument document,
+                             string sdk,
+                             Func<MsBuildFile, MsBuildContent> content)
         {
             FileInfo = fileInfo;
             Document = document;
+            Sdk = sdk;
 
-            var root = document.Root;
+            var found = content(this);
 
-            var elements = root is null
-                               ? ImmutableList<XElement>.Empty
-                               : root.Descendants().Where(element => !IsInTarget(element)).ToImmutableList();
-
-            Properties = elements.Where(element => element.Parent?.Name.LocalName == "PropertyGroup")
-                                 .Select(element => new MsBuildProperty(element, this))
-                                 .ToImmutableList();
-
-            Items = elements.Where(element => element.Parent?.Name.LocalName == "ItemGroup")
-                            .Select(element => new MsBuildItem(element, this))
-                            .ToImmutableList();
-
-            Imports = elements.Where(element => element.Name.LocalName == "Import")
-                              .Select(element => new Import(element.Attribute("Project")?.Value ?? string.Empty))
-                              .ToImmutableList();
+            Properties = found.Properties;
+            Items = found.Items;
+            Imports = found.Imports;
         }
 
         /// <summary>Parses the MSBuild file at <paramref name="path"/>.</summary>
@@ -92,7 +87,7 @@ namespace Solution.Parser.Project
         public XDocument Document { get; }
 
         /// <summary>The <c>Sdk</c> of the project element, as in <c>Microsoft.NET.Sdk.Web</c>; empty when there is none.</summary>
-        public string Sdk => Document.Root?.Attribute("Sdk")?.Value ?? string.Empty;
+        public string Sdk { get; }
 
         /// <summary>
         /// Every property declaration in document order, conditional ones included. Properties set inside a
@@ -136,33 +131,5 @@ namespace Solution.Parser.Project
         /// </summary>
         public bool ImportsTheOneAbove => Imports.Any(import => import.Project.Contains("FileAbove", StringComparison.OrdinalIgnoreCase)
                                                                 && import.Project.Contains(Name, StringComparison.OrdinalIgnoreCase));
-
-        private static bool IsInTarget(XElement element)
-        {
-            return element.Ancestors().Any(ancestor => ancestor.Name.LocalName == "Target");
-        }
-    }
-
-    internal static class MsBuildConditions
-    {
-        /// <summary>The conditions an element depends on, its own and those of every ancestor, joined with 'and'.</summary>
-        internal static string Of(XElement element)
-        {
-            var conditions = element.AncestorsAndSelf()
-                                    .TakeWhile(ancestor => ancestor.Parent is not null)
-
-                                    // An Otherwise has no condition of its own, it applies when no When does
-                                    .Select(ancestor => ancestor.Name.LocalName == "Otherwise" ? "otherwise" : ancestor.Attribute("Condition")?.Value.Trim())
-                                    .Where(condition => !string.IsNullOrEmpty(condition))
-                                    .Reverse()
-                                    .ToList();
-
-            return conditions.Count switch
-            {
-                0 => string.Empty,
-                1 => conditions[0]!,
-                _ => string.Join(" and ", conditions.Select(condition => $"({condition})"))
-            };
-        }
     }
 }

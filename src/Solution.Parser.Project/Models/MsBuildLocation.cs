@@ -1,6 +1,4 @@
 ﻿using System.Diagnostics;
-using System.Xml;
-using System.Xml.Linq;
 
 namespace Solution.Parser.Project
 {
@@ -17,15 +15,6 @@ namespace Solution.Parser.Project
         public override string ToString()
         {
             return Line == 0 ? FilePath : $"{FilePath}({Line},{Column})";
-        }
-
-        /// <summary>Line info is only there when the document was loaded with <see cref="LoadOptions.SetLineInfo"/>.</summary>
-        internal static MsBuildLocation Of(XObject xObject,
-                                           string filePath)
-        {
-            return xObject is IXmlLineInfo lineInfo && lineInfo.HasLineInfo()
-                       ? new MsBuildLocation(filePath, lineInfo.LineNumber, lineInfo.LinePosition)
-                       : new MsBuildLocation(filePath, 0, 0);
         }
     }
 }
