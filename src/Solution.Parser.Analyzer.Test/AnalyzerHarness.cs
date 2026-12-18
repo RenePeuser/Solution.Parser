@@ -33,7 +33,7 @@ namespace Solution.Parser.Analyzer.Test
             var errors = compilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToList();
             Assert.IsEmpty(errors, "The test source does not compile: " + string.Join(Environment.NewLine, errors));
 
-            return await compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new UseMsBuildNamesAnalyzer()))
+            return await compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new SP0001_UseMsBuildNamesAnalyzer()))
                                     .GetAnalyzerDiagnosticsAsync();
         }
 
@@ -65,7 +65,7 @@ namespace Solution.Parser.Analyzer.Test
             var diagnostic = diagnostics[0];
             var context = new CodeFixContext(document, diagnostic, (action, _) => actions.Add(action), CancellationToken.None);
 
-            await new UseMsBuildNamesCodeFix().RegisterCodeFixesAsync(context);
+            await new SP0001_UseMsBuildNamesCodeFix().RegisterCodeFixesAsync(context);
 
             return (document, actions);
         }

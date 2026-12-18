@@ -12,7 +12,7 @@ namespace Solution.Parser.Analyzer
     /// new method of the API is covered the moment it is marked, without touching this analyzer.
     /// </summary>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
-    public sealed class UseMsBuildNamesAnalyzer : DiagnosticAnalyzer
+    public sealed class SP0001_UseMsBuildNamesAnalyzer : DiagnosticAnalyzer
     {
         public const string DiagnosticId = "SP0001";
 

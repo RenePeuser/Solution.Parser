@@ -13,10 +13,10 @@ using Solution.Parser.Analyzer;
 namespace Solution.Parser.CodeFixes
 {
     /// <summary>SP0001: replaces the string with the constant, one action per constant that has the value, and adds the using.</summary>
-    [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(UseMsBuildNamesCodeFix)), Shared]
-    public sealed class UseMsBuildNamesCodeFix : CodeFixProvider
+    [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(SP0001_UseMsBuildNamesCodeFix)), Shared]
+    public sealed class SP0001_UseMsBuildNamesCodeFix : CodeFixProvider
     {
-        public override ImmutableArray<string> FixableDiagnosticIds => ImmutableArray.Create(UseMsBuildNamesAnalyzer.DiagnosticId);
+        public override ImmutableArray<string> FixableDiagnosticIds => ImmutableArray.Create(SP0001_UseMsBuildNamesAnalyzer.DiagnosticId);
 
         public override FixAllProvider GetFixAllProvider()
         {
@@ -29,12 +29,12 @@ namespace Solution.Parser.CodeFixes
 
             foreach (var diagnostic in context.Diagnostics)
             {
-                if (root is null || !diagnostic.Properties.TryGetValue(UseMsBuildNamesAnalyzer.ConstantsProperty, out var constants) || constants is null)
+                if (root is null || !diagnostic.Properties.TryGetValue(SP0001_UseMsBuildNamesAnalyzer.ConstantsProperty, out var constants) || constants is null)
                 {
                     continue;
                 }
 
-                foreach (var constant in constants.Split(UseMsBuildNamesAnalyzer.ConstantsSeparator))
+                foreach (var constant in constants.Split(SP0001_UseMsBuildNamesAnalyzer.ConstantsSeparator))
                 {
                     var title = "Use MsBuildNames." + constant;
 

@@ -5,7 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Solution.Parser.Analyzer.Test
 {
     [TestClass]
-    public class UseMsBuildNamesTest
+    public class SP0001_UseMsBuildNamesTest
     {
         private static readonly string[] BothConstants = ["Use MsBuildNames.Attribute.Project", "Use MsBuildNames.Element.Project"];
 
