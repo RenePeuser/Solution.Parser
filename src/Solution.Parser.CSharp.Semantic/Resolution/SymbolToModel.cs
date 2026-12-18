@@ -16,7 +16,7 @@ namespace Solution.Parser.CSharp
         private static readonly ConditionalWeakTable<Method, SymbolOrigin> Origins = new();
 
         // Types as people write them, "List<Person>" rather than "System.Collections.Generic.List<My.Person>", like the source records.
-        private static readonly SymbolDisplayFormat TypeFormat =
+        internal static readonly SymbolDisplayFormat TypeFormat =
             new(typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypes,
                 genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters,
                 miscellaneousOptions: SymbolDisplayMiscellaneousOptions.UseSpecialTypes

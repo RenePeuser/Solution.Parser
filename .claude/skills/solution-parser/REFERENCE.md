@@ -166,6 +166,7 @@ expression.Left / Right / Operator / Name / Target / Arguments / Condition / Whe
 expression.Children / DescendantsAndSelf()
 expression.ConstantValue                       // folds 1 << 4, 0x0C00 | 0x3000, "a" + "b"
 expression.IsTypeNameOf<DateTime>()               // also System.DateTime and global::
+expression.Is<DateTime>() / Type              // the type of the value, any expression: order.Created, a parameter, a call (WithSymbols)
 expression.ValueExpression.TypeReference       // Foo in typeof(Foo)
 literal.HasHoles / TextWithHoles()             // "v{}/users" for $"v{version}/users"
 attribute.PositionalExpressions / NamedArguments[i].ValueExpression / TypeReference

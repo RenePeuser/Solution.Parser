@@ -16,4 +16,9 @@
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     </ItemGroup>
 
+    <ItemGroup>
+        <!-- The symbols find the file text an element was cut out of, to know which code base it belongs to. -->
+        <InternalsVisibleTo Include="Solution.Parser.CSharp.Semantic" />
+    </ItemGroup>
+
 </Project>

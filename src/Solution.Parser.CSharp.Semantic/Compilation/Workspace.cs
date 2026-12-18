@@ -164,6 +164,13 @@ namespace Solution.Parser.CSharp
             }
         }
 
+        /// <summary>True when the workspace parsed the file into exactly this text, so an element cut out of it is one of the workspace.</summary>
+        internal bool Parsed(string path,
+                             Microsoft.CodeAnalysis.Text.SourceText text)
+        {
+            return _syntaxTrees.TryGetValue(path, out var tree) && tree.IsValueCreated && ReferenceEquals(tree.Value.GetText(), text);
+        }
+
         /// <summary>
         /// The tree a file was parsed into. Parsed the way <c>CSharpSyntaxTree.Parse(path)</c>
         /// does, so both modes see the same spans, but with the path set so Roslyn can point back at it.

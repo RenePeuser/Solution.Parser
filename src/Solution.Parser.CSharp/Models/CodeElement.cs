@@ -38,6 +38,12 @@ namespace Solution.Parser.CSharp
         /// <summary>The number of source lines the element spans.</summary>
         public int LineCount => Location.LineCount;
 
+        /// <summary>
+        /// The text of the file the element was cut out of, null for an element built from a string. Each parse of
+        /// a file has a text of its own, so it tells which code base an element belongs to.
+        /// </summary>
+        internal SourceText? FileText => _sourceSlice.Text;
+
         /// <summary>Sets the text by the node it is cut out of, on first use of <see cref="SourceCode"/>.</summary>
         internal SyntaxNode SourceNode
         {
@@ -78,6 +84,8 @@ namespace Solution.Parser.CSharp
         {
             return new SourceSlice(node.SyntaxTree.GetText(), node.Span);
         }
+
+        internal SourceText? Text => text;
 
         public override string ToString()
         {
