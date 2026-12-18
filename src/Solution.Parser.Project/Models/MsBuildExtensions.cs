@@ -39,7 +39,7 @@ namespace Solution.Parser.Project
             /// </summary>
             /// <param name="fileName">As in <c>MsBuildNames.File.DirectoryBuildProps</c>.</param>
             /// <param name="startDirectory">The project folder, or the solution folder.</param>
-            public static MsBuildFile? Find(string fileName,
+            public static MsBuildFile? Find([MsBuildName(MsBuildNameKind.File)] string fileName,
                                             DirectoryInfo startDirectory)
             {
                 Throw.IfNullOrWhiteSpace(fileName);
@@ -65,7 +65,7 @@ namespace Solution.Parser.Project
             public ImmutableList<MsBuildItem> ProjectReferences => file.ItemsOf(MsBuildNames.Item.ProjectReference);
 
             /// <summary>The items of one type, as in <c>ItemsOf(MsBuildNames.Item.InternalsVisibleTo)</c>.</summary>
-            public ImmutableList<MsBuildItem> ItemsOf(string type)
+            public ImmutableList<MsBuildItem> ItemsOf([MsBuildName(MsBuildNameKind.Item)] string type)
             {
                 Throw.IfNullOrWhiteSpace(type);
 
@@ -76,7 +76,7 @@ namespace Solution.Parser.Project
             /// The value this file sets for the property without any condition: the last unconditional
             /// declaration, as MSBuild lets the last one win. Null when the file does not set it unconditionally.
             /// </summary>
-            public MsBuildProperty? Property(string name)
+            public MsBuildProperty? Property([MsBuildName(MsBuildNameKind.Property)] string name)
             {
                 Throw.IfNullOrWhiteSpace(name);
 
@@ -130,7 +130,7 @@ namespace Solution.Parser.Project
             public string? VersionOverride => item.MetadataOf(MsBuildNames.Metadata.VersionOverride);
 
             /// <summary>The value of one metadata, null when the item does not set it.</summary>
-            public string? MetadataOf(string name)
+            public string? MetadataOf([MsBuildName(MsBuildNameKind.Metadata)] string name)
             {
                 return item.Metadata.TryGetValue(name, out var value) ? value : null;
             }

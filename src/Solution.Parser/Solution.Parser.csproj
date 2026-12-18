@@ -67,6 +67,30 @@
         <ClaudeSkill Include="solution-parser" />
     </ItemGroup>
 
+    <!--
+      The analyzer for MsBuildNames (SP0001) and its code fix ship inside this package under analyzers/dotnet/cs, so one
+      PackageReference brings them along. They are built first (ReferenceOutputAssembly="false") and are no dependency of
+      the package (PrivateAssets="all"); neither of them is published on its own.
+    -->
+    <ItemGroup>
+        <ProjectReference Include="..\Solution.Parser.Analyzer\Solution.Parser.Analyzer.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" PackAsAnalyzer="true" />
+        <ProjectReference Include="..\Solution.Parser.CodeFixes\Solution.Parser.CodeFixes.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" PackAsAnalyzer="true" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddAnalyzersToPackage</TargetsForTfmSpecificContentInPackage>
+    </PropertyGroup>
+
+    <Target Name="AddAnalyzersToPackage">
+        <MSBuild Projects="@(ProjectReference->WithMetadataValue('PackAsAnalyzer', 'true'))" Targets="GetTargetPath" RemoveProperties="TargetFramework">
+            <Output TaskParameter="TargetOutputs" ItemName="_AnalyzerAssembly" />
+        </MSBuild>
+
+        <ItemGroup>
+            <TfmSpecificPackageFile Include="@(_AnalyzerAssembly)" PackagePath="analyzers/dotnet/cs" />
+        </ItemGroup>
+    </Target>
+
     <Target Name="AddReferencedAssembliesToPackage" DependsOnTargets="ResolveReferences">
         <ItemGroup>
             <_ReferencedAssembly Include="@(ReferenceCopyLocalPaths->WithMetadataValue('ReferenceSourceTarget', 'ProjectReference'))"

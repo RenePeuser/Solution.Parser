@@ -58,6 +58,19 @@
         <PackageReference Include="Microsoft.SourceLink.AzureRepos.Git" PrivateAssets="All" />
     </ItemGroup>
 
+    <!--
+      The analyzer that replaces magic strings by MsBuildNames constants (SP0001) and its code fix run on this repository
+      too. A ProjectReference never passes analyzers on, hence OutputItemType="Analyzer" here. The package project gets
+      them in Solution.Parser.csproj instead, where they are packed under analyzers/dotnet/cs, and the test project
+      references them as plain projects.
+    -->
+    <ItemGroup Condition="'$(MSBuildProjectName)' != 'Solution.Parser.Analyzer' And '$(MSBuildProjectName)' != 'Solution.Parser.CodeFixes' And '$(MSBuildProjectName)' != 'Solution.Parser.Analyzer.Test' And '$(MSBuildProjectName)' != 'Solution.Parser'">
+        <ProjectReference Include="$(MSBuildThisFileDirectory)src/Solution.Parser.Analyzer/Solution.Parser.Analyzer.csproj"
+                          OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+        <ProjectReference Include="$(MSBuildThisFileDirectory)src/Solution.Parser.CodeFixes/Solution.Parser.CodeFixes.csproj"
+                          OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    </ItemGroup>
+
     <ItemGroup>
         <None Include="$(MSBuildThisFileDirectory)License.txt" Pack="true" PackagePath="" Visible="false" />
         <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />

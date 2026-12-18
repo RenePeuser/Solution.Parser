@@ -67,7 +67,7 @@ namespace Solution.Parser.Sln.Test
             Assert.AreEqual("enable", project.Property(MsBuildNames.Property.Nullable)!.Value);
             Assert.AreEqual(Path.Combine(_root.FullName, MsBuildNames.File.DirectoryBuildProps), project.DirectoryBuildProps!.Path);
             Assert.IsNull(project.DirectoryBuildTargets);
-            Assert.IsNull(project.Property("LangVersion"));
+            Assert.IsNull(project.Property(MsBuildNames.Property.LangVersion));
         }
 
         [TestMethod]
@@ -151,7 +151,7 @@ namespace Solution.Parser.Sln.Test
         {
             var project = Csproj("A/A.csproj", "<PropertyGroup><TargetFrameworks> net8.0;net10.0 ;; </TargetFrameworks></PropertyGroup>");
 
-            Assert.AreEqual("net8.0, net10.0", string.Join(", ", project.Property("TargetFrameworks")!.Values));
+            Assert.AreEqual("net8.0, net10.0", string.Join(", ", project.Property(MsBuildNames.Property.TargetFrameworks)!.Values));
         }
 
         [TestMethod]
@@ -165,7 +165,7 @@ namespace Solution.Parser.Sln.Test
 
             Assert.AreEqual("..\\B\\B.csproj", file.ProjectReferences.Single().Identity);
             Assert.HasCount(1, file.ItemsOf("none"));
-            Assert.IsEmpty(file.ItemsOf("Compile"));
+            Assert.IsEmpty(file.ItemsOf(MsBuildNames.Item.Compile));
             Assert.AreEqual("7.2.4", file.PackageReferences.Single().VersionOverride);
         }
 

@@ -145,9 +145,11 @@ namespace Solution.Parser.Architecture.Test
         public void The_Meta_Package_Still_Offers_Everything()
         {
             Assert.That.AreEqual<string>([
+                                             "Solution.Parser.Analyzer",
                                              "Solution.Parser.AspNet",
                                              "Solution.Parser.CSharp",
                                              "Solution.Parser.CSharp.Semantic",
+                                             "Solution.Parser.CodeFixes",
                                              "Solution.Parser.Core",
                                              "Solution.Parser.Nuspec",
                                              "Solution.Parser.Project",

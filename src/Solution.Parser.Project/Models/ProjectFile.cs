@@ -190,7 +190,7 @@ namespace Solution.Parser.Project
         /// unconditional declaration in the file that wins (see <see cref="MsBuildFiles"/>). Conditions are
         /// not evaluated, so conditional declarations do not count. Null when no file sets it.
         /// </summary>
-        public MsBuildProperty? Property(string name)
+        public MsBuildProperty? Property([MsBuildName(MsBuildNameKind.Property)] string name)
         {
             Throw.IfNullOrWhiteSpace(name);
 
@@ -198,7 +198,7 @@ namespace Solution.Parser.Project
         }
 
         /// <summary>True when the project ends up with <c>true</c> for the property, as in <c>project.IsTrue("IsPackable")</c>.</summary>
-        public bool IsTrue(string name)
+        public bool IsTrue([MsBuildName(MsBuildNameKind.Property)] string name)
         {
             return Property(name)?.IsTrue ?? false;
         }

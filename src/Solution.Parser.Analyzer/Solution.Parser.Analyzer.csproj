@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      The analyzer that turns magic strings into MsBuildNames constants. It ships inside the Solution.Parser
+      package under analyzers/dotnet/cs (see Solution.Parser.csproj), so a PackageReference brings it along.
+      Inside this repository Directory.Build.props hands it to every project.
+    -->
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <IsPackable>false</IsPackable>
+        <IsRoslynComponent>true</IsRoslynComponent>
+        <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+        <!-- RS2008: the rule ids are documented in the README, a release tracking file would be a second list. -->
+        <NoWarn>$(NoWarn);RS2008</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+    </ItemGroup>
+
+</Project>
