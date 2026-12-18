@@ -126,7 +126,7 @@ namespace Solution.Parser.CSharp
                 Name = name,
                 FullyQualifiedName = fullyQualifiedName,
                 Body = body.Text,
-                Statements = body.Statements,
+                StatementTexts = body.Statements,
                 LineStatements = body.LineStatements,
                 LocalFunctions = body.LocalFunctions,
                 Invocations = body.Invocations,

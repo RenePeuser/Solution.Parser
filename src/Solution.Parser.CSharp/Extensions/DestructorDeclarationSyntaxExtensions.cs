@@ -21,7 +21,7 @@ namespace Solution.Parser.CSharp
                 Attributes = destructorSyntax.AttributeLists.ToAttributes(filePath),
                 Documentation = destructorSyntax.ToDocumentation(),
                 Body = body.Text,
-                Statements = body.Statements,
+                StatementTexts = body.Statements,
                 LineStatements = body.LineStatements,
                 LocalFunctions = body.LocalFunctions,
                 Invocations = body.Invocations,

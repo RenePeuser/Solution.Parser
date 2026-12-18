@@ -127,6 +127,7 @@ States on types and members: `IsPublic`, `IsInternal`, `IsPrivate`, `IsProtected
 member.Invocations / LocalVariables / ObjectCreations / StringLiterals / MemberAccesses / Lambdas / Awaits / SwitchExpressions
 member.AllExpressions                          // every expression at any depth
 member.BodyStatements                          // nested: an if holds its branches, a try its blocks
+member.StatementTexts                          // the statements as text, one string each (the old member.Statements is obsolete)
 member.AllStatements                           // flat, any depth, lambdas included; local functions stay on their own
 member.TryStatements / IfStatements / Returns / Throws / UsingStatements / LockStatements
 member.SwitchStatements / SwitchExpressions

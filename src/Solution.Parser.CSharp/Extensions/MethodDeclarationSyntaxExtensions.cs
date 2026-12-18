@@ -32,7 +32,7 @@ namespace Solution.Parser.CSharp
                 Attributes = methodDeclarationSyntax.AttributeLists.ToAttributes(filePath),
                 Documentation = methodDeclarationSyntax.ToDocumentation(),
                 Body = body.Text,
-                Statements = body.Statements,
+                StatementTexts = body.Statements,
                 LineStatements = body.LineStatements,
                 LocalFunctions = body.LocalFunctions,
                 Invocations = body.Invocations,

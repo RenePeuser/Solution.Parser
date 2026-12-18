@@ -342,7 +342,7 @@ namespace Solution.Parser.CSharp.Test
                                          fix: "Split on any line ending instead of on Environment.NewLine, see StringLineExtensions.SplitLines");
 
             Assert.That.HasCount(2,
-                                 go.Statements,
+                                 go.StatementTexts,
                                  because: "the body holds two statements regardless of how its lines are separated",
                                  fix: "Read the statements from the block rather than from the text of the body");
         }
@@ -409,6 +409,27 @@ namespace Solution.Parser.CSharp.Test
             Assert.That.IsTrue(parsed.AssemblyAttributes.HasAttribute("InternalsVisibleTo"),
                                because: "a rule guarding what a test project may reach starts from this attribute",
                                fix: "Collect the attribute lists of the compilation unit into AssemblyAttributes");
+        }
+
+        [TestMethod]
+        public void StatementTexts_Are_The_Text_Of_The_Typed_Body_Statements()
+        {
+            var method = ParseCode("""
+                                   public class Worker
+                                   {
+                                       public void Run() { Go(); if (x) { Stop(); } }
+                                   }
+                                   """).Methods.Single();
+
+            Assert.That.AreEqual(["Go();", "if (x) { Stop(); }"],
+                                 method.StatementTexts,
+                                 because: "the text of each statement, the nested block kept inside its if",
+                                 fix: "Check BodyExtensions: StatementTexts is the text of the block's statements");
+
+            Assert.That.AreEqual(method.BodyStatements.Select(statement => statement.SourceCode),
+                                 method.StatementTexts,
+                                 because: "StatementTexts is the text of BodyStatements, one entry each",
+                                 fix: "Both are read from the same block");
         }
     }
 }
