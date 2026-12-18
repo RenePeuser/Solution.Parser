@@ -8,6 +8,18 @@ namespace Solution.Parser.CSharp
     {
         public required string Type { get; init; }
 
+        /// <summary>
+        /// The parameter without attributes and default value, as a developer names it: <c>DateTime created</c>,
+        /// <c>this string value</c>, <c>params int[] items</c>. With its own location, so a finding about the
+        /// parameter points at exactly that text.
+        /// </summary>
+        public CodePart Header => Spans?.Header(FilePath) ?? new CodePart
+        {
+            SourceCode = SourceCode,
+            FilePath = FilePath,
+            Location = Location
+        };
+
         /// <summary>The type taken apart, see <see cref="CSharp.TypeReference"/>; <see cref="Type"/> is the same as text.</summary>
         public TypeReference TypeReference { get; init; } = TypeReference.None;
 

@@ -108,6 +108,7 @@ declaration.Location / FullyQualifiedName / Name / Namespace / SourceCode / Docu
 declaration.Attributes / HasAttribute("Obsolete") / Attribute("Obsolete") / HasAttribute<T>() / Attribute<T>()
 declaration.TypeParameters                     // with constraints
 declaration.Header                             // public sealed class Foo<T>: a CodePart with SourceCode and Location
+parameter.Header                               // DateTime created: without attributes and default value, a CodePart
 method.Identifier                              // the name alone, a CodePart
 method.IsAsync / IsExtension / IsInExtensionBlock / ExtensionReceiver
 member.ReturnType / ReturnsTask / ReturnsVoid  // on every member with a body; TypeReference.None for constructors and accessors

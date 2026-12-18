@@ -169,5 +169,26 @@ namespace Solution.Parser.CSharp.Test
                                because: "a call on a call result is made on no name",
                                fix: "Return null when the target ends with a call");
         }
+
+        [TestMethod]
+        public void A_Parameter_Header_Leaves_Out_Attributes_And_The_Default_Value()
+        {
+            var parameters = ParseCode("""
+                                       public class Orders
+                                       {
+                                           public void Add([Required] DateTime created, this string value, int count = 3, params int[] items) { }
+                                       }
+                                       """).Methods.Single().Parameters;
+
+            Assert.That.AreEqual(["DateTime created", "this string value", "int count", "params int[] items"],
+                                 parameters.Select(p => p.Header.SourceCode),
+                                 because: "the header is the parameter from its first modifier or type to its name",
+                                 fix: "Check DeclarationSpans for a ParameterSyntax");
+
+            Assert.That.AreEqual((3, 32, 3, 48),
+                                 (parameters[0].Header.Location.StartLine, parameters[0].Header.Location.StartColumn, parameters[0].Header.Location.EndLine, parameters[0].Header.Location.EndColumn),
+                                 because: "a finding about a parameter points at exactly the code it quotes",
+                                 fix: "Compute the location of the header span");
+        }
     }
 }
