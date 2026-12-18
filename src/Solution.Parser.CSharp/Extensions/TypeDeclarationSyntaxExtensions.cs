@@ -192,7 +192,7 @@ namespace Solution.Parser.CSharp
                                               string filePath)
         {
             var fullQualifiedName = syntax.BuildFullyQualifiedName(name);
-            var nameSpace = syntax.NamespaceOf();
+            var nameSpace = syntax.NamespaceOf(filePath);
             var syntaxTree = syntax.ToSourceCode();
             var location = syntax.ToCodeLocation(filePath);
 

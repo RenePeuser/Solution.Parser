@@ -18,7 +18,7 @@ public static class CSharpParser
         using var sharedExpressions = ExpressionSyntaxExtensions.ShareExpressions();
 
         var root = syntaxTree.GetRoot();
-        var nameSpaces = syntaxTree.GetNamespaces();
+        var nameSpaces = syntaxTree.GetNamespaces(filePath);
         var nameSpace = nameSpaces.FirstOrDefault() ?? new Namespace(string.Empty);
         var fixedFilePath = filePath.IsNullOrWhiteSpace() ? nameSpace.Name : filePath;
 

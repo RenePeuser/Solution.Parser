@@ -18,7 +18,7 @@ namespace Solution.Parser.CSharp
             {
                 Name = name,
                 FullyQualifiedName = delegateSyntax.BuildFullyQualifiedName(name),
-                Namespace = delegateSyntax.NamespaceOf(),
+                Namespace = delegateSyntax.NamespaceOf(filePath),
                 ReturnParameter = delegateSyntax.ReturnType.ToSourceCode(),
                 ReturnType = delegateSyntax.ReturnType.ToTypeReference(filePath),
                 Parameters = delegateSyntax.ParameterList.ToParameters(filePath),

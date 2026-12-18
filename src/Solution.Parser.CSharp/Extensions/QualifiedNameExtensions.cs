@@ -24,21 +24,26 @@ namespace Solution.Parser.CSharp
         /// The namespace the declaration lives in, or an empty namespace when it lives in none.
         /// Resolved per declaration rather than per file, because a file may hold several namespaces.
         /// </summary>
-        internal static Namespace NamespaceOf(this SyntaxNode declaration)
+        internal static Namespace NamespaceOf(this SyntaxNode declaration,
+                                              string filePath)
         {
             var names = new List<string>();
+            BaseNamespaceDeclarationSyntax? innermost = null;
 
             for (var parent = declaration.Parent; parent is not null; parent = parent.Parent)
             {
                 if (parent is BaseNamespaceDeclarationSyntax nameSpace)
                 {
                     names.Add(nameSpace.Name.ToSourceCode());
+                    innermost ??= nameSpace;
                 }
             }
 
             names.Reverse();
 
-            return new Namespace(string.Join(".", names));
+            return innermost is null
+                       ? new Namespace(string.Empty)
+                       : new Namespace(string.Join(".", names)) { DeclaredAt = NamespaceSite.Of(innermost, filePath) };
         }
 
         /// <summary>

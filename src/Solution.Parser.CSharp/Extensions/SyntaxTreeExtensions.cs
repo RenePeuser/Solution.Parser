@@ -10,7 +10,8 @@ namespace Solution.Parser.CSharp
     internal static class SyntaxTreeExtensions
     {
         /// <summary>Every namespace declared in the file, in source order.</summary>
-        internal static ImmutableList<Namespace> GetNamespaces(this SyntaxTree syntaxTree)
+        internal static ImmutableList<Namespace> GetNamespaces(this SyntaxTree syntaxTree,
+                                                                 string filePath)
         {
             Throw.IfNull(syntaxTree);
 
@@ -18,7 +19,7 @@ namespace Solution.Parser.CSharp
             return syntaxTree.GetRoot()
                              .DescendantNodes(descendIntoChildren: n => n is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax)
                              .OfType<BaseNamespaceDeclarationSyntax>()
-                             .Select(ns => new Namespace(ns.Name.ToSourceCode()))
+                             .Select(ns => new Namespace(ns.Name.ToSourceCode()) { DeclaredAt = NamespaceSite.Of(ns, filePath) })
                              .ToImmutableList();
         }
 

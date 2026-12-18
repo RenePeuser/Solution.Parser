@@ -19,7 +19,7 @@ namespace Solution.Parser.CSharp
             {
                 Name = name,
                 FullyQualifiedName = enumDeclarationSyntax.BuildFullyQualifiedName(name),
-                Namespace = enumDeclarationSyntax.NamespaceOf(),
+                Namespace = enumDeclarationSyntax.NamespaceOf(filePath),
                 Modifiers = enumDeclarationSyntax.Modifiers.ToModifiers(),
                 Accessibility = enumDeclarationSyntax.Modifiers.ToAccessibility(enumDeclarationSyntax),
                 Attributes = enumDeclarationSyntax.AttributeLists.ToAttributes(filePath),

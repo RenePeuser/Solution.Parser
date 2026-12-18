@@ -190,5 +190,41 @@ namespace Solution.Parser.CSharp.Test
                                  because: "a finding about a parameter points at exactly the code it quotes",
                                  fix: "Compute the location of the header span");
         }
+
+        [TestMethod]
+        public void A_Namespace_Declaration_Is_A_Part_With_Its_Own_Location()
+        {
+            var blocks = ParseCode("""
+                                   namespace Shop.Orders
+                                   {
+                                       public class A { }
+                                   }
+                                   """);
+
+            var fileScoped = ParseCode("""
+                                       namespace Shop;
+
+                                       public class B { }
+
+                                       public class C { }
+                                       """);
+
+            Assert.That.AreEqual("namespace Shop.Orders", blocks.Classes.Single().Namespace.Declaration.SourceCode,
+                                 because: "the declaration is the keyword and the name, the body left out",
+                                 fix: "Span from the namespace keyword to the end of the name");
+
+            Assert.That.AreEqual("namespace Shop", fileScoped.Classes.First().Namespace.Declaration.SourceCode,
+                                 because: "a file scoped namespace leaves out its semicolon",
+                                 fix: "End the span at the name, not at the semicolon");
+
+            Assert.That.AreEqual((1, 1, 1, 15), (fileScoped.Namespace.Declaration.Location.StartLine, fileScoped.Namespace.Declaration.Location.StartColumn,
+                                                 fileScoped.Namespace.Declaration.Location.EndLine, fileScoped.Namespace.Declaration.Location.EndColumn),
+                                 because: "a finding about the namespace points at exactly that code",
+                                 fix: "Compute the location of the declaration span");
+
+            Assert.That.AreEqual(string.Empty, ParseCode("public class D { }").Classes.Single().Namespace.Declaration.SourceCode,
+                                 because: "code in no namespace has no declaration",
+                                 fix: "Return an empty part when no namespace encloses the declaration");
+        }
     }
 }
