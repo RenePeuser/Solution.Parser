@@ -108,6 +108,54 @@ of file it is shows in the type parsing it returns, so each of them parses with 
 takes a path or a `FileInfo`: `SolutionFile.Parse`, `ProjectFile.Parse`, `CSharpSyntaxTree.Parse`,
 `XamlSyntaxTree.Parse`, `NuspecFile.Parse`.
 
+## MSBuild and repository files
+
+The files around the projects come with the solution, read once and shared by every project. Nothing is
+evaluated: `$(...)` stays as written and conditional declarations are reported, not decided.
+
+```csharp
+solution.Directory                      // the folder of the sln or slnx
+solution.DirectoryBuildProps            // MsBuildFile, nearest from the solution folder upwards (or null)
+solution.DirectoryBuildTargets
+solution.DirectoryPackagesProps
+solution.DirectoryBuildFiles            // every Directory.Build.* and Directory.Packages.props any project gets
+solution.GlobalJson                     // FileInfo, nearest upwards: global.json, .editorconfig, nuget.config
+solution.EditorConfig
+solution.NuGetConfig
+
+project.DirectoryBuildProps             // the one MSBuild imports for this project, nearest from its folder
+project.DirectoryBuildTargets
+project.DirectoryPackagesProps
+project.MsBuildFile                     // the csproj itself, with its properties and items
+project.MsBuildFiles                    // targets, csproj, props: the one that wins first
+project.Property("IsPackable")          // the value the project ends up with, and DeclaredIn which file
+project.IsTrue("IsPackable")
+project.DeclarationsOf("Nullable")      // every unconditional declaration, the winning one first
+project.PackageVersionOf("Serilog")     // VersionOverride, Version, else Directory.Packages.props
+project.Files("appsettings*.json")      // files of the project by name, build output excluded
+
+file.Properties / file.Items            // every declaration, with Condition, IsConditional and Location
+file.Property("Nullable")               // the last unconditional one in this file
+file.PackageReferences / file.PackageVersions / file.ItemsOf("InternalsVisibleTo")
+```
+
+A Directory.Build file that imports the one above (`GetPathOfFileAbove`) brings it along, the way MSBuild does.
+
+```csharp
+// A csproj must not repeat what the Directory.Build.props already says
+from project in solution.Projects
+from property in project.MsBuildFile.Properties
+where !property.IsConditional
+let central = project.DirectoryBuildProps?.Property(property.Name)
+where central?.Value == property.Value
+select $"{property.Location}: {property.Name} repeats {central.Location}"
+
+// Every package version in the Directory.Packages.props is used
+from version in solution.DirectoryPackagesProps?.PackageVersions ?? []
+where !solution.Projects.Any(p => p.MsBuildFiles.Any(f => f.PackageReferences.Any(r => r.Identity == version.Identity)))
+select $"{version.Location}: {version.Identity} is not used"
+```
+
 ## A base class for a rule suite
 
 ```csharp

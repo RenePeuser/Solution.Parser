@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Argument.Check;
+using Solution.Parser.Core;
 using Solution.Parser.Project;
 
 namespace Solution.Parser.Sln
@@ -29,6 +30,38 @@ namespace Solution.Parser.Sln
 
         /// <summary>The full path of the sln or slnx.</summary>
         public string Path => FileInfo.FullName;
+
+        /// <summary>The folder of the solution file.</summary>
+        public DirectoryInfo Directory => FileInfo.Directory!;
+
+        /// <summary>
+        /// The Directory.Build.props that applies at the solution folder: the nearest one from there upwards,
+        /// the one a project next to the solution gets. A project can still have a nearer one of its own,
+        /// see <see cref="ProjectFile.DirectoryBuildProps"/>. Read once, shared with every project.
+        /// </summary>
+        public MsBuildFile? DirectoryBuildProps => MsBuildFile.Find(MsBuildFile.DirectoryBuildProps, Directory);
+
+        /// <summary>The Directory.Build.targets that applies at the solution folder, nearest from there upwards.</summary>
+        public MsBuildFile? DirectoryBuildTargets => MsBuildFile.Find(MsBuildFile.DirectoryBuildTargets, Directory);
+
+        /// <summary>The Directory.Packages.props of central package management, nearest from the solution folder upwards.</summary>
+        public MsBuildFile? DirectoryPackagesProps => MsBuildFile.Find(MsBuildFile.DirectoryPackagesProps, Directory);
+
+        /// <summary>Every Directory.Build.props, .targets and Directory.Packages.props any project of the solution gets, each once.</summary>
+        public ImmutableList<MsBuildFile> DirectoryBuildFiles => Projects.SelectMany(project => project.MsBuildFiles.Where(file => file != project.MsBuildFile)
+                                                                                                          .Append(project.DirectoryPackagesProps))
+                                                                          .OfType<MsBuildFile>()
+                                                                          .DistinctBy(file => file.Path, StringComparer.OrdinalIgnoreCase)
+                                                                          .ToImmutableList();
+
+        /// <summary>The global.json the dotnet CLI uses for the solution: the nearest one from the solution folder upwards.</summary>
+        public FileInfo? GlobalJson => Directory.NearestFile("global.json");
+
+        /// <summary>The .editorconfig nearest to the solution folder; files further down may add their own.</summary>
+        public FileInfo? EditorConfig => Directory.NearestFile(".editorconfig");
+
+        /// <summary>The nuget.config NuGet finds first from the solution folder upwards, in any of the casings NuGet accepts.</summary>
+        public FileInfo? NuGetConfig => Directory.NearestFile("nuget.config", "NuGet.config", "NuGet.Config");
 
         public ImmutableList<ProjectFile> Projects { get; }
 

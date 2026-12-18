@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using Argument.Check;
 using FileSystem.Abstraction;
 
@@ -15,6 +15,32 @@ namespace Solution.Parser.Core
             Throw.IfNull(fileSystemInfo);
 
             return !fileSystemInfo.Exists;
+        }
+
+        /// <summary>
+        /// The nearest file with one of the <paramref name="fileNames"/> in <paramref name="directory"/> or a folder
+        /// above, the way the dotnet tools find a global.json, an .editorconfig or a nuget.config. Within one
+        /// folder the names are tried in the order given. Null when there is none up to the root.
+        /// </summary>
+        public static System.IO.FileInfo? NearestFile(this System.IO.DirectoryInfo directory, params string[] fileNames)
+        {
+            Throw.IfNull(directory);
+            Throw.IfNull(fileNames);
+
+            for (var current = directory; current is not null; current = current.Parent)
+            {
+                foreach (var fileName in fileNames)
+                {
+                    var file = new System.IO.FileInfo(Path.Combine(current.FullName, fileName));
+
+                    if (file.Exists)
+                    {
+                        return file;
+                    }
+                }
+            }
+
+            return null;
         }
 
         public static string FileNameWithoutExtension(this FileSystemInfo fileSystemInfo)

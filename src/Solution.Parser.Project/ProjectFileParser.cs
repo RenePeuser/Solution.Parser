@@ -12,7 +12,7 @@ namespace Solution.Parser.Project
         {
             Throw.IfNull(projectFileInfo);
 
-            var document = XDocument.Load(projectFileInfo.FullName);
+            var document = XDocument.Load(projectFileInfo.FullName, LoadOptions.SetLineInfo);
             var documentRoot = document.Root;
 
             Throw.IfNull(documentRoot);
