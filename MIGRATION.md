@@ -232,6 +232,25 @@ of a property), `declaration.Identifier` (the name alone) and `call.Segment` (on
 the text of the element (`SourceCode.Split('\n')[0]`, regex over the source). `call.ReceiverName` replaces
 `Target.Split('.').Last().TrimEnd('!', '?')`.
 
+## 7.9 New shortcuts for what rule packs wrote by hand
+
+Nothing changes in meaning; prefer these where the long form is spelled out.
+
+| By hand | 7.0 |
+|---|---|
+| parameters, ctor parameters, primary ctor parameters, fields, properties and locals of a type, collected one by one | `tree.NamesOfType<HttpClient>()`, `tree.NamedValues` |
+| `TypeReference.Parse(call.TypeArguments[0])` | `call.TypeArgumentTypes[0]` |
+| `TypeReference.Parse(attribute.Name)` | `attribute.TypeReference` |
+| `TypeReference.Parse(baseType.TypeName)` | `baseType.TypeReference` (was there before) |
+| `IsType(target, "DateTime")` helpers, `System.` stripped by hand | `target.NamesType<DateTime>()` |
+| folding `| & << ~` over literals on Roslyn | `expression.ConstantValue` |
+| a Roslyn re-parse for `{ "k", v }` and `["k"] = v` in initializers | `ExpressionKind.ElementInitializer`, `ElementAccess` on the left of the assignment |
+| `HasAttribute("TestClass") \|\| HasAttribute("TestMethod") ...` | `type.IsTestClass`, `method.IsTest` |
+| a fix point loop over interfaces deriving from a rule interface | `trees.TypesImplementing("IRule")` |
+| `BaseTypes.Any(b => set.Contains(...))` | `type.InheritsFromAny(set)` |
+| `Block.SourceCode.Contains("//")` | `tree.CommentsIn(block)` |
+| `Location.ToString()` as key, span arithmetic | `Location` itself (a value), `location.Contains(other)` |
+
 
 6.0 makes the API shorter: fewer wrapper types, fewer `.Value` hops, names that read the way .NET
 names read. Nothing here changes what a rule reports. Every change is a rename or a removed

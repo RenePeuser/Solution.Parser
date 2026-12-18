@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Collections.Immutable;
 using System.Diagnostics;
@@ -34,6 +34,18 @@ namespace Solution.Parser.CSharp
 
         /// <summary>The parts of an interpolated string; empty for a plain one.</summary>
         public ImmutableList<InterpolatedStringPart> Parts { get; init; } = ImmutableList<InterpolatedStringPart>.Empty;
+
+        /// <summary>True for an interpolated string with at least one hole, <c>$"api/{version}"</c>; <c>$"api"</c> has none.</summary>
+        public bool HasHoles => Parts.Any(p => p.IsHole);
+
+        /// <summary>
+        /// The text with each hole written as <paramref name="holePlaceholder"/>, <c>api/{}/users</c> for
+        /// <c>$"api/{version}/users"</c>, the same as <see cref="Expression.TextWithHoles"/>. For a plain string its value.
+        /// </summary>
+        public string TextWithHoles(string holePlaceholder = "{}")
+        {
+            return IsInterpolated ? string.Concat(Parts.Select(p => p.IsHole ? holePlaceholder : p.Text)) : Value;
+        }
 
         private string? _enclosingStatement;
 

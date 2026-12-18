@@ -1,4 +1,5 @@
 ﻿using System.Collections.Immutable;
+using System.Linq;
 using System.Diagnostics;
 
 namespace Solution.Parser.CSharp
@@ -15,6 +16,15 @@ namespace Solution.Parser.CSharp
 
         /// <summary>The interface in <c>void IDisposable.Dispose()</c>, otherwise null.</summary>
         public string? ExplicitInterfaceSpecifier { get; init; }
+
+        /// <summary>
+        /// True for a test of MSTest (<c>[TestMethod]</c>, <c>[DataTestMethod]</c>), xUnit (<c>[Fact]</c>,
+        /// <c>[Theory]</c>) or NUnit (<c>[Test]</c>, <c>[TestCase]</c>, <c>[TestCaseSource]</c>), derived
+        /// attributes like <c>[SkippableFact]</c> or <c>[RetryFact]</c> not included.
+        /// </summary>
+        public bool IsTest => Attributes.Any(a => TestAttributes.Any(a.IsNamed));
+
+        private static readonly string[] TestAttributes = ["TestMethod", "DataTestMethod", "Fact", "Theory", "Test", "TestCase", "TestCaseSource"];
 
         /// <summary>True for the declaring half of a partial method, which has no body.</summary>
         public bool IsPartialDefinition { get; init; }

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
@@ -155,6 +155,40 @@ namespace Solution.Parser.CSharp
         public bool IsLiteral => Kind is ExpressionKind.StringLiteral or ExpressionKind.NumericLiteral or ExpressionKind.BooleanLiteral
                                      or ExpressionKind.CharLiteral or ExpressionKind.NullLiteral or ExpressionKind.DefaultLiteral;
 
+        /// <summary>
+        /// True when the expression is a type name: <c>DateTime</c> in <c>DateTime.Now</c>, written as
+        /// <c>DateTime</c>, <c>System.DateTime</c> or <c>global::System.DateTime</c>. A keyword equals its framework
+        /// name, so <c>string</c> names <c>String</c>. Matches the way <see cref="CSharp.TypeReference.Is{T}"/> does.
+        /// </summary>
+        /// <example><c>access.Name is "Now" or "UtcNow" &amp;&amp; access.Target?.NamesType&lt;DateTime&gt;() == true</c></example>
+        public bool NamesType<T>()
+        {
+            return NamesType(ClrTypeName.Of<T>());
+        }
+
+        /// <summary><see cref="NamesType{T}"/> by name, as in <c>NamesType("DateTimeOffset")</c>; a namespace only has to agree when both sides write one.</summary>
+        public bool NamesType(string typeName)
+        {
+            Argument.Check.Throw.IfNullOrWhiteSpace(typeName);
+
+            if (Kind is not (ExpressionKind.Identifier or ExpressionKind.MemberAccess) || IsConditional)
+            {
+                return false;
+            }
+
+            var written = SourceCode.Replace("global::", string.Empty, System.StringComparison.Ordinal).Trim();
+
+            return written.Length > 0 && CSharp.TypeReference.Parse(written).Is(typeName);
+        }
+
+        /// <summary>
+        /// The value the compiler computes for a constant expression of literals: <c>1 &lt;&lt; 4</c> is 16,
+        /// <c>0x0C00 | 0x3000</c> is 15360, <c>"a" + "b"</c> is <c>ab</c>, <c>-(2 * 3)</c> is -6, <c>!true</c> is false.
+        /// Folds literals with <c>+ - * / % &amp; | ^ &lt;&lt; &gt;&gt; ~ !</c> and <c>&amp;&amp; ||</c>; null as soon as
+        /// a part is no literal (a name, a call), because that needs symbols.
+        /// </summary>
+        public object? ConstantValue => ConstantFolding.Fold(this);
+
         /// <summary>The text of a string literal or a <c>nameof</c>; null for anything else, also for an interpolated string.</summary>
         public string? StringValue => LiteralValue as string;
 
@@ -297,6 +331,12 @@ namespace Solution.Parser.CSharp
         Spread,
 
         /// <summary>A LINQ query, <c>from x in items select x</c>.</summary>
-        Query
+        Query,
+
+        /// <summary>
+        /// <c>{ "key", value }</c> inside a collection initializer, the arguments of one <c>Add</c>; see
+        /// <see cref="Expression.Elements"/>. The <c>["key"] = value</c> form is an assignment to an element access.
+        /// </summary>
+        ElementInitializer
     }
 }

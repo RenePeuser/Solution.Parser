@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
@@ -23,6 +23,13 @@ namespace Solution.Parser.CSharp
 
         /// <summary>The target of the attribute list, for example <c>assembly</c> in <c>[assembly: X]</c>.</summary>
         public string? Target { get; init; }
+
+        /// <summary>
+        /// The attribute class as written, taken apart: its qualifier and its type arguments, as in
+        /// <c>[ProducesResponseType&lt;User&gt;(200)]</c>. Written without the <c>Attribute</c> suffix when the code
+        /// leaves it out; <see cref="IsNamed"/> compares both spellings.
+        /// </summary>
+        public TypeReference TypeReference { get; init; } = TypeReference.None;
 
         /// <summary>
         /// Matches the attribute name with or without the <c>Attribute</c> suffix and with or without a

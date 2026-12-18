@@ -39,6 +39,7 @@ namespace Solution.Parser.CSharp
                 PositionalExpressions = positionalSyntax.Select(a => a.Expression.ToExpression(filePath)).ToImmutableList(),
                 NamedArguments = named,
                 Target = list.Target?.Identifier.ValueText,
+                TypeReference = attribute.Name.ToTypeReference(filePath),
                 SourceCode = attribute.ToSourceCode(),
                 FilePath = filePath,
                 DeclarationNode = attribute,

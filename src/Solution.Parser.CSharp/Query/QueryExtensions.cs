@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using Argument.Check;
 
 namespace Solution.Parser.CSharp
 {
@@ -178,6 +179,16 @@ namespace Solution.Parser.CSharp
         /// Matches the written name against the given one, ignoring a namespace qualifier and matching
         /// an open generic name such as <c>IEnumerable</c> against <c>IEnumerable&lt;int&gt;</c>.
         /// </summary>
+        /// <summary>True when the base list names one of the given types or interfaces, matching like <see cref="InheritsFrom(TypeDeclaration, string)"/>.</summary>
+        public static bool InheritsFromAny(this TypeDeclaration type, IEnumerable<string> typeNames)
+        {
+            Throw.IfNull(typeNames);
+
+            var names = typeNames as ICollection<string> ?? typeNames.ToList();
+
+            return type.BaseTypes.Any(b => names.Any(b.Matches));
+        }
+
         private static bool Matches(this BaseType baseType, string typeName)
         {
             return Simplify(baseType.TypeName).Equals(Simplify(typeName), StringComparison.Ordinal) ||

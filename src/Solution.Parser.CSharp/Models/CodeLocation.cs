@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using Microsoft.CodeAnalysis;
 
 namespace Solution.Parser.CSharp
@@ -20,6 +20,18 @@ namespace Solution.Parser.CSharp
         public static CodeLocation None { get; } = new(string.Empty, 0, 0, 0, 0, 0, 0);
 
         public int LineCount => EndLine - StartLine + 1;
+
+        /// <summary>
+        /// True when <paramref name="other"/> lies within this location of the same file, the location itself
+        /// included: a call inside a method, a statement inside a loop. A location compares by value, so two
+        /// elements at the same place are equal without going through <see cref="ToString"/>.
+        /// </summary>
+        public bool Contains(CodeLocation other)
+        {
+            Argument.Check.Throw.IfNull(other);
+
+            return FilePath == other.FilePath && SpanStart <= other.SpanStart && other.SpanStart + other.SpanLength <= SpanStart + SpanLength;
+        }
 
         public override string ToString()
         {

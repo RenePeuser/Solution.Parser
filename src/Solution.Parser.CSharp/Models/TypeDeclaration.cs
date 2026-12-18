@@ -69,6 +69,12 @@ namespace Solution.Parser.CSharp
 
         public bool IsGeneric => !TypeParameters.IsEmpty;
 
+        /// <summary>
+        /// True for a class of tests: <c>[TestClass]</c> (MSTest), <c>[TestFixture]</c> (NUnit), or a class
+        /// with a test method of any framework, which is all xUnit asks for. See <see cref="Method.IsTest"/>.
+        /// </summary>
+        public bool IsTestClass => this.HasAttribute("TestClass") || this.HasAttribute("TestFixture") || Methods.Any(m => m.IsTest);
+
         /// <summary>A <c>readonly struct</c> or <c>readonly record struct</c>.</summary>
         public bool IsReadOnly => Modifiers.Contains(Modifier.ReadOnly);
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -394,6 +394,18 @@ namespace Solution.Parser.CSharp
                 },
 
                 QueryExpressionSyntax => Of(ExpressionKind.Query),
+
+                // ["key"] = value in an object initializer: an element access on the object being built.
+                ImplicitElementAccessSyntax implicitAccess => Of(ExpressionKind.ElementAccess) with
+                {
+                    Arguments = implicitAccess.ArgumentList.ToArguments(filePath)
+                },
+
+                // { "key", value } in a collection initializer: the arguments of one Add call.
+                InitializerExpressionSyntax initializer => Of(ExpressionKind.ElementInitializer) with
+                {
+                    Elements = initializer.Expressions.Select(e => e.ToExpression(filePath)).ToImmutableList()
+                },
 
                 ThisExpressionSyntax => Of(ExpressionKind.This),
 

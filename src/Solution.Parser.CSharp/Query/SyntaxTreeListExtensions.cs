@@ -87,8 +87,43 @@ namespace Solution.Parser.CSharp
             /// <summary>Every declaration of the files that can carry attributes and modifiers: types, members and delegates.</summary>
             public ImmutableList<DeclarationWithModifiers> Declarations => ViewsOf(trees).Declarations;
 
+            /// <summary>Every name of the files that stands for a value of a declared type: parameters, fields, properties and locals.</summary>
+            public ImmutableList<NamedValue> NamedValues => ViewsOf(trees).NamedValues;
+
             /// <summary>The top level statements of the files, one per program entry file.</summary>
             public ImmutableList<TopLevelStatements> TopLevelStatements => ViewsOf(trees).TopLevelStatements;
+
+            /// <summary>
+            /// Every type of the files whose base list leads to <paramref name="typeName"/>, directly or through
+            /// types declared in the files: a class implementing <c>IRecordsRule</c> where
+            /// <c>interface IRecordsRule : IRule</c>, a class deriving from a base class that implements it.
+            /// Interfaces that extend it are part of the list; filter by <c>Kind</c> for one kind only.
+            /// </summary>
+            public ImmutableList<TypeDeclaration> TypesImplementing(string typeName)
+            {
+                Throw.IfNullOrWhiteSpace(typeName);
+
+                var types = trees.AllTypes();
+                var names = new HashSet<string>(StringComparer.Ordinal) { typeName };
+                var found = new List<TypeDeclaration>();
+
+                for (var added = true; added;)
+                {
+                    var next = types.Where(type => !found.Contains(type) && type.InheritsFromAny(names)).ToList();
+
+                    found.AddRange(next);
+                    names.UnionWith(next.Select(type => type.Name));
+                    added = next.Count > 0;
+                }
+
+                return types.Where(found.Contains).ToImmutableList();
+            }
+
+            /// <summary><c>TypesImplementing(string)</c> with the type as a type argument, as in <c>trees.TypesImplementing&lt;IRule&gt;()</c>.</summary>
+            public ImmutableList<TypeDeclaration> TypesImplementing<T>()
+            {
+                return trees.TypesImplementing(typeof(T).IsGenericType ? typeof(T).Name[..typeof(T).Name.IndexOf('`')] : typeof(T).Name);
+            }
 
             /// <summary>The member whose code holds <paramref name="element"/>, found in the file the element comes from; see <c>CSharpSyntaxTree.MemberContaining</c>.</summary>
             public MemberWithBody? MemberContaining(CodeElement element) => ViewsOf(trees).TreeOf(element)?.MemberContaining(element);
@@ -162,6 +197,8 @@ namespace Solution.Parser.CSharp
         internal ImmutableList<Expression> AllExpressions => field ??= trees.SelectMany(t => t.AllExpressions).ToImmutableList();
 
         internal ImmutableList<DeclarationWithModifiers> Declarations => field ??= trees.SelectMany(t => t.Declarations).ToImmutableList();
+
+        internal ImmutableList<NamedValue> NamedValues => field ??= trees.SelectMany(t => t.NamedValues).ToImmutableList();
 
         internal ImmutableList<TopLevelStatements> TopLevelStatements => field ??= trees.Select(t => t.TopLevelStatements).OfType<TopLevelStatements>().ToImmutableList();
 

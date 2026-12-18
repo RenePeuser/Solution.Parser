@@ -52,6 +52,7 @@ namespace Solution.Parser.CSharp
                 FullyQualifiedName = target is null ? name : $"{target}.{name}",
                 Target = target,
                 TypeArguments = typeArguments,
+                TypeArgumentTypes = invocation.Expression.TypeArgumentSyntaxes().Select(t => t.ToTypeReference(filePath)).ToImmutableList(),
                 IsConditional = isConditional,
                 Arguments = invocation.ArgumentList.Arguments.Select((a, i) => a.ToInvocationArgument(i, filePath)).ToImmutableList(),
                 SourceCode = invocation.ToSourceCode(),
@@ -63,6 +64,20 @@ namespace Solution.Parser.CSharp
             built[invocation] = result;
 
             return result;
+        }
+
+        /// <summary>The type arguments written on the called name, <c>int</c> in <c>Go&lt;int&gt;()</c> and in <c>a?.Go&lt;int&gt;()</c>.</summary>
+        private static IEnumerable<TypeSyntax> TypeArgumentSyntaxes(this ExpressionSyntax expression)
+        {
+            var name = expression switch
+            {
+                MemberAccessExpressionSyntax access => access.Name,
+                MemberBindingExpressionSyntax binding => binding.Name,
+                SimpleNameSyntax simple => simple,
+                _ => null
+            };
+
+            return name is GenericNameSyntax generic ? generic.TypeArgumentList.Arguments : [];
         }
 
         /// <summary>

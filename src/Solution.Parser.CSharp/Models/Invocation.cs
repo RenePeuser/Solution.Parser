@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
@@ -23,6 +23,12 @@ namespace Solution.Parser.CSharp
 
         /// <summary>The explicit type arguments, <c>int</c> in <c>Go&lt;int&gt;()</c>.</summary>
         public ImmutableList<string> TypeArguments { get; init; } = ImmutableList<string>.Empty;
+
+        /// <summary>
+        /// The explicit type arguments taken apart, see <see cref="TypeReference"/>: <c>call.TypeArgumentTypes[0].Is&lt;User&gt;()</c>
+        /// for <c>Produces&lt;User&gt;(200)</c>. <see cref="TypeArguments"/> is the same as text.
+        /// </summary>
+        public ImmutableList<TypeReference> TypeArgumentTypes { get; init; } = ImmutableList<TypeReference>.Empty;
 
         /// <summary>
         /// The call without the call it is chained on, with its own location: <c>.Produces&lt;T&gt;(401)</c> of

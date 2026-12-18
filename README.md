@@ -382,6 +382,52 @@ var findings = from pragma in solution.ProductionTrees.PragmaWarnings
                select $"{pragma.Location}: suppression without a reason, or of CA2007";
 ```
 
+### Parts with their own location
+
+A finding that quotes part of a declaration points at that part. `Header`, `Identifier` and `Segment` are
+`CodePart`s, each with its `SourceCode` and `Location`:
+
+```csharp
+method.Header        // public async Task<User> GetAsync(Guid id), without attributes and body
+type.Header          // public sealed class UsersEndpoint<T>, up to the name and type parameters
+property.Header      // public string Name
+method.Identifier    // GetAsync, the name alone
+call.Segment         // .Produces<User>(401) of app.MapGet(...).Produces<User>(401)
+call.ReceiverName    // _client for this._client!.GetAsync()
+```
+
+### All code of the file
+
+The file wide lists hold every piece of code of the file: the bodies, the top level statements, and what
+sits in no body (field and property initializers, parameter defaults, attribute arguments, `base(...)`):
+
+```csharp
+tree.Invocations / StringLiterals / ObjectCreations / MemberAccesses / Lambdas / AllExpressions
+tree.TopLevelStatements      // the entry file's statements as a member, also in MembersWithBody
+tree.HasTopLevelStatements   // instead of FileName == "Program.cs"
+tree.Declarations            // every type and member, to reach every attribute
+tree.MemberContaining(call)  // the method, accessor or top level statements around an element
+tree.TypeContaining(call)
+tree.Comments / tree.CommentsIn(@catch)
+tree.NamedValues             // parameters, fields, properties and locals with their types
+tree.NamesOfType<HttpClient>()
+trees.TypesImplementing("IRule")   // through interfaces and base classes declared in the files
+```
+
+```csharp
+// Calls on an HttpClient, wherever the client comes from
+from tree in trees
+let clients = tree.NamesOfType<HttpClient>()
+from call in tree.Invocations
+where clients.Contains(call.ReceiverName ?? "") && call.Name == "GetAsync"
+select $"{call.Segment.Location}: use the typed client";
+```
+
+Smaller helpers: `expression.NamesType<DateTime>()` (also for `System.DateTime` and `global::`),
+`expression.ConstantValue` (folds `1 << 4`, `0x0C00 | 0x3000`, `"a" + "b"`), `call.TypeArgumentTypes`,
+`attribute.TypeReference`, `method.IsTest` and `type.IsTestClass` (MSTest, xUnit, NUnit),
+`type.InheritsFromAny(names)`, `literal.HasHoles`, `literal.TextWithHoles()` and `location.Contains(other)`.
+
 ## Read it like the code
 
 One file is one `CSharpSyntaxTree`. A rule walks it the way you read the file: its classes, their

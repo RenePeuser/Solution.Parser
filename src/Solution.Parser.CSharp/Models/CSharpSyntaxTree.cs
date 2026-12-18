@@ -165,6 +165,52 @@ namespace Solution.Parser.CSharp
         public ImmutableList<DeclarationWithModifiers> Declarations => Views.Declarations;
 
         /// <summary>
+        /// Every comment of the file in source order, <c>//</c>, <c>/* */</c> and <c>///</c>, read on first use.
+        /// See <see cref="CommentsIn"/> for those inside one element.
+        /// </summary>
+        public ImmutableList<Comment> Comments => Views.Comments;
+
+        /// <summary>
+        /// The comments inside <paramref name="element"/>: in a catch block, a method body, a statement. A comment
+        /// on the line above a declaration is no part of it; ask <see cref="Comments"/> by line for that.
+        /// </summary>
+        public ImmutableList<Comment> CommentsIn(CodeElement element)
+        {
+            Throw.IfNull(element);
+
+            var start = element.Location.SpanStart;
+            var end = start + element.Location.SpanLength;
+
+            return element.FilePath != FileName
+                       ? ImmutableList<Comment>.Empty
+                       : Comments.Where(c => c.Location.SpanStart >= start && c.Location.SpanStart + c.Location.SpanLength <= end).ToImmutableList();
+        }
+
+        /// <summary>
+        /// Every name of the file that stands for a value of a declared type: the parameters of methods,
+        /// constructors, primary constructors, local functions, indexers and lambdas, the fields, the properties
+        /// and the local variables. A <c>var</c> keeps its <c>var</c>; what it holds needs symbols.
+        /// </summary>
+        public ImmutableList<NamedValue> NamedValues => Views.NamedValues;
+
+        /// <summary>
+        /// The names of the file that stand for a <typeparamref name="T"/>, as in <c>tree.NamesOfType&lt;HttpClient&gt;()</c>.
+        /// Ask a call with <c>names.Contains(call.ReceiverName)</c> whether it is made on one of them.
+        /// </summary>
+        public ImmutableHashSet<string> NamesOfType<T>()
+        {
+            return NamedValues.Where(value => value.TypeReference.Is<T>()).Select(value => value.Name).ToImmutableHashSet(System.StringComparer.Ordinal);
+        }
+
+        /// <summary><see cref="NamesOfType{T}"/> by name, matching like <see cref="TypeReference.Is(string)"/>.</summary>
+        public ImmutableHashSet<string> NamesOfType(string typeName)
+        {
+            Throw.IfNullOrWhiteSpace(typeName);
+
+            return NamedValues.Where(value => value.TypeReference.Is(typeName)).Select(value => value.Name).ToImmutableHashSet(System.StringComparer.Ordinal);
+        }
+
+        /// <summary>
         /// The member whose code holds <paramref name="element"/>: the innermost method, accessor, local
         /// function or the top level statements around a call, a literal or a statement. Null when it sits in
         /// no body, in an initializer for one, or in another file.
@@ -254,6 +300,25 @@ namespace Solution.Parser.CSharp
                                                                                         .Distinct()
                                                                                         .OrderBy(d => d.Location.SpanStart)
                                                                                         .ToImmutableList();
+
+        internal ImmutableList<Comment> Comments => field ??= Comment.Of(tree.SourceCode, tree.FileName);
+
+        internal ImmutableList<NamedValue> NamedValues => field ??= CollectNamedValues().ToImmutableList();
+
+        private IEnumerable<NamedValue> CollectNamedValues()
+        {
+            var parameters = MembersWithBody.SelectMany(m => m.Parameters)
+                                            .Concat(Types.SelectMany(t => t.Parameters))
+                                            .Concat(Types.SelectMany(t => t.Indexers).SelectMany(i => i.Parameters))
+                                            .Concat(Lambdas.SelectMany(l => l.Parameters))
+                                            .Where(p => p.Name.Length > 0)
+                                            .Select(p => new NamedValue(p.Name, p.TypeReference, NamedValueKind.Parameter, p));
+
+            return parameters.Concat(Fields.Select(f => new NamedValue(f.Name, f.TypeReference, NamedValueKind.Field, f)))
+                             .Concat(Properties.Select(p => new NamedValue(p.Name, p.TypeReference, NamedValueKind.Property, p)))
+                             .Concat(LocalVariables.Select(v => new NamedValue(v.Name, v.TypeReference, NamedValueKind.LocalVariable, v)))
+                             .Distinct();
+        }
 
         private IEnumerable<MemberWithBody> ProgramMembers()
         {
